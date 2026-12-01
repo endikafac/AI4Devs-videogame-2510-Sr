@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#0ea5e9">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Pixel Detective">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Pixel Detective: nonogramas para niños. Lee los números, rellena los cuadros y descubre dibujos escondidos de animales, dinosaurios, espacio, deportes y más.">
+    <title>Pixel Detective - Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="ng-main">
+    <section id="ng-home" class="ng-screen">
+        <div class="ng-head">
+            <h1 id="ng-h1">Pixel Detective</h1>
+            <div class="ng-stats" id="ng-stats"></div>
+        </div>
+        <p class="ng-sub" id="ng-sub"></p>
+        <div class="ng-homebar">
+            <button class="ng-btn big" id="ng-play-btn" type="button"></button>
+            <div class="ng-homebtns">
+                <button class="ng-btn ghost" id="ng-learn-btn" type="button"></button>
+                <button class="ng-btn ghost" id="ng-album-btn" type="button"></button>
+                <button class="ng-btn ghost" id="ng-age-btn" type="button" hidden></button>
+            </div>
+        </div>
+        <div id="ng-path"></div>
+    </section>
+
+    <section id="ng-learn" class="ng-screen" hidden>
+        <div class="ng-top">
+            <button class="ng-iconbtn" id="ng-l-quit" type="button" aria-label="Salir">✕</button>
+            <h2 class="ng-ltitle" id="ng-l-title"></h2>
+            <span class="ng-count" id="ng-l-count"></span>
+        </div>
+        <div class="ng-card ng-lcard">
+            <p class="ng-ltext" id="ng-l-text"></p>
+            <div class="ng-demo" id="ng-demo" aria-live="polite"></div>
+            <p class="ng-lnote" id="ng-l-note" aria-live="polite"></p>
+            <div class="ng-lbtns">
+                <button class="ng-btn" id="ng-l-next" type="button"></button>
+                <button class="ng-btn ghost" id="ng-l-skip" type="button"></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="ng-play" class="ng-screen" hidden>
+        <div class="ng-top">
+            <button class="ng-iconbtn" id="ng-quit" type="button" aria-label="Salir">✕</button>
+            <h2 class="ng-ltitle" id="ng-title"></h2>
+            <span class="ng-chip" id="ng-mist" aria-live="polite"></span>
+        </div>
+        <div class="ng-playgrid">
+            <div class="ng-boardcol">
+                <p class="dy-zone q ng-zone" id="ng-zone-board"></p>
+                <div class="ng-boardwrap" id="ng-boardwrap">
+                    <div class="ng-board" id="ng-board" role="group" aria-labelledby="ng-zone-board"></div>
+                </div>
+            </div>
+            <div class="ng-tools">
+                <p class="dy-zone ng-zone" id="ng-zone-tools"></p>
+                <div class="ng-modes" role="group" id="ng-modes">
+                    <button class="ng-mode on" id="ng-m-fill" type="button" aria-pressed="true"><i class="ng-sw fill"></i><span id="ng-m-fill-t"></span></button>
+                    <button class="ng-mode" id="ng-m-mark" type="button" aria-pressed="false"><i class="ng-sw mark">✕</i><span id="ng-m-mark-t"></span></button>
+                </div>
+                <div class="ng-actions">
+                    <button class="ng-btn hint" id="ng-hint" type="button"></button>
+                    <button class="ng-btn ghost" id="ng-help" type="button"></button>
+                </div>
+                <p class="dy-zone ng-zone" id="ng-zone-why" hidden></p>
+                <div class="ng-why" id="ng-why" role="status" aria-live="polite" hidden></div>
+                <p class="ng-status" id="ng-status" role="status" aria-live="polite"></p>
+                <p class="ng-keys" id="ng-keys"></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ng-end" class="ng-screen" hidden>
+        <div class="ng-endbox">
+            <h2 id="ng-end-title"></h2>
+            <div class="ng-reveal" id="ng-reveal" role="img"></div>
+            <p class="ng-picname" id="ng-picname"></p>
+            <div class="ng-endstars" id="ng-endstars" aria-hidden="true"></div>
+            <p id="ng-endtext" class="ng-endtext"></p>
+            <div class="ng-endbtns">
+                <button class="ng-btn" id="ng-next" type="button"></button>
+                <button class="ng-btn ghost" id="ng-again" type="button"></button>
+                <button class="ng-btn ghost" id="ng-end-album" type="button"></button>
+                <button class="ng-btn ghost" id="ng-back" type="button"></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="ng-album" class="ng-screen" hidden>
+        <div class="ng-top">
+            <button class="ng-iconbtn" id="ng-a-quit" type="button" aria-label="Salir">✕</button>
+            <h2 class="ng-ltitle" id="ng-a-title"></h2>
+            <span class="ng-count" id="ng-a-count"></span>
+        </div>
+        <ul class="ng-albumgrid" id="ng-albumgrid"></ul>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="dyn.js"></script>
+<script src="ladder.js"></script>
+<script src="engine.js"></script>
+<script src="pictures.js"></script>
+<script src="game.js"></script>
+<script>
+    PlatformHeader.init({ gameName: 'Pixel Detective', gameIcon: '🕵️', rootPath: '../' });
+    NonogramGame.init();
+</script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

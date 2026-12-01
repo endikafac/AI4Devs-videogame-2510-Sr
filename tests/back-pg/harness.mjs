@@ -35,6 +35,7 @@ export async function openDb({ shim = true, permissions = true } = {}) {
     await db.exec(`
       create role authenticated nologin;
       create role anonymous nologin;
+      create role gameshub_classlogin nologin;
       create schema auth;
       grant usage on schema auth to authenticated, anonymous;
       create function auth.uid() returns uuid language sql stable as
@@ -46,7 +47,7 @@ export async function openDb({ shim = true, permissions = true } = {}) {
   return db;
 }
 
-const TABLES = 'gameshub.adults, gameshub.analytics_events, gameshub.admins, gameshub.challenges';
+const TABLES = 'gameshub.adults, gameshub.teachers, gameshub.rate_limits, gameshub.analytics_events, gameshub.admins, gameshub.challenges';
 export async function reset(db) {
   await db.exec(`truncate ${TABLES} restart identity cascade`);
 }
@@ -146,3 +147,15 @@ export function DAILY(n) {
   for (let i = 0; i < n; i++) o[new Date(start + i * 86400000).toISOString().slice(0, 10)] = { games: 1, items: 10, minutes: 2.5, ok: 8 };
   return o;
 }
+
+// ----------------------------------------------------------------- classes (0003)
+/** Teachers tea (Seño Ana) and tea2; class c1 of tea (students s1, s2), class c2 of tea2 (student s3). Student sessions stu1..stu3. */
+export async function seedClasses(db) {
+  await db.query(`insert into gameshub.teachers (id, display_name, school_note) values ($1, 'Seño Ana', 'colegio.example'), ($2, 'Profe Leo', '')`, [uid('tea'), uid('tea2')]);
+  await db.query(`insert into gameshub.classes (id, teacher_id, name, stage) values ($1, $2, '3A', 'primaria'), ($3, $4, '5B', 'primaria')`, [uid('c1'), uid('tea'), uid('c2'), uid('tea2')]);
+  await db.query(`insert into gameshub.class_students (id, class_id, alias, avatar, pin, auth_id) values
+    ($1, $4, 'Zorro 3', '🦊', $6::jsonb, $7), ($2, $4, 'Luna Azul', '🐼', $6::jsonb, $8), ($3, $5, 'Delfin 7', '🐬', $6::jsonb, $9)`,
+    [uid('s1'), uid('s2'), uid('s3'), uid('c1'), uid('c2'), JSON.stringify(PIN()), uid('stu1'), uid('stu2'), uid('stu3')]);
+  await db.query(`insert into gameshub.student_game_stats (student_id, game, stats) values ($1, 'reading', '{"totalGames":2}'), ($2, 'reading', '{"totalGames":5}')`, [uid('s1'), uid('s2')]);
+}
+export const codeOf = async (db, cls) => (await db.query('select join_code from gameshub.classes where id = $1', [uid(cls)])).rows[0].join_code;

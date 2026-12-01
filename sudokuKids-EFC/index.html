@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Sudoku Infantil">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Sudoku Infantil: aprende las reglas y resuelve sudokus de 4x4 con emojis, 6x6 y 9x9, con ayudas que explican cada paso.">
+    <title>Sudoku Infantil – Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="sk-main">
+    <section id="sk-home" class="sk-screen">
+        <div class="sk-head">
+            <h1 id="sk-h1">Sudoku Infantil</h1>
+            <div class="sk-stats" id="sk-stats"></div>
+        </div>
+        <p class="sk-sub" id="sk-sub"></p>
+        <div class="sk-row">
+            <button class="sk-btn ghost" id="sk-learnbtn" type="button"></button>
+            <button class="sk-btn ghost" id="sk-agebtn" type="button"></button>
+        </div>
+        <ol class="sk-path" id="sk-path"></ol>
+    </section>
+
+    <section id="sk-learn" class="sk-screen" hidden>
+        <div class="sk-top">
+            <button class="sk-quit" id="sk-l-quit" type="button" aria-label="Salir">✕</button>
+            <h2 class="sk-ltitle" id="sk-l-title"></h2>
+            <button class="sk-btn ghost" id="sk-l-skip" type="button">Saltar</button>
+        </div>
+        <div class="sk-lbody">
+            <div class="sk-board sk-lboard" id="sk-l-board" role="group"></div>
+            <div class="sk-lside">
+                <div class="sk-dots" id="sk-l-dots" aria-hidden="true"></div>
+                <p class="sk-ltext" id="sk-l-text" aria-live="polite"></p>
+                <div class="sk-pal" id="sk-l-pal" hidden></div>
+                <button class="sk-btn" id="sk-l-next" type="button"></button>
+            </div>
+        </div>
+    </section>
+
+    <section id="sk-play" class="sk-screen" hidden>
+        <div class="sk-top">
+            <button class="sk-quit" id="sk-quit" type="button" aria-label="Salir">✕</button>
+            <div class="sk-zone q" id="sk-zone-level"></div>
+            <span id="sk-time" class="sk-pill"></span>
+            <span id="sk-hints" class="sk-pill"></span>
+        </div>
+        <div class="sk-bar" id="sk-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><i id="sk-barfill"></i></div>
+        <div class="sk-playbody">
+            <div class="sk-boardcol">
+                <div class="sk-zone" id="sk-zone-board"></div>
+                <div class="sk-board" id="sk-board" role="group"></div>
+            </div>
+            <div class="sk-sidecol">
+                <p class="sk-msg" id="sk-msg" aria-live="polite"></p>
+                <div class="sk-zone" id="sk-zone-pick"></div>
+                <div class="sk-pal" id="sk-pal"></div>
+                <div class="sk-tools">
+                    <button class="sk-btn" id="sk-hintbtn" type="button"></button>
+                    <button class="sk-btn" id="sk-undobtn" type="button"></button>
+                    <button class="sk-btn" id="sk-notesbtn" type="button" aria-pressed="false"></button>
+                    <button class="sk-btn" id="sk-erasebtn" type="button"></button>
+                    <button class="sk-btn" id="sk-errbtn" type="button" aria-pressed="true"></button>
+                    <button class="sk-btn ghost" id="sk-learn2" type="button"></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="sk-end" class="sk-screen" hidden>
+        <div class="sk-endbox">
+            <h2 id="sk-endtitle"></h2>
+            <div class="sk-endstars" id="sk-endstars" aria-hidden="true"></div>
+            <p id="sk-endtext"></p>
+            <div class="sk-endbtns">
+                <button class="sk-btn" id="sk-next" type="button"></button>
+                <button class="sk-btn" id="sk-again" type="button"></button>
+                <button class="sk-btn ghost" id="sk-back" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="game.js"></script>
+<script>
+    PlatformHeader.init({ gameName: 'Sudoku Infantil', gameIcon: '🧩', rootPath: '../' });
+    SudokuKids.init();
+</script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

@@ -151,7 +151,7 @@
         // lives only in this tab (sessionStorage), never in localStorage.
         var store = opts.storage || (function () { try { return root.sessionStorage; } catch (e) { return null; } })();
 
-        var c = { state: { user: null, raw: null, jwt: null, jwtExp: 0, bearer: null }, config: cfg };
+        var c = { state: { user: null, raw: null, jwt: null, jwtExp: 0, bearer: null, student: null }, config: cfg };
 
         function readBearer() { try { return (store && store.getItem('games_hub_neon_bearer')) || null; } catch (e) { return null; } }
         function saveBearer(t) { c.state.bearer = t; try { if (store) { t ? store.setItem('games_hub_neon_bearer', t) : store.removeItem('games_hub_neon_bearer'); } } catch (e) { /* ignore */ } }
@@ -218,6 +218,14 @@
          * (It is NOT the OAuth token of Google, see PolyGo docs/13-migracion-neon.md.)
          */
         c.getJwt = async function () {
+            if (c.state.student) {
+                // A class student has no Better Auth session to refresh: the short token of the login service is all there is.
+                if (c.state.jwt && c.state.jwtExp - 5000 > now()) return c.state.jwt;
+                c.endStudentSession();
+                var gone = new Error('student-session-expired');
+                gone.code = 'unauthenticated';
+                throw gone;
+            }
             if (c.state.jwt && c.state.jwtExp - 30000 > now()) return c.state.jwt;
             var res = await authFetch('GET', '/token');
             if (res.ok) {
@@ -252,6 +260,38 @@
         c.deleteAuthAccount = async function () {
             var res = await authFetch('POST', '/delete-user', {});
             if (!res.ok) throw httpError(res, '', 'delete-user');
+        };
+
+        // ── Class student session (docs/clases-profesorado.md) ──────────────
+        // The login service (phase 2) checks class code + alias + PIN and returns a short JWT of a
+        // Neon Auth user that has no e-mail and no personal data. The token lives only in this tab.
+        var STUDENT_KEY = 'games_hub_student_session';
+        /** Starts (or restores) a student session. student: { id, alias, avatar, classId, className }. */
+        c.startStudentSession = function (token, expiresInSec, student) {
+            var p = decodeJwt(token);
+            if (!student || !UUID.test(String(student.id || '')) || !token) throw new Error('invalid');
+            c.state.student = { id: student.id, alias: String(student.alias || '').slice(0, 16), avatar: String(student.avatar || '').slice(0, 8),
+                                classId: student.classId || '', className: String(student.className || '').slice(0, 40) };
+            c.state.jwt = token;
+            c.state.jwtExp = p && p.exp ? p.exp * 1000 : now() + (Number(expiresInSec) || 600) * 1000;
+            c.state.user = null; c.state.raw = null;
+            try { if (store) store.setItem(STUDENT_KEY, JSON.stringify({ token: token, exp: c.state.jwtExp, student: c.state.student })); } catch (e) { /* ignore */ }
+            return c.state.student;
+        };
+        c.restoreStudentSession = function () {
+            try {
+                var saved = store && JSON.parse(store.getItem(STUDENT_KEY) || 'null');
+                if (saved && saved.token && saved.exp - 5000 > now() && saved.student) {
+                    c.state.student = saved.student; c.state.jwt = saved.token; c.state.jwtExp = saved.exp;
+                    return c.state.student;
+                }
+                if (store && saved) store.removeItem(STUDENT_KEY);
+            } catch (e) { /* ignore */ }
+            return null;
+        };
+        c.endStudentSession = function () {
+            c.state.student = null; c.state.jwt = null; c.state.jwtExp = 0;
+            try { if (store) store.removeItem(STUDENT_KEY); } catch (e) { /* ignore */ }
         };
 
         // ── Neon Data API (PostgREST) ───────────────────────────────────────
@@ -324,6 +364,8 @@
             for (var i = 0; i < players.length; i++) {
                 out.players.push({ id: players[i].pid, profile: playerDoc(players[i]), games: await c.listPlayerGames(uid, players[i].pid) });
             }
+            // Teacher and guardian side of classes (consents given, requests, classes with their alias-only students)
+            try { out.classes = await c.rpc('export_my_class_data'); } catch (e) { out.classes = null; }
             return out;
         };
 
@@ -332,22 +374,32 @@
 
     // ── PlatformAuth overrides ──────────────────────────────────────────────
 
+    /** The user object PlatformAuth keeps for a class student: an alias, nothing else. */
+    function studentUser(st) {
+        return { odId: st.id, uid: st.id, username: st.alias, email: '', photoURL: null, createdAt: '', lastLogin: '', emailVerified: false, isStudent: true, classId: st.classId };
+    }
+
     function authMethods(c) {
         return {
+            _studentUser: studentUser,
             init: function () {
                 var self = this;
+                var kid = c.restoreStudentSession();
+                if (kid) { self._handleAuthChange(studentUser(kid)); return; }
                 c.refreshSession().then(function (s) {
                     self._handleAuthChange(s && s.user ? s.user : null);
                 }).catch(function () { self._handleAuthChange(null); });
             },
             signInWithGoogle: function () { return c.signInWithGoogle(); },
             signOut: async function () {
+                if (c.state.student) { c.endStudentSession(); this.currentUser = null; this._notifyListeners(null); return; }
                 await c.signOut();
                 this.currentUser = null;
                 this._notifyListeners(null);
             },
             // Better Auth user -> the same shape PlatformAuth._normalize gives for a Firebase user
             _normalize: function (u) {
+                if (u && u.isStudent) return u;      // a class student: already in the PlatformAuth shape
                 var created = u.createdAt ? new Date(u.createdAt).toISOString() : new Date(now()).toISOString();
                 return {
                     odId: u.id, uid: u.id,
@@ -365,8 +417,13 @@
     // helpers (calculatePoints, _mergeStats, hashPin, _pid, _owner...) are the originals.
 
     function firestoreMethods(c) {
-        function ready() { return !!(c.state.user && c.state.raw); }
+        function ready() { return !!(c.state.student || (c.state.user && c.state.raw)); }
         function table(self, uid) {
+            // A class student only has its own progress table (never a family one)
+            if (c.state.student) {
+                var sid = c.state.student.id;
+                return { t: 'student_game_stats', pid: '', owner: sid, key: { student_id: eq(sid) }, conflict: 'student_id,game', student: true };
+            }
             var pid = self._pid(uid), owner = self._owner(uid);
             return pid ? { t: 'player_game_stats', pid: pid, owner: owner, key: { owner_id: eq(owner), pid: eq(pid) }, conflict: 'pid,game' }
                        : { t: 'adult_game_stats', pid: '', owner: owner, key: { owner_id: eq(owner) }, conflict: 'owner_id,game' };
@@ -380,6 +437,7 @@
         function writeStatsRow(tb, gid, stats) {
             var cols = statsToRow(stats);
             var body = { owner_id: tb.owner, game: gid, stats: cols.stats, daily: cols.daily, updated_at: new Date().toISOString() };
+            if (tb.student) { delete body.owner_id; body.student_id = tb.owner; }
             if (tb.pid) body.pid = tb.pid;
             return c.upsert(tb.t, body, tb.conflict);
         }
@@ -404,13 +462,13 @@
             },
 
             listPlayers: async function (uid, ownerUid) {
-                if (!ready()) return [];
+                if (!ready() || c.state.student) return [];
                 var rows = await c.get('players', { owner_id: eq(ownerUid || uid), select: '*', order: 'created_at.asc' });
                 return (rows || []).map(function (r) { return Object.assign({ pid: r.pid }, playerDoc(r)); });
             },
             getActivePlayer: async function (uid) {
                 var pid = this._pid(uid);
-                if (!pid || !ready()) return null;
+                if (!pid || !ready() || c.state.student) return null;
                 if (this._storedOwner(uid)) await this._validateOwner(uid);
                 var owner = this._owner(uid);
                 var rows = await c.get('players', { pid: eq(pid), owner_id: eq(owner), select: '*' });
@@ -450,7 +508,7 @@
                 }
             },
             listMemberships: async function (uid) {
-                if (!ready() || !uid) return [];
+                if (!ready() || !uid || c.state.student) return [];
                 var rows = await c.get('memberships', { select: '*' });
                 var valid = (rows || []).filter(function (m) { return m && UUID.test(m.owner_id) && (m.role === 'edit' || m.role === 'view'); })
                     .map(function (m) { return { ownerUid: m.owner_id, ownerName: String(m.owner_name || ''), role: m.role }; });
@@ -548,6 +606,14 @@
             },
 
             getOrCreateProfile: async function (uid, authUser, opts) {
+                if (c.state.student) {
+                    var st = c.state.student, ctx = null;
+                    try { ctx = await c.rpc('student_context'); } catch (e) { ctx = null; }
+                    var me = ctx && ctx.student ? ctx.student : {};
+                    return { uid: st.id, kind: 'child', isStudent: true, classId: st.classId, className: (ctx && ctx.class && ctx.class.name) || st.className,
+                             username: st.alias, avatar: st.avatar || null, nicknameKey: null, xp: num(me.xp) || 0, totalPoints: num(me.total_points) || 0,
+                             level: me.level || 0, settings: {}, assignments: (ctx && ctx.assignments) || [] };
+                }
                 if (!ready()) return this._localProfile(authUser);
                 if (!(opts && opts.account)) {
                     var kid = await this.getActivePlayer(uid).catch(function () { return null; });
@@ -596,6 +662,12 @@
                 if (this._viewOnly(uid)) return { stats: stats, points: points };
                 await writeStatsRow(cur.tb, gameId, stats);
                 // Atomic increment in SQL (the Firestore FieldValue.increment), then the level from the new xp.
+                if (cur.tb.student) {
+                    var sp = await c.rpc('student_bump', { p_xp: points.xp, p_points: points.points, p_level: null });
+                    var sl = this.levelFromXP(Number(sp.xp));
+                    if (sl !== sp.level) await c.rpc('student_bump', { p_xp: 0, p_points: 0, p_level: sl });
+                    return { stats: stats, points: points };      // a class student never reaches a ranking
+                }
                 var prog = await c.rpc('bump_progress', { p_owner: cur.tb.owner, p_pid: cur.tb.pid, p_xp: points.xp, p_points: points.points, p_level: null });
                 var level = this.levelFromXP(Number(prog.xp));
                 if (level !== prog.level) {
@@ -635,7 +707,7 @@
 
             getLeaderboard: async function (gameId, limit) {
                 gameId = this._gid(gameId);
-                if (!ready()) return [];
+                if (!ready() || c.state.student) return [];
                 var rows = await c.get('leaderboard', { game: eq(gameId), order: 'total_points.desc', limit: String(limit || 10), select: '*' });
                 return (rows || []).map(scoreDoc);
             },

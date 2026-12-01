@@ -5,18 +5,15 @@
  */
 
 /* ── Level configuration ─────────────────────────────────── */
-const CW_LEVELS = [
-    { level: 1,  size: 9,  target: 6,  minLen: 3, maxLen: 5  },
-    { level: 2,  size: 9,  target: 7,  minLen: 3, maxLen: 6  },
-    { level: 3,  size: 11, target: 8,  minLen: 3, maxLen: 7  },
-    { level: 4,  size: 11, target: 9,  minLen: 4, maxLen: 7  },
-    { level: 5,  size: 11, target: 10, minLen: 4, maxLen: 8  },
-    { level: 6,  size: 13, target: 11, minLen: 4, maxLen: 9  },
-    { level: 7,  size: 13, target: 12, minLen: 4, maxLen: 10 },
-    { level: 8,  size: 13, target: 13, minLen: 5, maxLen: 11 },
-    { level: 9,  size: 15, target: 14, minLen: 5, maxLen: 12 },
-    { level: 10, size: 15, target: 15, minLen: 5, maxLen: 15 },
-];
+// 30 levels: the grid grows from 7x7 to 15x15, more words, longer words (3-4 letters at the start, up to 15 at the end)
+const CW_LEVELS = Array.from({ length: 30 }, (_, k) => ({
+    level:  k + 1,
+    size:   7 + Math.floor(k * 9 / 30),
+    target: 4 + Math.floor(k * 11 / 29),
+    minLen: 3 + Math.floor(k / 10),
+    maxLen: 4 + Math.floor(k * 11 / 29),
+}));
+const CW_MAX = CW_LEVELS.length;
 
 /* ── Category list ───────────────────────────────────────── */
 const CW_CATEGORIES = [
@@ -318,6 +315,12 @@ const CrosswordGame = {
     _currentTabDir:    'ACROSS',
     _completedLevels:  [],
     _bestTimes:        {},
+    _stars:            {},   // best stars per level
+    _seen:             {},   // level -> signatures of the puzzles already dealt (never repeated while others exist)
+    _recentWords:      [],   // words used lately, so new puzzles prefer fresh words
+    _justUnlocked:     0,
+    _free:             null, // endless mode parameters while a free puzzle is played
+    _homeLevel:        1,    // the level selected on the path (kept apart from the scoring level of a free puzzle)
 
     /* ── Public entry point ─────────────────────────────── */
     init() {
@@ -326,12 +329,20 @@ const CrosswordGame = {
             : (localStorage.getItem('games_hub_language') || 'es-ES');
 
         this._loadGlobalProgress();
+        const dp = (typeof GameLadder !== 'undefined') ? GameLadder.defaultPack(GameLadder.band()) : null;
+        if (dp) this._category = dp;
         this._buildCategorySelect();
         this._buildLevelGrid();
         this._bindHomeEvents();
         this._updateHomeTexts();
         this._showScreen('home');
         this._initHiddenInput();
+        if (typeof PlatformAuth !== 'undefined' && PlatformAuth.onAuthStateChanged) {
+            PlatformAuth.onAuthStateChanged(() => {
+                if (this._currentScreen !== 'home' || this._progKey() === this._loadedKey) return; // only when the profile changed
+                this._loadGlobalProgress(); this._buildCategorySelect(); this._buildLevelGrid();
+            });
+        }
 
         document.addEventListener('platformLanguageChanged', () => {
             this._lang = (typeof PlatformI18n !== 'undefined')
@@ -363,6 +374,7 @@ const CrosswordGame = {
 
     /* ── Screen management ──────────────────────────────── */
     _showScreen(name) {
+        if (name === 'home' && this._free) { this._free = null; this._level = this._homeLevel || 1; }
         this._currentScreen = name;
         ['home', 'game', 'results'].forEach(s => {
             const el = document.getElementById('cw-screen-' + s);
@@ -378,31 +390,50 @@ const CrosswordGame = {
     },
 
     /* ── Global progress (level completion + best times) ── */
+    _progKey() { return GameLadder.storageKey('games_hub_cw_progress'); },
+    _startIdx() { return GameLadder.startIndex('crossword', CW_MAX); },
+    _upTo() { return GameLadder.unlockedUpTo(this._completedLevels, this._startIdx(), CW_MAX); },
+    _isOpen(lv) { return lv >= 1 && lv <= this._upTo(); },
+
     _loadGlobalProgress() {
+        this._completedLevels = []; this._bestTimes = {}; this._stars = {}; this._seen = {}; this._recentWords = [];
+        this._loadedKey = this._progKey();
+        let last = 0;
         try {
-            const raw = localStorage.getItem('games_hub_cw_progress');
+            const raw = localStorage.getItem(this._progKey());
             if (raw) {
                 const data = JSON.parse(raw);
-                this._completedLevels = data.completedLevels || [];
-                this._bestTimes       = data.bestTimes       || {};
-                this._level           = Math.min(Math.max(data.lastLevel || 1, 1), 10);
+                this._completedLevels = Array.isArray(data.completedLevels) ? data.completedLevels.filter(n => n >= 1 && n <= CW_MAX) : [];
+                this._bestTimes       = data.bestTimes || {};
+                this._stars           = data.stars || {};
+                this._seen            = data.seen || {};
+                this._recentWords     = Array.isArray(data.recentWords) ? data.recentWords : [];
+                last                  = data.lastLevel || 0;
             }
         } catch (_) { /* ignore */ }
+        // a profile with nothing earned starts where its age band suggests, the others where they stopped
+        const rec = GameLadder.recommended(this._completedLevels, this._startIdx(), CW_MAX);
+        this._level = this._completedLevels.length ? Math.min(Math.max(last || rec, 1), CW_MAX) : rec;
+        this._homeLevel = this._level;
+        this._level = Math.min(this._level, this._upTo());
     },
 
     _saveGlobalProgress() {
         try {
-            localStorage.setItem('games_hub_cw_progress', JSON.stringify({
+            localStorage.setItem(this._progKey(), JSON.stringify({
                 completedLevels: this._completedLevels,
                 bestTimes:       this._bestTimes,
-                lastLevel:       this._level,
+                lastLevel:       this._free ? (this._homeLevel || 1) : this._level,
+                stars:           this._stars,
+                seen:            this._seen,
+                recentWords:     this._recentWords,
             }));
         } catch (_) { /* ignore */ }
     },
 
     /* ── Session progress (userGrid during a game) ──────── */
     _saveSessionProgress() {
-        if (!this._userGrid) return;
+        if (!this._userGrid || this._free) return;
         try {
             localStorage.setItem(
                 'cw_progress_' + this._level + '_' + this._category,
@@ -412,6 +443,7 @@ const CrosswordGame = {
     },
 
     _loadSessionProgress() {
+        if (this._free) return null;
         try {
             const raw = localStorage.getItem('cw_progress_' + this._level + '_' + this._category);
             if (raw) return JSON.parse(raw);
@@ -438,43 +470,50 @@ const CrosswordGame = {
             if (cat.key === this._category) opt.selected = true;
             sel.appendChild(opt);
         });
+        const grp = document.createElement('optgroup');
+        grp.label = GameLadder.t('groupPacks');
+        GameLadder.PACK_IDS.forEach(id => {
+            const opt = document.createElement('option');
+            opt.value = 'pack:' + id;
+            opt.textContent = GameLadder.t(id);
+            if (opt.value === this._category) opt.selected = true;
+            grp.appendChild(opt);
+        });
+        sel.insertBefore(grp, sel.options[1] || null);
+        sel.value = this._category;
         sel.onchange = () => { this._category = sel.value; };
     },
 
     _updateCategorySelect() {
-        const sel = document.getElementById('cw-category-select');
-        if (!sel) return;
-        const lc = this._langCode();
-        Array.from(sel.options).forEach((opt, i) => {
-            opt.textContent = CW_CATEGORIES[i][lc] || CW_CATEGORIES[i].es;
-        });
+        this._buildCategorySelect();
     },
 
     /* ── Level grid ─────────────────────────────────────── */
     _buildLevelGrid() {
         const container = document.getElementById('cw-level-grid');
         if (!container) return;
-        container.innerHTML = '';
-
-        for (let lv = 1; lv <= 10; lv++) {
-            const btn = document.createElement('button');
-            btn.className = 'cw-level-btn' +
-                (this._completedLevels.includes(lv) ? ' completed' : '') +
-                (lv === this._level ? ' selected' : '');
-            btn.textContent = lv;
-            btn.dataset.level = lv;
-            btn.setAttribute('role', 'option');
-            btn.setAttribute('aria-selected', lv === this._level ? 'true' : 'false');
-            btn.addEventListener('click', () => this._selectLevel(lv));
-            container.appendChild(btn);
-        }
+        if (!this._free) this._level = Math.min(this._level, this._upTo());
+        GameLadder.renderPath({
+            container, prefix: 'cw', max: CW_MAX, level: this._free ? this._homeLevel : this._level, completed: this._completedLevels, stars: this._stars, startIdx: this._startIdx(),
+            onSelect: lv => this._selectLevel(lv),
+            onLocked: (lv, btn) => GameLadder.toast(GameLadder.t('locked'), btn),
+        });
+        GameLadder.renderMeta({
+            id: 'cw-level-meta', after: document.getElementById('cw-level-section-title'), max: CW_MAX, completed: this._completedLevels, stars: this._stars, startIdx: this._startIdx(),
+            onAge: () => { this._loadGlobalProgress(); const dp = GameLadder.defaultPack(GameLadder.band()); if (dp) this._category = dp; this._buildCategorySelect(); this._buildLevelGrid(); },
+        });
+        this._updateLevelInfo();
+        GameLadder.renderFree({
+            id: 'cw-free', kind: 'crossword', after: document.getElementById('cw-level-info'), glow: this._completedLevels.includes(CW_MAX),
+            onStart: () => this._startFree(),
+        });
 
         const startBtn = document.getElementById('cw-start-btn');
         if (startBtn) startBtn.disabled = false;
     },
 
     _selectLevel(lv) {
-        this._level = lv;
+        this._level = lv; this._homeLevel = lv; this._free = null;
         document.querySelectorAll('.cw-level-btn').forEach(btn => {
             const sel = parseInt(btn.dataset.level) === lv;
             btn.classList.toggle('selected', sel);
@@ -482,6 +521,33 @@ const CrosswordGame = {
         });
         const startBtn = document.getElementById('cw-start-btn');
         if (startBtn) startBtn.disabled = false;
+        this._updateLevelInfo();
+    },
+
+    /* Endless mode: a freshly generated puzzle with the chosen difficulty and size, as many as the player wants. */
+    _startFree() {
+        const box = document.getElementById('cw-free'), sel = (box && box._sel) || { diff: 'medium', size: 11 };
+        const p = GameLadder.freeParams('crossword', sel.diff, sel.size);
+        this._startGame(p.level, this._category, p);
+    },
+
+    /* What a level asks for: grid, number of words and word length (six languages through GameLadder). */
+    _levelInfoText(lv) {
+        const c = CW_LEVELS[lv - 1];
+        if (!c) return '';
+        const T = GameLadder.t;
+        return T('level') + ' ' + lv + ': ' + T('grid', { s: c.size }) + ' · ' + T('words', { n: c.target }) + ' · ' + T('letters', { a: c.minLen, b: c.maxLen }) +
+            (lv === GameLadder.recommended(this._completedLevels, this._startIdx(), CW_MAX) ? ' · ' + T('rec') : '');
+    },
+    _updateLevelInfo() {
+        const grid = document.getElementById('cw-level-grid');
+        if (!grid) return;
+        let p = document.getElementById('cw-level-info');
+        if (!p) {
+            p = document.createElement('p'); p.id = 'cw-level-info'; p.className = 'gl-info'; p.setAttribute('aria-live', 'polite');
+            grid.parentNode.insertBefore(p, grid.nextSibling);
+        }
+        p.textContent = this._levelInfoText(this._free ? this._homeLevel : this._level);
     },
 
     /* ── Home texts ─────────────────────────────────────── */
@@ -541,11 +607,13 @@ const CrosswordGame = {
         hintBtn?.addEventListener('click', () => this._revealLetter());
 
         const retryBtn = document.getElementById('cw-retry-btn');
-        retryBtn?.addEventListener('click', () => this._startGame(this._level, this._category));
+        retryBtn?.addEventListener('click', () => this._startGame(this._level, this._category, this._free));
 
         const nextBtn = document.getElementById('cw-next-btn');
         nextBtn?.addEventListener('click', () => {
-            if (this._level < 10) this._selectLevel(this._level + 1);
+            if (this._free) { this._startGame(this._free.level, this._category, this._free); return; }
+            if (this._level >= CW_MAX) { this._startFree(); return; }
+            if (this._isOpen(this._level + 1)) this._selectLevel(this._level + 1);
             this._startGame(this._level, this._category);
         });
 
@@ -564,9 +632,12 @@ const CrosswordGame = {
     },
 
     /* ── Start game ─────────────────────────────────────── */
-    _startGame(level, category) {
-        const cfg = CW_LEVELS[level - 1];
+    _startGame(level, category, free) {
+        const cfg = free ? { size: free.size, target: free.words, minLen: free.lenMin, maxLen: free.lenMax } : CW_LEVELS[level - 1];
         if (!cfg) return;
+        this._free = free || null;
+        if (!free) this._homeLevel = level;
+        const seenKey = free ? 'free' : level;
 
         this._level    = level;
         this._category = category;
@@ -574,7 +645,10 @@ const CrosswordGame = {
 
         // Filter clues
         let pool = (typeof CW_CLUES !== 'undefined') ? CW_CLUES : [];
-        if (category !== 'all') {
+        const packCats = GameLadder.packCategories(category);
+        if (packCats) {
+            pool = pool.filter(c => packCats.includes(c.category));
+        } else if (category !== 'all') {
             pool = pool.filter(c => c.category === category);
         }
         // Widen the length window when a themed category has too few words of the ideal size
@@ -589,6 +663,8 @@ const CrosswordGame = {
             this._showError(this._t('noWords'));
             return;
         }
+        // prefer words this profile has not met lately
+        pool = GameLadder.freshWords(pool, this._recentWords, cfg.target + 4, c => c.word);
 
         // Show generating indicator
         this._showScreen('game');
@@ -601,7 +677,12 @@ const CrosswordGame = {
 
         // Defer heavy generation to next tick so the spinner appears
         setTimeout(() => {
-            const result = cwBuild(pool, cfg.size, cfg.target, 30);
+            // never deal the same puzzle twice to a profile while a new one can be built
+            const fresh = GameLadder.pickFresh(
+                () => cwBuild(pool, cfg.size, cfg.target, 30),
+                r => GameLadder.signature(r.placed.map(p => p.word)),
+                this._seen[seenKey], 6);
+            const result = fresh.result;
 
             if (!result) {
                 document.getElementById('cw-screen-game')?.removeAttribute('aria-busy');
@@ -619,6 +700,9 @@ const CrosswordGame = {
             this._grid    = result.grid;
             this._placed  = result.placed;
             this._N       = cfg.size;
+            this._seen[seenKey] = GameLadder.remember(this._seen[seenKey], fresh.sig, 60);
+            this._recentWords = this._recentWords.concat(result.placed.map(p => p.word)).slice(-150);
+            this._saveGlobalProgress();
 
             // Initialize user grid
             this._userGrid = Array.from({ length: cfg.size }, () => Array(cfg.size).fill(null));
@@ -1470,8 +1554,9 @@ const CrosswordGame = {
 
         // Best time
         const bestKey  = 'lv' + this._level;
+        const upBefore = this._upTo();
         let newRecord  = false;
-        if (completed) {
+        if (completed && !this._free) {
             if (!this._bestTimes[bestKey] || this._elapsed < this._bestTimes[bestKey]) {
                 this._bestTimes[bestKey] = this._elapsed;
                 newRecord = true;
@@ -1480,6 +1565,9 @@ const CrosswordGame = {
                 this._completedLevels.push(this._level);
             }
         }
+        // stars are kept per level (the best one) and finishing a level may open the next one
+        if (completed && !this._free) this._stars[this._level] = Math.max(stars, this._stars[this._level] || 0);
+        this._justUnlocked = (completed && !this._free && this._upTo() > upBefore) ? this._upTo() : 0;
 
         this._saveGlobalProgress();
         this._buildLevelGrid();
@@ -1577,7 +1665,7 @@ const CrosswordGame = {
         if (scoreLblEl) scoreLblEl.textContent = this._t('scoreLbl');
 
         const levelEl = document.getElementById('cw-result-level');
-        if (levelEl) levelEl.textContent = this._level;
+        if (levelEl) levelEl.textContent = this._free ? '∞' : this._level;
 
         const recordEl = document.getElementById('cw-new-record');
         if (recordEl) {
@@ -1610,9 +1698,18 @@ const CrosswordGame = {
 
         const nextBtn = document.getElementById('cw-next-btn');
         if (nextBtn) {
-            nextBtn.textContent = this._t('next');
-            nextBtn.disabled = this._level >= 10;
+            const toFree = !!this._free || this._level >= CW_MAX;
+            nextBtn.textContent = this._free ? GameLadder.t('freeNext') : (toFree ? '∞ ' + GameLadder.t('free') : this._t('next'));
+            nextBtn.disabled = toFree ? false : !this._isOpen(this._level + 1);
         }
+        let note = document.getElementById('cw-unlock-note');
+        if (!note) {
+            note = document.createElement('p'); note.id = 'cw-unlock-note'; note.className = 'gl-note'; note.setAttribute('aria-live', 'polite');
+            const btns = document.querySelector('#cw-screen-results .cw-result-btns');
+            if (btns) btns.parentNode.insertBefore(note, btns);
+        }
+        note.hidden = !this._justUnlocked;
+        note.textContent = this._justUnlocked ? GameLadder.t('unlocked', { n: this._justUnlocked }) : '';
 
         const menuBtn = document.getElementById('cw-menu-btn');
         if (menuBtn) menuBtn.textContent = this._t('menu');

@@ -407,18 +407,34 @@ const WS_CATEGORY_NAMES = {
 };
 
 /* ── Level Configuration ──────────────────────────────────── */
-const WS_LEVELS = {
-    1:  { size: 8,  words: 5,  dirs: 2, category: ['animales', 'colores'] },
-    2:  { size: 9,  words: 6,  dirs: 2, category: ['animales', 'naturaleza'] },
-    3:  { size: 10, words: 7,  dirs: 4, category: ['naturaleza', 'colores', 'escuela'] },
-    4:  { size: 11, words: 8,  dirs: 4, category: ['escuela', 'cuerpo'] },
-    5:  { size: 12, words: 9,  dirs: 8, category: ['comida', 'cuerpo', 'escuela'] },
-    6:  { size: 13, words: 10, dirs: 8, category: ['ciencia', 'naturaleza'] },
-    7:  { size: 14, words: 11, dirs: 8, category: ['vocabulario', 'ciencia'] },
-    8:  { size: 15, words: 12, dirs: 8, category: ['animales', 'vocabulario', 'ciencia'] },
-    9:  { size: 16, words: 13, dirs: 8, category: ['vocabulario', 'ciencia', 'cuerpo'] },
-    10: { size: 18, words: 15, dirs: 8, category: null }
+const WS_LEVEL_BASE = {
+    1:  { size: 8,  words: 5,  dirs: 2, lenMin: 3, lenMax: 5,  category: ['animales', 'colores'] },
+    2:  { size: 9,  words: 6,  dirs: 2, lenMin: 3, lenMax: 6,  category: ['animales', 'naturaleza'] },
+    3:  { size: 10, words: 7,  dirs: 4, lenMin: 4, lenMax: 7,  category: ['naturaleza', 'colores', 'escuela'] },
+    4:  { size: 11, words: 8,  dirs: 4, lenMin: 4, lenMax: 8,  category: ['escuela', 'cuerpo'] },
+    5:  { size: 12, words: 9,  dirs: 8, lenMin: 4, lenMax: 9,  category: ['comida', 'cuerpo', 'escuela'] },
+    6:  { size: 13, words: 10, dirs: 8, lenMin: 5, lenMax: 10, category: ['ciencia', 'naturaleza'] },
+    7:  { size: 14, words: 11, dirs: 8, lenMin: 5, lenMax: 11, category: ['vocabulario', 'ciencia'] },
+    8:  { size: 15, words: 12, dirs: 8, lenMin: 5, lenMax: 12, category: ['animales', 'vocabulario', 'ciencia'] },
+    9:  { size: 16, words: 13, dirs: 8, lenMin: 5, lenMax: 13, category: ['vocabulario', 'ciencia', 'cuerpo'] },
+    10: { size: 18, words: 15, dirs: 8, lenMin: 5, lenMax: 15, category: null }
 };
+
+// 30 levels: the grid grows from 8x8 to 19x19, more words, longer words, more hidden directions (2, then 4, then 8).
+// Themes follow the base table of the first 10 levels, three levels per theme set.
+const WS_LEVELS = {};
+for (let i = 1; i <= 30; i++) {
+    const size = 8 + Math.floor((i - 1) * 11 / 29);
+    WS_LEVELS[i] = {
+        size,
+        words:    5 + Math.floor((i - 1) * 12 / 29),
+        dirs:     i <= 6 ? 2 : (i <= 14 ? 4 : 8),
+        lenMin:   3 + Math.floor((i - 1) / 8),
+        lenMax:   Math.min(size, 5 + Math.floor((i - 1) * 10 / 29)),
+        category: WS_LEVEL_BASE[Math.ceil(i / 3)].category,
+    };
+}
+const WS_MAX = 30;
 
 /* ── 8 directions: [dRow, dCol] ───────────────────────────── */
 const DIRS8 = [[0,1],[1,0],[1,1],[1,-1],[0,-1],[-1,0],[-1,-1],[-1,1]];
@@ -497,6 +513,12 @@ const WordSearchGame = {
     _totalWordsFound: 0,
     _completedLevels: [],
     _bestTimes: {},
+    _stars: {},          // best stars per level
+    _seen: {},           // level -> signatures of the puzzles already dealt (never repeated while others exist)
+    _recentWords: [],    // words used lately, so new puzzles prefer fresh words
+    _justUnlocked: 0,
+    _free: null,         // endless mode parameters while a free puzzle is played
+    _homeLevel: 1,       // the level selected on the path (apart from the scoring level of a free puzzle)
     _popupTimeout: null,
     _lang: 'es-ES',
 
@@ -507,11 +529,19 @@ const WordSearchGame = {
             : (localStorage.getItem('games_hub_language') || 'es-ES');
 
         this._loadProgress();
-        try { this._cat = localStorage.getItem('ws_cat') || 'level'; } catch {}
+        let storedCat = null;
+        try { storedCat = localStorage.getItem('ws_cat'); } catch {}
+        this._cat = storedCat || GameLadder.defaultPack(GameLadder.band()) || 'level';
         this._buildCategorySelect();
         this._buildLevelGrid();
         this._bindHomeEvents();
         this._showScreen('home');
+        if (typeof PlatformAuth !== 'undefined' && PlatformAuth.onAuthStateChanged) {
+            PlatformAuth.onAuthStateChanged(() => {
+                if (this._currentScreen !== 'home' || this._progKey() === this._loadedKey) return; // only when the profile changed
+                this._loadProgress(); this._buildCategorySelect(); this._buildLevelGrid();
+            });
+        }
 
         // React to language changes
         document.addEventListener('platformLanguageChanged', () => {
@@ -550,8 +580,10 @@ const WordSearchGame = {
         const keys = Object.keys(WS_CATEGORY_NAMES).filter(k => present.has(k));
         const items = [['level', this._t('catLevel')], ['all', this._t('allWords')]]
             .concat(keys.map(k => [k, this._catName(k)]).sort((a, b) => a[1].localeCompare(b[1])));
-        sel.innerHTML = items.map(([v, label]) => '<option value="' + v + '">' + label + '</option>').join('');
-        sel.value = items.some(i => i[0] === this._cat) ? this._cat : 'level';
+        const opt = ([v, label]) => '<option value="' + v + '">' + label + '</option>';
+        const grp = '<optgroup label="' + GameLadder.t('groupPacks') + '">' + GameLadder.PACK_IDS.map(id => opt(['pack:' + id, GameLadder.t(id)])).join('') + '</optgroup>';
+        sel.innerHTML = items.slice(0, 2).map(opt).join('') + grp + items.slice(2).map(opt).join('');
+        sel.value = (items.some(i => i[0] === this._cat) || GameLadder.packCategories(this._cat)) ? this._cat : 'level';
         sel.onchange = () => {
             this._cat = sel.value;
             try { localStorage.setItem('ws_cat', this._cat); } catch {}
@@ -561,6 +593,7 @@ const WordSearchGame = {
     },
 
     _showScreen(name) {
+        if (name === 'home' && this._free) { this._free = null; this._level = this._homeLevel || 1; }
         this._currentScreen = name;
         ['home', 'game', 'results'].forEach(s => {
             const el = document.getElementById(`ws-screen-${s}`);
@@ -577,26 +610,45 @@ const WordSearchGame = {
     },
 
     /* ── Progress persistence ───────────────────────────── */
+    _progKey() { return GameLadder.storageKey('games_hub_ws_progress'); },
+    _startIdx() { return GameLadder.startIndex('wordsearch', WS_MAX); },
+    _upTo() { return GameLadder.unlockedUpTo(this._completedLevels, this._startIdx(), WS_MAX); },
+    _isOpen(lv) { return lv >= 1 && lv <= this._upTo(); },
+
     _loadProgress() {
+        this._completedLevels = []; this._bestTimes = {}; this._totalWordsFound = 0; this._stars = {}; this._seen = {}; this._recentWords = [];
+        this._loadedKey = this._progKey();
+        let last = 0;
         try {
-            const raw = localStorage.getItem('games_hub_ws_progress');
+            const raw = localStorage.getItem(this._progKey());
             if (raw) {
                 const data = JSON.parse(raw);
-                this._completedLevels = data.completedLevels || [];
+                this._completedLevels = Array.isArray(data.completedLevels) ? data.completedLevels.filter(n => n >= 1 && n <= WS_MAX) : [];
                 this._bestTimes       = data.bestTimes       || {};
                 this._totalWordsFound = data.totalWordsFound  || 0;
-                this._level           = Math.min(Math.max(data.lastLevel || 1, 1), 10);
+                this._stars           = data.stars || {};
+                this._seen            = data.seen || {};
+                this._recentWords     = Array.isArray(data.recentWords) ? data.recentWords : [];
+                last                  = data.lastLevel || 0;
             }
         } catch {}
+        // a profile with nothing earned starts where its age band suggests, the others where they stopped
+        const rec = GameLadder.recommended(this._completedLevels, this._startIdx(), WS_MAX);
+        this._level = this._completedLevels.length ? Math.min(Math.max(last || rec, 1), WS_MAX) : rec;
+        this._homeLevel = this._level;
+        this._level = Math.min(this._level, this._upTo());
     },
 
     _saveProgress() {
         try {
-            localStorage.setItem('games_hub_ws_progress', JSON.stringify({
+            localStorage.setItem(this._progKey(), JSON.stringify({
                 completedLevels: this._completedLevels,
                 bestTimes:       this._bestTimes,
                 totalWordsFound: this._totalWordsFound,
-                lastLevel:       this._level
+                lastLevel:       this._free ? (this._homeLevel || 1) : this._level,
+                stars:           this._stars,
+                seen:            this._seen,
+                recentWords:     this._recentWords
             }));
         } catch {}
     },
@@ -605,24 +657,39 @@ const WordSearchGame = {
     _buildLevelGrid() {
         const container = document.getElementById('ws-level-grid');
         if (!container) return;
-        container.innerHTML = '';
-        for (let lv = 1; lv <= 10; lv++) {
-            const btn = document.createElement('button');
-            btn.className = 'ws-level-btn' +
-                (this._completedLevels.includes(lv) ? ' completed' : '') +
-                (lv === this._level ? ' selected' : '');
-            btn.textContent = lv;
-            btn.dataset.level = lv;
-            btn.setAttribute('role', 'option');
-            btn.setAttribute('aria-selected', lv === this._level ? 'true' : 'false');
-            btn.addEventListener('click', () => this._selectLevel(lv));
-            container.appendChild(btn);
-        }
-        this._updateLevelDesc(this._level);
+        if (!this._free) this._level = Math.min(this._level, this._upTo());
+        GameLadder.renderPath({
+            container, prefix: 'ws', max: WS_MAX, level: this._free ? this._homeLevel : this._level, completed: this._completedLevels, stars: this._stars, startIdx: this._startIdx(),
+            onSelect: lv => this._selectLevel(lv),
+            onLocked: (lv, btn) => GameLadder.toast(GameLadder.t('locked'), btn)
+        });
+        GameLadder.renderMeta({
+            id: 'ws-level-meta', after: document.getElementById('ws-section-title'), max: WS_MAX, completed: this._completedLevels, stars: this._stars, startIdx: this._startIdx(),
+            onAge: () => {
+                this._loadProgress();
+                const dp = GameLadder.defaultPack(GameLadder.band());
+                let storedCat = null; try { storedCat = localStorage.getItem('ws_cat'); } catch {}
+                if (dp && !storedCat) this._cat = dp;
+                this._buildCategorySelect(); this._buildLevelGrid();
+            }
+        });
+        const startBtn = document.getElementById('ws-start-btn');
+        if (startBtn) startBtn.disabled = false; // a level is always preselected (recommended or last played)
+        this._updateLevelDesc(this._free ? this._homeLevel : this._level);
+        GameLadder.renderFree({
+            id: 'ws-free', kind: 'wordsearch', after: document.getElementById('ws-level-desc'), glow: this._completedLevels.includes(WS_MAX),
+            onStart: () => this._startFree()
+        });
+    },
+
+    /* Endless mode: a freshly generated puzzle with the chosen difficulty and size, as many as the player wants. */
+    _startFree() {
+        const box = document.getElementById('ws-free'), sel = (box && box._sel) || { diff: 'medium', size: 12 };
+        this.startGame(GameLadder.freeParams('wordsearch', sel.diff, sel.size));
     },
 
     _selectLevel(lv) {
-        this._level = lv;
+        this._level = lv; this._homeLevel = lv; this._free = null;
         document.querySelectorAll('.ws-level-btn').forEach(btn => {
             const isSelected = parseInt(btn.dataset.level) === lv;
             btn.classList.toggle('selected', isSelected);
@@ -638,14 +705,16 @@ const WordSearchGame = {
         const desc = document.getElementById('ws-level-desc');
         if (desc) {
             const cfg = WS_LEVELS[lv];
-            const name = dict.levelNames[lv - 1] || `Nivel ${lv}`;
-            const descText = dict.levelDescriptions[lv - 1] || '';
+            const name = `${GameLadder.t('level')} ${lv} · ${dict.levelNames[Math.ceil(lv / 3) - 1] || ''}`;
+            const descText = `${GameLadder.t('grid', { s: cfg.size })} · ${GameLadder.t('words', { n: cfg.words })} · ${GameLadder.t('dirs' + cfg.dirs)}`;
             const bestKey = `lv${lv}`;
             const bestTime = this._bestTimes[bestKey];
             const bestHtml = bestTime
                 ? `<span class="ws-best-time">⏱ ${this._t('newRecord')}: ${this._formatTime(bestTime)}</span>`
                 : '';
-            desc.innerHTML = `<strong>${name}</strong><br>${descText}${bestHtml}`;
+            const lenHtml = `<span class="gl-len">${GameLadder.t('letters', { a: cfg.lenMin, b: cfg.lenMax })}</span>`;
+            const recHtml = lv === GameLadder.recommended(this._completedLevels, this._startIdx(), WS_MAX) ? `<span class="gl-rec">${GameLadder.t('rec')}</span>` : '';
+            desc.innerHTML = `<strong>${name}</strong><br>${descText}${lenHtml}${recHtml}${bestHtml}`;
         }
     },
 
@@ -689,9 +758,13 @@ const WordSearchGame = {
     },
 
     /* ── Game Start ─────────────────────────────────────── */
-    startGame() {
-        const cfg = WS_LEVELS[this._level];
+    startGame(free) {
+        free = (free && free.size) ? free : null;
+        this._free = free;
+        if (free) this._level = free.level; else this._homeLevel = this._level;
+        const cfg = free ? { size: free.size, words: free.words, dirs: free.dirs, lenMin: free.lenMin, lenMax: free.lenMax, category: null } : WS_LEVELS[this._level];
         if (!cfg) return;
+        const seenKey = free ? 'free' : this._level;
 
         // Show loading indicator while building grid
         const loading = document.getElementById('ws-loading');
@@ -701,7 +774,10 @@ const WordSearchGame = {
 
         // Pick words for this level
         let pool;
-        if (this._cat !== 'level' && this._cat !== 'all') {
+        const packCats = GameLadder.packCategories(this._cat);
+        if (packCats) {
+            pool = WS_WORDS.filter(w => packCats.includes(w.category));
+        } else if (this._cat !== 'level' && this._cat !== 'all') {
             pool = WS_WORDS.filter(w => w.category === this._cat);
         } else if (this._cat === 'all' || cfg.category === null) {
             pool = [...WS_WORDS];
@@ -711,14 +787,26 @@ const WordSearchGame = {
 
         // Shuffle and take exactly cfg.words words (filter by length < size)
         const fits = (w) => w.word.length <= cfg.size && w.word.length >= 3;
+        const inWindow = (w) => fits(w) && w.word.length >= cfg.lenMin && w.word.length <= cfg.lenMax;
         const shuffled = pool.slice().sort(() => Math.random() - 0.5);
-        let valid = shuffled.filter(fits);
+        // words of the ideal length for the level first, the other words that fit only when they are needed
+        let valid = shuffled.filter(inWindow).concat(shuffled.filter(w => fits(w) && !inWindow(w)));
         // A themed pool smaller than the level needs is completed with other words
         if (valid.length < cfg.words) {
             const have = new Set(valid.map(w => w.word));
             valid = valid.concat(WS_WORDS.filter(w => !have.has(w.word) && fits(w)).sort(() => Math.random() - 0.5));
         }
-        const selected = valid.slice(0, cfg.words);
+        // prefer words this profile has not met lately, and never deal the same puzzle twice while a new one exists
+        valid = GameLadder.freshWords(valid, this._recentWords, cfg.words + 2, w => w.word);
+        const draw = GameLadder.pickFresh(() => {
+            const head = valid.filter(inWindow).sort(() => Math.random() - 0.5);
+            const tail = valid.filter(w => !inWindow(w)).sort(() => Math.random() - 0.5);
+            return head.concat(tail).slice(0, cfg.words);
+        }, sel => GameLadder.signature(sel.map(w => w.word)), this._seen[seenKey], 8);
+        const selected = draw.result || valid.slice(0, cfg.words);
+        if (draw.sig) this._seen[seenKey] = GameLadder.remember(this._seen[seenKey], draw.sig, 60);
+        this._recentWords = this._recentWords.concat(selected.map(w => w.word)).slice(-150);
+        this._saveProgress();
         this._kb = null;
 
         const { grid, placed } = wsBuildGrid(cfg.size, selected, cfg.dirs);
@@ -848,7 +936,7 @@ const WordSearchGame = {
 
     _updateGameTexts() {
         const levelBadge = document.getElementById('ws-level-badge');
-        if (levelBadge) levelBadge.textContent = `${this._t('level')} ${this._level}`;
+        if (levelBadge) levelBadge.textContent = this._free ? '∞' : `${this._t('level')} ${this._level}`;
 
         const wordsLbl = document.getElementById('ws-words-lbl');
         if (wordsLbl) wordsLbl.textContent = this._t('wordsFound');
@@ -1181,8 +1269,9 @@ const WordSearchGame = {
 
         // Best time check
         const bestKey = `lv${this._level}`;
+        const upBefore = this._upTo();
         let newRecord = false;
-        if (completed) {
+        if (completed && !this._free) {
             if (!this._bestTimes[bestKey] || elapsed < this._bestTimes[bestKey]) {
                 this._bestTimes[bestKey] = elapsed;
                 newRecord = true;
@@ -1191,6 +1280,10 @@ const WordSearchGame = {
                 this._completedLevels.push(this._level);
             }
         }
+
+        // stars are kept per level (the best one) and finishing a level may open the next one
+        if (completed && !this._free) this._stars[this._level] = Math.max(stars, this._stars[this._level] || 0);
+        this._justUnlocked = (completed && !this._free && this._upTo() > upBefore) ? this._upTo() : 0;
 
         this._saveProgress();
         this._buildLevelGrid();
@@ -1308,9 +1401,18 @@ const WordSearchGame = {
         if (retryBtn) retryBtn.textContent = this._t('retry');
         const nextBtn  = document.getElementById('ws-next-btn');
         if (nextBtn) {
-            nextBtn.textContent = this._t('next');
-            nextBtn.disabled = this._level >= 10;
+            const toFree = !!this._free || this._level >= WS_MAX;
+            nextBtn.textContent = this._free ? GameLadder.t('freeNext') : (toFree ? '∞ ' + GameLadder.t('free') : this._t('next'));
+            nextBtn.disabled = toFree ? false : !this._isOpen(this._level + 1);
         }
+        let note = document.getElementById('ws-unlock-note');
+        if (!note) {
+            note = document.createElement('p'); note.id = 'ws-unlock-note'; note.className = 'gl-note'; note.setAttribute('aria-live', 'polite');
+            const btns = document.querySelector('#ws-screen-results .ws-result-btns');
+            if (btns) btns.parentNode.insertBefore(note, btns);
+        }
+        note.hidden = !this._justUnlocked;
+        note.textContent = this._justUnlocked ? GameLadder.t('unlocked', { n: this._justUnlocked }) : '';
         const menuBtn  = document.getElementById('ws-menu-btn');
         if (menuBtn)  menuBtn.textContent  = this._t('menu');
 
@@ -1397,10 +1499,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Results buttons
     document.getElementById('ws-retry-btn')?.addEventListener('click', () => {
-        WordSearchGame.startGame();
+        WordSearchGame.startGame(WordSearchGame._free);
     });
     document.getElementById('ws-next-btn')?.addEventListener('click', () => {
-        if (WordSearchGame._level < 10) {
+        if (WordSearchGame._free) { WordSearchGame.startGame(WordSearchGame._free); return; }
+        if (WordSearchGame._level >= WS_MAX) { WordSearchGame._startFree(); return; }
+        if (WordSearchGame._isOpen(WordSearchGame._level + 1)) {
             WordSearchGame._selectLevel(WordSearchGame._level + 1);
         }
         WordSearchGame.startGame();

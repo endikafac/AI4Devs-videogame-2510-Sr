@@ -1,0 +1,85 @@
+body { background: radial-gradient(900px 480px at 50% -8%, rgba(124,58,237,.25), transparent 60%), var(--bg-page); color: var(--text-primary); font-family: var(--font-body); }
+[hidden] { display: none !important; }
+.sk-main { max-width: 560px; margin: 0 auto; padding: calc(var(--header-height) + 14px) 16px 40px; overflow-x: clip; }
+.sk-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sk-head h1 { margin: 0; font-size: clamp(1.4rem, 5vw, 1.9rem); }
+.sk-pill { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 4px 12px; border-radius: 999px; font-weight: 800; font-size: .95rem; background: var(--bg-surface); border: 1px solid rgba(255,255,255,.12); }
+.sk-stats { font-weight: 800; font-size: 1.1rem; color: #fbbf24; }
+.sk-sub { color: var(--text-secondary); margin: 6px 0 14px; font-size: 1rem; }
+.sk-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.sk-btn { min-height: 52px; padding: 8px 16px; border-radius: 16px; border: 2px solid rgba(255,255,255,.14); background: linear-gradient(135deg, #8b5cf6, #7c3aed); color: #fff; font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #5b21b6; }
+.sk-btn:active { transform: translateY(3px); box-shadow: none; }
+.sk-btn.ghost { background: var(--bg-surface); color: var(--text-primary); box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.sk-btn.on { background: linear-gradient(135deg, #f59e0b, #f97316); box-shadow: 0 4px 0 #c2410c; }
+.sk-btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.sk-btn:focus-visible, .sk-dot:focus-visible, .sk-quit:focus-visible, .sk-sym:focus-visible, .sk-cell:focus-visible { outline: 4px solid #fbbf24; outline-offset: 2px; }
+.sk-path { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.sk-node { display: flex; align-items: center; gap: 14px; }
+.sk-node:nth-child(4n+2) { padding-left: 38px; }
+.sk-node:nth-child(4n+3) { padding-left: 70px; }
+.sk-node:nth-child(4n+4) { padding-left: 38px; }
+.sk-dot { flex: none; width: 76px; height: 76px; border-radius: 50%; border: 0; font-size: 1.7rem; font-weight: 900; cursor: pointer; color: #fff; position: relative;
+  background: linear-gradient(135deg, #8b5cf6, #6d28d9); box-shadow: 0 6px 0 #4c1d95, 0 10px 22px rgba(124,58,237,.35); transition: transform .1s; }
+.sk-dot:active { transform: translateY(4px); box-shadow: 0 2px 0 #4c1d95; }
+.sk-dot.done { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 6px 0 #047857, 0 10px 22px rgba(16,185,129,.3); }
+.sk-dot.locked { background: var(--bg-raised); box-shadow: 0 6px 0 rgba(0,0,0,.25); cursor: not-allowed; color: var(--text-secondary); filter: grayscale(.6); }
+.sk-dot.current::after { content: ''; position: absolute; inset: -7px; border-radius: 50%; border: 3px solid #fbbf24; animation: skPulse 1.4s infinite; }
+@keyframes skPulse { 0% { transform: scale(.95); opacity: 1; } 100% { transform: scale(1.18); opacity: 0; } }
+.sk-info b { display: block; font-size: 1.05rem; }
+.sk-info span { color: var(--text-secondary); font-size: .95rem; }
+.sk-info .sk-stars { letter-spacing: 2px; color: #fbbf24; }
+.sk-top { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.sk-quit { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18); background: transparent; color: var(--text-primary); font-size: 1.1rem; cursor: pointer; }
+.sk-ltitle { flex: 1; margin: 0; font-size: 1.2rem; }
+.sk-zone { display: inline-block; font-size: .95rem; font-weight: 800; color: var(--text-secondary); margin: 0 0 6px; letter-spacing: .02em; }
+.sk-zone.q { flex: 1; margin: 0; color: var(--text-primary); font-size: 1rem; }
+.sk-bar { height: 14px; border-radius: 7px; background: var(--bg-raised); overflow: hidden; margin-bottom: 14px; }
+.sk-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #22c55e, #a3e635); border-radius: 7px; transition: width .3s; }
+.sk-playbody, .sk-lbody { display: flex; flex-direction: column; gap: 14px; align-items: center; }
+.sk-boardcol, .sk-sidecol, .sk-lside { width: 100%; }
+.sk-board { --n: 4; display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(100%, 440px, 54vh); margin: 0 auto; gap: 0; border: 4px solid #4c1d95; border-radius: 14px; overflow: hidden; background: #4c1d95; }
+.sk-cell { position: relative; aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-right: 1px solid #c4b5fd; border-bottom: 1px solid #c4b5fd; background: #fffbeb; color: #1e1b4b; font: inherit; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.sk-board[data-n="4"] .sk-v { font-size: clamp(2rem, 11vw, 3.2rem); }
+.sk-board[data-n="6"] .sk-v { font-size: clamp(1.6rem, 8vw, 2.4rem); }
+.sk-board[data-n="9"] .sk-v { font-size: clamp(1.1rem, 5vw, 1.9rem); }
+.sk-cell.rb { border-right: 4px solid #4c1d95; }
+.sk-cell.bb { border-bottom: 4px solid #4c1d95; }
+.sk-cell.given { background: #ede9fe; color: #3b0764; }
+.sk-cell.peer { background: #fef3c7; }
+.sk-cell.given.peer { background: #ddd6fe; }
+.sk-cell.hl { background: #bfdbfe; }
+.sk-cell.same { background: #bbf7d0; }
+.sk-cell.sel { background: #fde68a; box-shadow: inset 0 0 0 4px #f59e0b; z-index: 1; }
+.sk-cell.bad, .sk-cell.conf { background: #fed7aa; color: #9a3412; }
+.sk-cell.hint { box-shadow: inset 0 0 0 4px #22c55e; animation: skHint 1s ease-in-out 3; }
+.sk-cell.target { box-shadow: inset 0 0 0 4px #f59e0b; animation: skHint 1s ease-in-out infinite; }
+@keyframes skHint { 50% { background: #bbf7d0; } }
+.sk-notes { display: grid; grid-template-columns: repeat(var(--nc, 3), 1fr); width: 100%; height: 100%; padding: 2px; align-content: center; justify-items: center; color: #6d28d9; font-size: 14px; line-height: 1.1; font-weight: 700; }
+.sk-board[data-n="9"] .sk-notes { font-size: 9px; }
+.sk-notes i { font-style: normal; }
+.sk-msg { min-height: 3.2em; margin: 0 0 8px; padding: 10px 12px; border-radius: 14px; background: var(--bg-surface); font-size: 1rem; font-weight: 700; line-height: 1.35; }
+.sk-pal { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px; max-width: 440px; margin: 0 auto 12px; }
+.sk-sym { min-height: 60px; border-radius: 16px; border: 3px solid rgba(255,255,255,.14); background: var(--bg-raised); color: var(--text-primary); font: inherit; font-size: 1.8rem; font-weight: 900; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.25); }
+.sk-sym.on { border-color: #fbbf24; }
+.sk-sym:active { transform: translateY(3px); box-shadow: none; }
+.sk-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; max-width: 440px; margin: 0 auto; }
+.sk-ltext { font-size: 1.15rem; font-weight: 700; line-height: 1.4; margin: 8px 0 14px; text-align: center; }
+.sk-dots { text-align: center; color: #a78bfa; letter-spacing: 6px; font-size: 1.1rem; }
+.sk-lside .sk-btn { display: block; margin: 0 auto; min-width: 160px; }
+.sk-endbox { text-align: center; padding: 28px 8px; }
+.sk-endbox h2 { font-size: 1.9rem; margin: 0 0 8px; }
+.sk-endstars { font-size: 3.4rem; color: #fbbf24; margin: 6px 0 10px; }
+.sk-star { display: inline-block; opacity: 0; animation: skStar .5s forwards; }
+.sk-star:not(.on) { color: #6b7280; }
+@keyframes skStar { from { opacity: 0; transform: scale(.2) rotate(-40deg); } to { opacity: 1; transform: none; } }
+.sk-endbtns { display: flex; flex-direction: column; gap: 12px; max-width: 320px; margin: 18px auto 0; }
+@media (min-width: 900px) {
+  .sk-main { max-width: 980px; }
+  .sk-playbody, .sk-lbody { flex-direction: row; align-items: flex-start; justify-content: center; gap: 36px; }
+  .sk-boardcol { flex: none; width: min(100%, 520px); }
+  .sk-board { width: min(100%, 520px, 62vh); }
+  .sk-sidecol, .sk-lside { flex: 1; max-width: 440px; padding-top: 28px; }
+  .sk-path { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 24px; }
+  .sk-node, .sk-node:nth-child(n) { padding-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .sk-dot.current::after, .sk-cell.hint, .sk-cell.target, .sk-star { animation: none; opacity: 1; } .sk-btn:active, .sk-sym:active, .sk-dot:active { transform: none; } }

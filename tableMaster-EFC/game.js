@@ -2052,6 +2052,7 @@ const TableMasterGame = {
                 if (lb) { lb.textContent = t('learnBtnTable', { n: cur.tbl }); lb.classList.remove('hidden'); }
             }
             if (typeof TMDyn !== 'undefined') TMDyn.onResult(false);
+            if (typeof TMTables !== 'undefined') TMTables.onDrillMiss(cur, fb);
             this._renderDrillHud();
             if (d.timed) {
                 d.nextTimer = setTimeout(() => this._drillNext(), 2800);

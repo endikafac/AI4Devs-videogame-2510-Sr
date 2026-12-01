@@ -112,6 +112,7 @@ Diferencias deliberadas respecto a Firestore:
 | `platform/backend-pg.js` | adaptador del navegador (fetch, sin SDK ni build) |
 | `tests/back-pg/*.test.mjs` | pruebas de las políticas SQL, la migración y el ejecutor, con PGlite |
 | `tests/unit/backend-pg.test.mjs` | pruebas del adaptador y del interruptor, con `fetch` simulado |
+| `db/gameshub/migrations/0003_classes.sql`, `permissions/0003_classes.sql` | clases, docentes, alumnado alias, permisos de las familias (ver `docs/clases-profesorado.md`) |
 
 Los ficheros `auth.js` y `firestore.js` solo ganan una línea cada uno, al final: `if (typeof PlatformBackendPg !== 'undefined' && PlatformBackendPg.isActive()) ...`. Con `backend: 'firebase'` (o sin cargar `backend-pg.js`) no hacen nada y el comportamiento es el de siempre, lo comprueba `U-BE-DISPATCH`.
 

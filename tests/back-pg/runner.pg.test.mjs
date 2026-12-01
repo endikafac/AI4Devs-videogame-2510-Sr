@@ -25,8 +25,8 @@ test('RUN-ORDER: migrations once, in order; permissions every time; guard blocks
   const db = new PGlite(); const seen = {};
   const io = log();
   const r1 = await run([], ENV, io, { pg: fakePg(db, seen) });
-  assert.equal(r1.applied, 2);
-  assert.deepEqual(io.out.filter(l => /applying migration/.test(l)).map(l => l.split(' ')[2]), ['0001_schema.sql', '0002_functions.sql']);
+  assert.equal(r1.applied, 3);
+  assert.deepEqual(io.out.filter(l => /applying migration/.test(l)).map(l => l.split(' ')[2]), ['0001_schema.sql', '0002_functions.sql', '0003_classes.sql']);
   assert.equal(await policies(db), 0);                         // no role authenticated yet: nothing applied, nothing broken
   assert.ok(seen.connected && seen.ended);
   assert.deepEqual(seen.ssl, { rejectUnauthorized: true });    // not localhost: verified TLS
@@ -39,7 +39,7 @@ test('RUN-ORDER: migrations once, in order; permissions every time; guard blocks
   assert.ok(io2.out.includes('migrations: up to date'));
   assert.ok(await policies(db) >= 20);
   const rows = (await db.query('select name from gameshub.app_migration order by name')).rows.map(r => r.name);
-  assert.deepEqual(rows, ['0001_schema.sql', '0002_functions.sql']);
+  assert.deepEqual(rows, ['0001_schema.sql', '0002_functions.sql', '0003_classes.sql']);
   // the bookkeeping table is closed to the app role
   assert.equal((await db.query(`select relrowsecurity from pg_class where oid = 'gameshub.app_migration'::regclass`)).rows[0].relrowsecurity, true);
   await db.close();

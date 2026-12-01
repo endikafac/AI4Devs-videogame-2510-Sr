@@ -33,7 +33,10 @@
             // Base URL of the Neon Data API (PostgREST), e.g. https://ep-xxx.apirest.eu-central-1.aws.neon.tech/neondb/rest/v1
             dataApiUrl: '',
             // Postgres schema of Games Hub (PolyGo lives in `public`)
-            schema: 'gameshub'
+            schema: 'gameshub',
+            // Base URL of the class login service (docs/clases-profesorado.md, phase 2). Empty: students cannot sign in with a
+            // class code yet, everything else of the class feature works. A public URL, not a secret.
+            classLoginUrl: ''
         }
     };
     try {

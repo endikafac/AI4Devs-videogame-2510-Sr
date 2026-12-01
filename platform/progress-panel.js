@@ -167,6 +167,8 @@ const PlatformProgress = (function () {
         geoQuiz: ['Geografía', 'Geography', 'Geografia', 'Xeografía', 'Geografia', 'Géographie'],
         wordSearch: ['Sopa de letras', 'Word search', 'Hitz-sopa', 'Sopa de letras', 'Sopa de lletres', 'Mots mêlés'],
         crossword: ['Crucigramas', 'Crosswords', 'Hitz gurutzatuak', 'Crucigramas', 'Mots encreuats', 'Mots croisés'],
+        sudoku: ['Sudoku infantil', 'Kids sudoku', 'Haur sudokua', 'Sudoku infantil', 'Sudoku infantil', 'Sudoku enfants'],
+        nonogram: ['Nonogramas', 'Nonograms', 'Nonogramak', 'Nonogramas', 'Nonogrames', 'Nonogrammes'],
         snake: ['Snake', 'Snake', 'Snake', 'Snake', 'Snake', 'Snake'],
         tablaPeriodica: ['Tabla periódica', 'Periodic table', 'Taula periodikoa', 'Táboa periódica', 'Taula periòdica', 'Tableau périodique']
     };
@@ -208,7 +210,7 @@ const PlatformProgress = (function () {
         tablemaster: { icon: '✖️', dir: 'tableMaster-EFC' }, mathmaster: { icon: '🧮', dir: 'mathMaster-EFC' }, typingMaster: { icon: '⌨️', dir: 'typingMaster-EFC' },
         memory: { icon: '🃏', dir: 'memory-EFC' }, repaso: { icon: '🔁', dir: 'repaso-EFC' }, englishVerbs: { icon: '🇬🇧', dir: 'englishVerbs-EFC' },
         euskera: { icon: '🌿', dir: 'euskera-EFC' }, geoQuiz: { icon: '🌍', dir: 'geoQuiz-EFC' }, wordSearch: { icon: '🔍', dir: 'wordSearch-EFC' },
-        crossword: { icon: '✏️', dir: 'crossword-EFC' }, snake: { icon: '🐍', dir: 'snake-EHS' }, tablaPeriodica: { icon: '⚗️', dir: 'tablaPeriodica-EFC' }
+        crossword: { icon: '✏️', dir: 'crossword-EFC' }, sudoku: { icon: '🧩', dir: 'sudokuKids-EFC' }, nonogram: { icon: '🖼️', dir: 'nonogram-EFC' }, snake: { icon: '🐍', dir: 'snake-EHS' }, tablaPeriodica: { icon: '⚗️', dir: 'tablaPeriodica-EFC' }
     };
     const ORDER = Object.keys(GAMES);
     const SUGGEST = ['reading', 'mapas', 'calcpath', 'vocabmaster', 'tablemaster', 'clock', 'fractions', 'mathmaster', 'typingMaster'];
@@ -661,7 +663,9 @@ const PlatformProgress = (function () {
     }
 
     /** Draws one child. `m` is the result of build(). */
-    function renderKid(kid, m, lang, t, rootPath) {
+    function renderKid(kid, m, lang, t, rootPath, view) {
+        // view.teacher: the class dashboard of a teacher (no "go and play" link, no "this device" note)
+        const teacher = !!(view && view.teacher);
         const sec = el('section', 'pg-kid', null, { 'aria-labelledby': 'pg-h-' + kid.pid });
         const head = el('div', 'pg-head');
         head.appendChild(el('span', 'pg-av', kid.avatar, { 'aria-hidden': 'true' }));
@@ -673,7 +677,7 @@ const PlatformProgress = (function () {
         const sum = el('div');
         sum.appendChild(el('h3', null, t.sumTitle));
         sum.appendChild(el('p', 'pg-sum', m.summary));
-        sum.appendChild(el('a', 'pg-go', fmt(t.goPlay, { game: gameName(m.suggestion.gid, lang) }), { href: rootPath + m.suggestion.href }));
+        if (!teacher) sum.appendChild(el('a', 'pg-go', fmt(t.goPlay, { game: gameName(m.suggestion.gid, lang) }), { href: rootPath + m.suggestion.href }));
         sec.appendChild(sum);
 
         const win = el('div', 'pg-win');
@@ -704,7 +708,7 @@ const PlatformProgress = (function () {
         });
         games.appendChild(grid);
         sec.appendChild(games);
-        if (!m.hasLocal) sec.appendChild(el('p', 'pg-note', fmt(t.devNone, { name: kid.name })));
+        if (!m.hasLocal && !teacher) sec.appendChild(el('p', 'pg-note', fmt(t.devNone, { name: kid.name })));
         if (kid.statsFailed) sec.appendChild(el('p', 'pg-note', fmt(t.statsFail, { name: kid.name }), { role: 'alert' }));
         return sec;
     }
@@ -785,7 +789,7 @@ const PlatformProgress = (function () {
     }
 
     const api = { LANGS, ROWS, GAME_NAMES, MAP_NAMES, GAMES, ORDER, UNIT_TOTALS, READ_ZONES, MAP_STORES, dict, fmt, dayKey, lastDays, activity, lastDayOf, zoneStatus, accuracyWord,
-        readLocal, localDays, analyseReading, analyseMaps, analyseVocab, analyseUnits, analyseStats, build, suggest, summaryOf, selectKids, loadKids, render, mountPage };
+        readLocal, localDays, analyseReading, analyseMaps, analyseVocab, analyseUnits, analyseStats, build, suggest, summaryOf, selectKids, loadKids, render, mountPage, renderKid, css };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') window.PlatformProgress = api;
     return api;

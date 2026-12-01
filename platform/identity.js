@@ -88,6 +88,8 @@ const PlatformIdentity = {
     },
 
     needsSetup(profile) {
+        // A class student (alias + PIN, no Google account) never sets up an identity: nothing personal is asked or stored
+        if (profile && profile.isStudent) return false;
         return !!window.GamesHubDB && (!profile || !profile.nicknameKey ||
             !profile.consent || profile.consent.version !== this.CONSENT_VERSION);
     },
@@ -405,6 +407,7 @@ const PlatformIdentity = {
         }
 
         await this._pinSection(modal, uid, mems || [], st, err, render);
+        await this._classesSection(modal, uid);
         await this._interestsSection(modal, uid, mems || [], st, err, render);
 
         modal.appendChild(errNode);
@@ -427,6 +430,29 @@ const PlatformIdentity = {
             document.head.appendChild(s);
         });
     },
+    /**
+     * "Colegio y profesorado": share code, access requests of teachers, link codes and consents (platform/classes-ui.js).
+     * Only with the open source backend (the class tables live in Postgres); with Firebase nothing is added and nothing changes.
+     */
+    async _classesSection(modal, uid) {
+        try {
+            const env = window.__CLASSES_ENV || (window.PlatformFirestore && PlatformFirestore._neon ? { available: true } : null);
+            if (!env || env.available === false) return;
+            const load = f => new Promise(res => {
+                const me = document.querySelector('script[src*="identity.js"]');
+                if (!me) return res(false);
+                const s = document.createElement('script');
+                s.src = me.src.replace('identity.js', f); s.onload = () => res(true); s.onerror = () => res(false);
+                document.head.appendChild(s);
+            });
+            if (typeof PlatformClassesI18n === 'undefined' && !(await load('i18n-classes.js'))) return;
+            if (typeof PlatformClasses === 'undefined' && !(await load('classes.js'))) return;
+            if (typeof PlatformClassesUI === 'undefined' && !(await load('classes-ui.js'))) return;
+            const kids = (await PlatformFirestore.listPlayers(uid).catch(() => [])).map(k => ({ pid: k.pid, username: k.username || '', avatar: k.avatar || '' }));
+            await PlatformClassesUI.guardianSection(modal, { kids });
+        } catch (e) { console.warn('[Identity] classes block:', e && e.message); }
+    },
+
     /**
      * "Mis gustos": the interests of each child (platform/interests.js), editable by the owner and by guardians with
      * role edit (rules: validInterests + canEditKids). Role view only sees them.
