@@ -119,6 +119,18 @@ test('U-FAM-INVITE: expired or malformed invitations are not active', () => {
   assert.equal(PF.isInviteActive(null, now), false);
 });
 
+test('U-FAM-INVITE: invitations take fixed owner slots, reuse the slot of the same e-mail and cap at ten', () => {
+  const { PF } = load();
+  assert.equal(PF.pickInviteSlot(OWNER, [], 'a@b.co'), OWNER + '_0', 'first free slot');
+  assert.equal(PF.pickInviteSlot(OWNER, [{ id: OWNER + '_0', email: 'x@y.co' }], 'a@b.co'), OWNER + '_1', 'skips used slots');
+  assert.equal(PF.pickInviteSlot(OWNER, [{ id: OWNER + '_0', email: 'x@y.co' }, { id: OWNER + '_3', email: 'a@b.co' }], 'a@b.co'), OWNER + '_3', 'same e-mail reuses its slot');
+  assert.equal(PF.pickInviteSlot(OWNER, [{ id: OWNER + '_0', email: 'x@y.co' }], 'a@b.co'), OWNER + '_1');
+  const full = Array.from({ length: 10 }, (_, n) => ({ id: OWNER + '_' + n, email: 'u' + n + '@y.co' }));
+  assert.throws(() => PF.pickInviteSlot(OWNER, full, 'new@b.co'), /max/);
+  assert.equal(PF.pickInviteSlot(OWNER, full, 'u4@y.co'), OWNER + '_4', 'a full owner can still refresh an existing invitation');
+  assert.equal(PF.pickInviteSlot(OWNER, [{ id: 'legacyAutoId', email: 'a@b.co' }], 'a@b.co'), OWNER + '_0', 'legacy auto-id invitations are not reused as slots');
+});
+
 test('U-FAM-OFFLINE: without Firestore the family API fails gracefully', async () => {
   const { PF } = load();
   assert.equal(JSON.stringify(await PF.listMemberships(ME)), '[]');
