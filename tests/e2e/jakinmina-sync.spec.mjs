@@ -8,7 +8,6 @@ import { test as base, expect } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT || 4391);
 const ORIGIN = `http://localhost:${PORT}`;
 const OTHER = `http://127.0.0.1:${PORT}`;
-const BRIDGE = `${ORIGIN}/jakinmina-sync.html`;
 
 const OPENER_HTML = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Jakin-mina test opener</title></head><body><main>
 <button id="open">open</button><script>
