@@ -88,9 +88,14 @@ const MathMasterStorage = {
         // Note: we do NOT delete the Firebase Auth account here (requires re-auth).
         // We only clear the Firestore data.
         if (window.GamesHubDB) {
-            const batch = GamesHubDB.batch();
-            batch.delete(GamesHubDB.collection('users').doc(id));
-            await batch.commit().catch(() => {});
+            // Full erasure (subcollections, scores of every game, nicknames, invites, memberships); throws on partial failure.
+            const { failures } = await PlatformIdentity.eraseAccountData(id);
+            if (failures.length) {
+                const e = new Error('Erasure incomplete: ' + failures.length + ' item(s)');
+                e.code = 'partial-erasure';
+                e.failures = failures;
+                throw e;
+            }
         }
         // Clear local fallback data
         ['stats', 'achievements', 'settings'].forEach(k => {

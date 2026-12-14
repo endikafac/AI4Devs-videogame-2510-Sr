@@ -207,18 +207,66 @@ const PlatformIdentity = {
         return pid;
     },
 
+    // ── Erasure helpers (RGPD) ───────────────────────────────────────────────
+    // The web SDK cannot list the subcollections of a document, so erasure walks the ones the app
+    // writes (games, players/*/games, guardians, memberships) and the leaderboard of every game id.
+
+    /** Every game id that can have a leaderboard (ids as stored, plus legacy spellings). */
+    LEADERBOARD_GAMES: ['reading', 'mapas', 'calcpath', 'vocabmaster', 'clock', 'fractions', 'tablemaster', 'mathmaster',
+        'typingMaster', 'memory', 'repaso', 'englishVerbs', 'euskera', 'geoQuiz', 'wordSearch', 'crossword', 'sudoku',
+        'nonogram', 'snake', 'tablaPeriodica', 'mathMaster', 'tableMaster', 'vocabMaster'],
+
+    /** Deletes a doc; a failure is recorded in `failures` (never swallowed). */
+    async _erase(ref, failures) {
+        try { await ref.delete(); } catch (e) { failures.push({ path: ref.path || String(ref.id), code: (e && e.code) || 'error' }); }
+    },
+
+    /** Deletes every doc of a collection and returns the ids that were there. */
+    async _eraseCollection(colRef, failures) {
+        let snap;
+        try { snap = await colRef.get(); } catch (e) { failures.push({ path: colRef.path || '?', code: (e && e.code) || 'error' }); return []; }
+        for (const d of snap.docs) await this._erase(d.ref, failures);
+        return snap.docs.map(d => d.id);
+    },
+
+    /** Deletes the nickname reservation (only when it exists and is ours: the rules refuse anything else). */
+    async _eraseNickname(key, uid, failures) {
+        if (!key) return;
+        const ref = GamesHubDB.collection('nicknames').doc(key);
+        let snap;
+        try { snap = await ref.get(); } catch (e) { failures.push({ path: 'nicknames/' + key, code: (e && e.code) || 'error' }); return; }
+        if (snap.exists && snap.data().uid === uid) await this._erase(ref, failures);
+    },
+
+    /** Deletes the leaderboard entry `scoreId` in every game (known ids plus the ones with stats). */
+    async _eraseScores(scoreId, extraGames, failures) {
+        const games = new Set([...this.LEADERBOARD_GAMES, ...extraGames]);
+        for (const g of games) await this._erase(GamesHubDB.collection('leaderboard').doc(g).collection('scores').doc(scoreId), failures);
+    },
+
+    _partial(failures) {
+        const e = new Error('Erasure incomplete: ' + failures.length + ' item(s) could not be deleted');
+        e.code = 'partial-erasure';
+        e.failures = failures;
+        return e;
+    },
+
+    /** Erases a child: scores in every game, stats, nickname and finally the profile (kept if anything failed, so it can be retried). */
+    async _erasePlayer(uid, pid, failures) {
+        const ref = GamesHubDB.collection('users').doc(uid).collection('players').doc(pid);
+        let key = null;
+        try { const snap = await ref.get(); key = snap.exists && snap.data().nicknameKey; } catch (e) { failures.push({ path: ref.path, code: (e && e.code) || 'error' }); }
+        const before = failures.length;
+        const games = await this._eraseCollection(ref.collection('games'), failures);
+        await this._eraseScores(uid + '_' + pid, games, failures);
+        await this._eraseNickname(key, uid, failures);
+        if (failures.length === before) await this._erase(ref, failures);
+    },
+
     async deletePlayer(uid, pid) {
-        const db = GamesHubDB;
-        const ref = db.collection('users').doc(uid).collection('players').doc(pid);
-        const snap = await ref.get();
-        const games = await ref.collection('games').get();
-        for (const d of games.docs) {
-            await db.collection('leaderboard').doc(d.id).collection('scores').doc(uid + '_' + pid).delete().catch(() => {});
-            await d.ref.delete();
-        }
-        const key = snap.exists && snap.data().nicknameKey;
-        if (key) await db.collection('nicknames').doc(key).delete().catch(() => {});
-        await ref.delete();
+        const failures = [];
+        await this._erasePlayer(uid, pid, failures);
+        if (failures.length) throw this._partial(failures);
         if (PlatformFirestore._pid(uid) === pid && PlatformFirestore._owner(uid) === uid) PlatformFirestore.setActivePlayer(uid, '');
     },
 
@@ -706,23 +754,49 @@ const PlatformIdentity = {
     // ── GDPR: erasure ────────────────────────────────────────────────────────
 
     /**
-     * Deletes game data, leaderboard entries, nickname reservation, profile and
-     * finally the authentication account. May ask to sign in again (Firebase
-     * requires a recent login to delete an account).
+     * Erases every piece of data of the account in Firestore: children (stats, scores, nicknames), own stats and
+     * scores in all games, guardians, memberships (and the guardian doc in each family joined), sent invitations,
+     * nickname and profile. The profile goes last and only when nothing failed, so a retry still finds the work.
+     * Returns `{ failures: [] }`; callers that need all-or-nothing use deleteAccount.
+     */
+    async eraseAccountData(uid) {
+        const db = GamesHubDB;
+        const failures = [];
+        const userRef = db.collection('users').doc(uid);
+        let key = null;
+        try { const prof = await userRef.get(); key = prof.exists && prof.data().nicknameKey; } catch (e) { failures.push({ path: userRef.path || 'users/' + uid, code: (e && e.code) || 'error' }); }
+        let pids = [];
+        try { pids = (await userRef.collection('players').get()).docs.map(d => d.id); } catch (e) { failures.push({ path: 'users/' + uid + '/players', code: (e && e.code) || 'error' }); }
+        for (const pid of pids) await this._erasePlayer(uid, pid, failures);
+        const games = await this._eraseCollection(userRef.collection('games'), failures);
+        await this._eraseScores(uid, games, failures);
+        await this._eraseCollection(userRef.collection('guardians'), failures);
+        // Families I joined: remove my guardian doc there, then the membership.
+        let owners = [];
+        try { owners = (await userRef.collection('memberships').get()).docs.map(d => d.id); } catch (e) { failures.push({ path: 'users/' + uid + '/memberships', code: (e && e.code) || 'error' }); }
+        for (const o of owners) {
+            await this._erase(db.collection('users').doc(o).collection('guardians').doc(uid), failures);
+            await this._erase(userRef.collection('memberships').doc(o), failures);
+        }
+        // Invitations I sent
+        try {
+            const inv = await db.collection('invites').where('ownerUid', '==', uid).get();
+            for (const d of inv.docs) await this._erase(d.ref, failures);
+        } catch (e) { failures.push({ path: 'invites', code: (e && e.code) || 'error' }); }
+        await this._eraseNickname(key, uid, failures);
+        if (!failures.length) await this._erase(userRef, failures);
+        return { failures };
+    },
+
+    /**
+     * Full erasure: Firestore data first (see eraseAccountData), then local data and finally the authentication
+     * account. If anything could not be deleted it throws an error with `code: 'partial-erasure'` and `failures`,
+     * and keeps the account and the profile so the user can retry. May ask to sign in again (Firebase requires a
+     * recent login to delete an account).
      */
     async deleteAccount(uid) {
-        const db = GamesHubDB;
-        const userRef = db.collection('users').doc(uid);
-        const prof = await userRef.get();
-        for (const p of (await userRef.collection('players').get()).docs) await this.deletePlayer(uid, p.id);
-        const games = await userRef.collection('games').get();
-        for (const d of games.docs) {
-            await db.collection('leaderboard').doc(d.id).collection('scores').doc(uid).delete().catch(() => {});
-            await d.ref.delete();
-        }
-        const key = prof.exists && prof.data().nicknameKey;
-        if (key) await db.collection('nicknames').doc(key).delete().catch(() => {});
-        await userRef.delete();
+        const { failures } = await this.eraseAccountData(uid);
+        if (failures.length) throw this._partial(failures);
         try { Object.keys(localStorage).filter(k => k.startsWith('games_hub_')).forEach(k => localStorage.removeItem(k)); } catch {}
         const cu = GamesHubAuth.currentUser;
         try {
