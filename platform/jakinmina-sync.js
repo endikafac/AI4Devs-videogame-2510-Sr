@@ -54,6 +54,11 @@
         return GH_ORIGIN;
     }
 
+    /** Origin the popup talks to: the Jakin-mina site; on localhost only, a local origin given by the test opener. */
+    function resolveOpenerOrigin(hostname, override) {
+        return isLocalHost(hostname) && typeof override === 'string' && LOCAL_ORIGIN_RE.test(override) ? override : OPENER_ORIGIN;
+    }
+
     /** The opener checks that a reply comes from the Games Hub origin it opened (exported for the Jakin-mina side). */
     const isGhOrigin = (origin, ghOrigin) => typeof origin === 'string' && origin === ghOrigin;
 
@@ -391,7 +396,7 @@
 
     return {
         VERSION, GH_ORIGIN, OPENER_ORIGIN, MAX_VALUE, MAX_RESULTS, KEY_RE, ERRORS, TEXT, ERROR_TEXT,
-        isAllowedKey, isAllowedOpenerOrigin, resolveGhOrigin, isGhOrigin, validateState, validateReply,
+        isAllowedKey, isAllowedOpenerOrigin, resolveOpenerOrigin, resolveGhOrigin, isGhOrigin, validateState, validateReply,
         readyMessage, mergedMessage, errorMessage,
         rank, canonical, mergeValue, mergeProfile, mergeEnglish, mergeReading, mergeState, mergeKey, mergeAll, parseState,
         targetPath, readCloud, writeCloud, summarize, langOf, errorCode

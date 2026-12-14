@@ -260,6 +260,15 @@ test('U-JM-ORIGIN: the Games Hub origin is a constant and only overridable on lo
   assert.equal(J.isGhOrigin(undefined, undefined), false);
 });
 
+test('U-JM-ORIGIN: the popup talks to the Jakin-mina site; a local origin is honoured on localhost only', () => {
+  assert.equal(J.resolveOpenerOrigin('gameshub-efc.web.app', 'http://localhost:4391'), J.OPENER_ORIGIN);
+  assert.equal(J.resolveOpenerOrigin('localhost', 'http://localhost:4391'), 'http://localhost:4391');
+  assert.equal(J.resolveOpenerOrigin('127.0.0.1', 'http://127.0.0.1:4391'), 'http://127.0.0.1:4391');
+  assert.equal(J.resolveOpenerOrigin('localhost', 'https://evil.com'), J.OPENER_ORIGIN);
+  assert.equal(J.resolveOpenerOrigin('localhost', null), J.OPENER_ORIGIN);
+  assert.equal(J.resolveOpenerOrigin('localhost', '*'), J.OPENER_ORIGIN);
+});
+
 // ---- message validation --------------------------------------------------------------------------------
 const state = (keys, extra = {}) => ({ type: 'jm:state', v: 1, keys, ...extra });
 

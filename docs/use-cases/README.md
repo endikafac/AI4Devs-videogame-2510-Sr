@@ -15,6 +15,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [09-offline-pwa.md](09-offline-pwa.md) | Install, service worker, offline | UC-GH-80 .. 83 |
 | [10-privacy-erasure.md](10-privacy-erasure.md) | Privacy notice, analytics, export, erasure | UC-GH-90 .. 94 |
 | [11-games.md](11-games.md) | All 20 games plus cross-cutting cases and known issues | UC-GH-100 .. 130 |
+| [13-jakinmina-sync.md](13-jakinmina-sync.md) | Jakin-mina popup bridge (save study progress) | UC-GH-150 .. 158 |
 
 ## How the tests map
 
