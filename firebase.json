@@ -54,6 +54,12 @@
         ]
       },
       {
+        "source": "/jakinmina-sync.html",
+        "headers": [
+          { "key": "Cross-Origin-Opener-Policy", "value": "unsafe-none" }
+        ]
+      },
+      {
         "source": "/manifest.json",
         "headers": [
           { "key": "Cache-Control", "value": "public, max-age=86400" },

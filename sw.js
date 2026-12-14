@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.27.0';
+const CACHE_VERSION = 'v1.28.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -21,6 +21,8 @@ const PRECACHE_ASSETS = [
     '/platform/profiles.js',
     '/platform/interests.js',
     '/platform/progress-panel.js',
+    '/platform/jakinmina-sync.js',
+    '/jakinmina-sync.html',
     '/progreso.html',
     '/platform/juice.js',
     '/platform/identity.js',
