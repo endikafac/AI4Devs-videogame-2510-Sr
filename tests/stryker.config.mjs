@@ -12,7 +12,7 @@ export default {
   // The unit tests read many repo files, so mutate in place (restored afterwards by Stryker).
   inPlace: true,
   mutate: [
-    'platform/{agelevel,analytics,classes,i18n-classes,interests,juice,srs}.js',
+    'platform/{agelevel,analytics,classes,i18n-classes,interests,jakinmina-sync,juice,srs}.js',
     'calcPath-EFC/engine.js',
     'nonogram-EFC/engine.js',
     'tableMaster-EFC/tables.js',
