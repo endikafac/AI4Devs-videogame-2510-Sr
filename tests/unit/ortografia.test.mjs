@@ -78,7 +78,7 @@ test('U-ORTO-EXPORT: regenerating from the Jakin-mina source gives the committed
   try {
     X.run(src, tmp, () => {});
     for (const f of ['ortografia-EFC/data.js', 'dictado-EFC/data.js']) {
-      const nl = s => s.replace(/\r\n/g, '\n');
+      const nl = s => s.replace(/\r\n/g, '\n').replace(/^\/\/ @ts-nocheck\n\n?/m, ''); // Stryker adds a ts-nocheck line to files it instruments
       assert.equal(nl(fs.readFileSync(path.join(tmp, f), 'utf8')), nl(fs.readFileSync(path.join(root, f), 'utf8')), f + ' is out of date, run node scripts/export-jakinmina.mjs');
     }
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
