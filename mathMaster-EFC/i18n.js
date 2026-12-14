@@ -40,7 +40,6 @@ const MathMasterI18n = {
             // Selección de juego
             chooseOperation: 'Elige la operación o el tema',
             difficultyLevel: 'Nivel de Dificultad',
-            tableOf: 'Tabla del...',
             questionCount: 'Cantidad de Preguntas',
             start: '¡EMPEZAR!',
             statistics: 'Estadísticas',
@@ -248,7 +247,6 @@ const MathMasterI18n = {
             // Indicadores de operación
             multiplicationTablesAll: 'Tablas de Multiplicar - Todas',
             tableOfNumber: 'Tabla del {number}',
-            operationLevel: '{operation} - Nivel {level}',
 
             // Footer
             signInWithGoogle: 'Entrar con Google',
@@ -300,7 +298,6 @@ const MathMasterI18n = {
             // Game selection
             chooseOperation: 'Choose an operation or topic',
             difficultyLevel: 'Difficulty Level',
-            tableOf: 'Table of...',
             questionCount: 'Number of Questions',
             start: 'START!',
             statistics: 'Statistics',
@@ -508,7 +505,6 @@ const MathMasterI18n = {
             // Operation indicators
             multiplicationTablesAll: 'Multiplication Tables - All',
             tableOfNumber: 'Table of {number}',
-            operationLevel: '{operation} - Level {level}',
 
             // Footer
             signInWithGoogle: 'Sign in with Google',
@@ -560,7 +556,6 @@ const MathMasterI18n = {
             // Joko aukeraketa
             chooseOperation: 'Aukeratu eragiketa edo gaia',
             difficultyLevel: 'Zailtasun Maila',
-            tableOf: '...ren Taula',
             questionCount: 'Galdera Kopurua',
             start: 'HASI!',
             statistics: 'Estatistikak',
@@ -768,7 +763,6 @@ const MathMasterI18n = {
             // Eragiketa adierazleak
             multiplicationTablesAll: 'Biderketa Taulak - Denak',
             tableOfNumber: '{number}ren Taula',
-            operationLevel: '{operation} - {level}. Maila',
 
             // Oina
             signInWithGoogle: 'Sartu Googlerekin',
