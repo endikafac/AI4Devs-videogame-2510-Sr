@@ -9,14 +9,18 @@ const LANGS = ['es', 'en', 'eu', 'gl', 'ca', 'fr'];
 
 const validSolution = (sol, n) => K.topo(n).units.every(u => new Set(u.cells.map(c => sol[c])).size === n && u.cells.every(c => sol[c] >= 1 && sol[c] <= n));
 
-test('U-SUDOKU-LADDER: 20 levels, 4x4 then 6x6 then 9x9, givens never grow within a size', () => {
-  assert.equal(K.LEVELS.length, 20);
-  assert.deepEqual(K.LEVELS.map(l => l.size), [...Array(6).fill(4), ...Array(6).fill(6), ...Array(8).fill(9)]);
+test('U-SUDOKU-LADDER: 40 levels, 4x4 then 6x6 then 9x9, technique never drops and givens never grow within a technique', () => {
+  assert.equal(K.LEVELS.length, 40);
+  assert.deepEqual(K.LEVELS.map(l => l.size), [...Array(8).fill(4), ...Array(12).fill(6), ...Array(20).fill(9)]);
   for (const n of [4, 6, 9]) {
-    const g = K.LEVELS.filter(l => l.size === n).map(l => l.given);
-    for (let i = 1; i < g.length; i++) assert.ok(g[i] < g[i - 1], `size ${n}: givens must go down`);
+    const lv = K.LEVELS.filter(l => l.size === n);
+    for (let i = 1; i < lv.length; i++) {
+      assert.ok(lv[i].tech >= lv[i - 1].tech, `size ${n}: technique must not drop`);
+      if (lv[i].tech === lv[i - 1].tech) assert.ok(lv[i].given <= lv[i - 1].given, `size ${n}: givens must not grow inside a technique`);
+    }
   }
-  assert.ok(K.LEVELS.slice(0, 6).every(l => l.sym === 'emoji'));
+  assert.ok(K.LEVELS.every(l => l.hidden === (l.tech > 0)), 'hidden flag matches technique');
+  assert.ok(K.LEVELS.slice(0, 12).every(l => l.sym === 'emoji'));
   assert.ok(K.LEVELS.slice(12).every(l => l.sym === 'num'));
   assert.equal(K.EMOJIS.length, 9);
 });
@@ -29,15 +33,20 @@ test('U-SUDOKU-GENERATOR: every level gives a valid grid with a UNIQUE solution 
     p.puzzle.forEach((v, i) => assert.ok(v === 0 || v === p.solution[i], 'clues agree with the solution'));
     assert.equal(K.countSolutions(p.puzzle, n, 3), 1, `level ${level + 1}: exactly one solution`);
     assert.deepEqual(K.solve(p.puzzle, n), p.solution, 'the solver finds the stored solution');
-    assert.ok(K.logicSolve(p.puzzle, n, L.hidden).solved, `level ${level + 1}: solvable with singles`);
-    assert.ok(p.givens >= L.given && p.givens === p.puzzle.filter(Boolean).length);
-    assert.ok(p.givens <= L.given + (n === 4 ? 3 : n === 6 ? 5 : 10), `level ${level + 1}: close to the target clues (${p.givens} vs ${L.given})`);
+    assert.ok(K.logicSolve(p.puzzle, n, L.tech).solved, `level ${level + 1}: solvable with its own technique (${L.tech})`);
+    if (L.need) assert.ok(!K.logicSolve(p.puzzle, n, L.need - 1).solved, `level ${level + 1}: really needs technique ${L.need}`);
+    assert.equal(p.givens, p.puzzle.filter(Boolean).length);
+    if (L.need) assert.ok(p.givens <= L.given, `level ${level + 1}: a technique level trims clues until the technique is required`);
+    else {
+      assert.ok(p.givens >= L.given);
+      assert.ok(p.givens <= L.given + (n === 4 ? 3 : n === 6 ? 5 : 10), `level ${level + 1}: close to the target clues (${p.givens} vs ${L.given})`);
+    }
   });
 });
 
-test('U-SUDOKU-NAKED: levels without hidden singles are solvable with naked singles only', () => {
+test('U-SUDOKU-NAKED: levels at technique 0 are solvable with naked singles only', () => {
   K.LEVELS.forEach((L, level) => {
-    if (L.hidden) return;
+    if (L.tech) return;
     const p = K.generate(level, K.seedFor(level, 3));
     assert.ok(K.logicSolve(p.puzzle, L.size, false).solved, `level ${level + 1} naked only`);
   });
@@ -116,11 +125,12 @@ test('U-SUDOKU-UNLOCK: sequential unlock, the age start opens the path up to its
   assert.ok(K.isUnlocked(1, { max: 1 }, 0));
   assert.ok(!K.isUnlocked(12, { max: 5 }, 0), '9x9 stays closed for a beginner');
   assert.ok(K.isUnlocked(12, { max: 0 }, 12), 'an older band can reach 9x9');
-  assert.ok(!K.isUnlocked(20, { max: 99 }, 0));
+  assert.ok(!K.isUnlocked(K.LEVELS.length, { max: 99 }, 0), 'no level past the last one');
+  assert.ok(K.isUnlocked(K.LEVELS.length - 1, { max: 99 }, 0));
   assert.equal(K.currentLevel(prog, 0), 0);
   assert.equal(K.currentLevel(prog, 6), 6);
   assert.equal(K.currentLevel({ levels: { 0: { stars: 3 }, 1: { stars: 1 } } }, 0), 2);
-  assert.equal(K.currentLevel({ levels: Object.fromEntries(K.LEVELS.map((_, i) => [i, { stars: 1 }])) }, 0), 19);
+  assert.equal(K.currentLevel({ levels: Object.fromEntries(K.LEVELS.map((_, i) => [i, { stars: 1 }])) }, 0), K.LEVELS.length - 1);
 });
 
 test('U-SUDOKU-I18N: all six languages have the same keys and clean texts, no long dashes', () => {
