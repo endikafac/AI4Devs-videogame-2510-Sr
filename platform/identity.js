@@ -258,6 +258,7 @@ const PlatformIdentity = {
         try { const snap = await ref.get(); key = snap.exists && snap.data().nicknameKey; } catch (e) { failures.push({ path: ref.path, code: (e && e.code) || 'error' }); }
         const before = failures.length;
         const games = await this._eraseCollection(ref.collection('games'), failures);
+        await this._eraseCollection(ref.collection('jakinmina'), failures);
         await this._eraseScores(uid + '_' + pid, games, failures);
         await this._eraseNickname(key, uid, failures);
         if (failures.length === before) await this._erase(ref, failures);
@@ -741,12 +742,16 @@ const PlatformIdentity = {
         out.games = {};
         const games = await db.collection('users').doc(uid).collection('games').get();
         games.forEach(d => { out.games[d.id] = d.data(); });
+        out.jakinmina = {};
+        (await db.collection('users').doc(uid).collection('jakinmina').get()).forEach(d => { out.jakinmina[d.id] = d.data(); });
         out.players = [];
         const players = await db.collection('users').doc(uid).collection('players').get();
         for (const p of players.docs) {
             const pg = {};
             (await p.ref.collection('games').get()).forEach(d => { pg[d.id] = d.data(); });
-            out.players.push({ id: p.id, profile: p.data(), games: pg });
+            const pj = {};
+            (await p.ref.collection('jakinmina').get()).forEach(d => { pj[d.id] = d.data(); });
+            out.players.push({ id: p.id, profile: p.data(), games: pg, jakinmina: pj });
         }
         return out;
     },
@@ -754,7 +759,7 @@ const PlatformIdentity = {
     // ── GDPR: erasure ────────────────────────────────────────────────────────
 
     /**
-     * Erases every piece of data of the account in Firestore: children (stats, scores, nicknames), own stats and
+     * Erases every piece of data of the account in Firestore: children (stats, Jakin-mina progress, scores, nicknames), own stats and
      * scores in all games, guardians, memberships (and the guardian doc in each family joined), sent invitations,
      * nickname and profile. The profile goes last and only when nothing failed, so a retry still finds the work.
      * Returns `{ failures: [] }`; callers that need all-or-nothing use deleteAccount.
@@ -769,6 +774,7 @@ const PlatformIdentity = {
         try { pids = (await userRef.collection('players').get()).docs.map(d => d.id); } catch (e) { failures.push({ path: 'users/' + uid + '/players', code: (e && e.code) || 'error' }); }
         for (const pid of pids) await this._erasePlayer(uid, pid, failures);
         const games = await this._eraseCollection(userRef.collection('games'), failures);
+        await this._eraseCollection(userRef.collection('jakinmina'), failures);   // Jakin-mina study progress (platform/jakinmina-sync.js)
         await this._eraseScores(uid, games, failures);
         await this._eraseCollection(userRef.collection('guardians'), failures);
         // Families I joined: remove my guardian doc there, then the membership.

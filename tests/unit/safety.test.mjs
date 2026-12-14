@@ -179,6 +179,28 @@ test('U-ERASE-ALL: deletePlayer erases the child scores for every game and the n
   assert.ok(db2.data.has('users/own/players/kid1'), 'child doc kept so the delete can be retried');
 });
 
+test('U-ERASE-ALL: Jakin-mina progress of the adult and of the children is erased with the account and with the child', async () => {
+  const seed = () => ({ ...SEED(), 'users/own/jakinmina/jm-prof': { v: '{}' }, 'users/own/jakinmina/ing-v1': { v: '{}' },
+    'users/own/players/kid1/jakinmina/jm-prof': { v: '{}' }, 'users/own/players/kid1/jakinmina/irak-v1': { v: '{}' }, 'users/zzz/jakinmina/jm-prof': { v: '{}' } });
+  const db = fakeDB(seed());
+  await loadIdentity(db).PI.deleteAccount('own');
+  assert.deepEqual([...db.data.keys()].filter(k => k.includes('jakinmina') && k.startsWith('users/own')), []);
+  assert.ok(db.data.has('users/zzz/jakinmina/jm-prof'), 'other people data untouched');
+
+  const db2 = fakeDB(seed());
+  await loadIdentity(db2).PI.deletePlayer('own', 'kid1');
+  assert.deepEqual([...db2.data.keys()].filter(k => k.includes('kid1')), []);
+  assert.ok(db2.data.has('users/own/jakinmina/jm-prof'), 'the adult copy stays when a child is erased');
+
+  const db3 = fakeDB(seed(), ['users/own/jakinmina/ing-v1']);
+  await assert.rejects(loadIdentity(db3).PI.deleteAccount('own'), e => e.code === 'partial-erasure' && e.failures[0].path === 'users/own/jakinmina/ing-v1');
+  assert.ok(db3.data.has('users/own'), 'profile kept so the erasure can be retried');
+
+  const db4 = fakeDB(seed(), ['users/own/players/kid1/jakinmina/jm-prof']);
+  await assert.rejects(loadIdentity(db4).PI.deletePlayer('own', 'kid1'), e => e.failures[0].path === 'users/own/players/kid1/jakinmina/jm-prof');
+  assert.ok(db4.data.has('users/own/players/kid1'), 'child kept so the delete can be retried');
+});
+
 test('U-ERASE-ALL: mathMaster deleteUser delegates to the full erasure of the platform', () => {
   const src = read('mathMaster-EFC/storage.js');
   assert.ok(src.includes('PlatformIdentity.eraseAccountData'));
@@ -205,23 +227,24 @@ function loadPanel(db) {
   const PF = loadPF({}, db);
   globalThis.GamesHubDB = db;
   globalThis.PlatformFirestore = PF;
+  globalThis.PlatformJakinmina = requireCjs(path.join(root, 'platform/jakinmina-sync.js'));
   globalThis.window = globalThis.window || globalThis;
   return requireCjs(path.join(root, 'platform/progress-panel.js'));
 }
 
-test('U-PROG-READS: a family of 4 children x 21 games costs 6 queries and 89 documents, and a redraw costs nothing', async () => {
+test('U-PROG-READS: a family of 4 children x 21 games costs 10 queries and 93 documents, and a redraw costs nothing', async () => {
   const db = fakeDB(familySeed());
   const P = loadPanel(db);
   const cache = {};
   const first = await P.loadData('ownerabc1', cache);
   assert.equal(first.kids.length, 4);
   for (const k of first.kids) assert.equal(Object.keys(first.stats[k.key]).length, 21);
-  // 1 players + 1 memberships + 4 games (one query per child, never one read per game)
-  assert.equal(db.calls.queries, 6, 'queries');
-  assert.equal(db.calls.docs, 89, 'documents billed (4 players + 84 stats docs + 1 for the empty memberships query)');
+  // 1 players + 1 memberships + 4 games (one query per child, never one read per game) + 4 jakinmina (one per child)
+  assert.equal(db.calls.queries, 10, 'queries');
+  assert.equal(db.calls.docs, 93, 'documents billed (4 players + 84 stats docs + 1 for the empty memberships query + 4 for the empty jakinmina queries)');
   const again = await P.loadData('ownerabc1', cache);   // language change, same page
   assert.equal(again, first);
-  assert.equal(db.calls.queries, 6, 'cached redraw reads nothing');
+  assert.equal(db.calls.queries, 10, 'cached redraw reads nothing');
 });
 
 test('U-PROG-READS: the cache is per account and expires', async () => {
@@ -230,9 +253,23 @@ test('U-PROG-READS: the cache is per account and expires', async () => {
   const cache = {};
   await P.loadData('ownerabc1', cache, 1000);
   await P.loadData('ownerabc1', cache, 1000 + P.CACHE_MS + 1);
-  assert.equal(db.calls.queries, 12, 'expired entry is read again');
+  assert.equal(db.calls.queries, 20, 'expired entry is read again');
   await P.loadData('otheruid99', cache, 1000 + P.CACHE_MS + 2);
-  assert.equal(db.calls.queries, 14, 'another account never reuses it (players + memberships)');
+  assert.equal(db.calls.queries, 22, 'another account never reuses it (players + memberships)');
+});
+
+test('U-PROG-READS: synced Jakin-mina progress is summarised per child; a refused or missing read never breaks the panel', async () => {
+  const seed = familySeed();
+  seed['users/ownerabc1/players/kidaaaa1/jakinmina/jm-prof'] = { v: JSON.stringify({ xp: 40, days: { a: { min: 12 } }, streak: { last: 'x', n: 3 } }) };
+  seed['users/ownerabc1/players/kidaaaa1/jakinmina/ing-v1'] = { v: JSON.stringify({ known: { cat: 1 } }) };
+  const db = fakeDB(seed, [], ['users/ownerabc1/players/kidbbbb2/jakinmina']);
+  const P = loadPanel(db);
+  const r = await P.loadData('ownerabc1', {});
+  const key = pid => r.kids.find(k => k.pid === pid).key;
+  assert.deepEqual(r.jm[key('kidaaaa1')], { xp: 40, streak: 3, days: 1, minutes: 12, words: 1 });
+  assert.equal(r.jm[key('kidbbbb2')], null, 'read refused: no card, no error');
+  assert.equal(r.jm[key('kidcccc3')], null, 'nothing synced: no card');
+  assert.equal(r.kids.find(k => k.pid === 'kidbbbb2').statsFailed, undefined, 'the stats were fine');
 });
 
 test('U-PROG-READS: a child whose stats are refused is flagged, the others still load', async () => {

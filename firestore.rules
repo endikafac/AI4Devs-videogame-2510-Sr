@@ -110,6 +110,18 @@ service cloud.firestore {
         && (!('createdAt' in d) || shortString(d.createdAt, 40))
         && validCounters(d);
     }
+    // Jakin-mina study progress (platform/jakinmina-sync.js, docs/adr/0003-jakinmina-popup-bridge.md): one doc per
+    // storage key under users/{uid}/jakinmina/{key} (adult) or players/{pid}/jakinmina/{key} (child). Fixed keys
+    // { v, updatedAt }, v a string of at most 100000 characters, updatedAt the server time, the doc id one of the
+    // whitelisted study keys. Keep the key list in sync with PlatformJakinmina.KEY_RE (checked by the unit tests).
+    function validJmKey(k) {
+      return k.matches('(jm-prof|ing-v1|irak-v1|irak[1-6]-v1|irake[1-4]-v1|irakb[12]-v1)');
+    }
+    function validJmDoc(d) {
+      return d.keys().hasOnly(['v', 'updatedAt']) && d.keys().hasAll(['v', 'updatedAt'])
+        && d.v is string && d.v.size() <= 100000
+        && d.updatedAt == request.time;
+    }
     // Verified Google e-mail of the caller, lowercased ('' when there is none).
     function verifiedEmail() {
       return signedIn() && request.auth.token.email_verified == true ? request.auth.token.email.lower() : '';
@@ -137,6 +149,11 @@ service cloud.firestore {
         // Per-game stats: validated writes (owner or edit guardian).
         match /games/{gameId} {
           allow create, update: if canEditKids(userId) && validGameId(gameId) && validStats(request.resource.data);
+        }
+        // Jakin-mina progress of the child: owner and edit guardians write, view guardians only read (wildcard below).
+        match /jakinmina/{key} {
+          allow create, update: if canEditKids(userId) && validJmKey(key) && validJmDoc(request.resource.data)
+            && exists(/databases/$(database)/documents/users/$(userId)/players/$(pid));
         }
         // Everything else under a player: read by the family, erased by the owner. No client writes.
         match /{sub}/{document=**} {
@@ -190,6 +207,10 @@ service cloud.firestore {
       // writes on guardians or memberships).
       match /games/{gameId} {
         allow create, update: if isOwner(userId) && validGameId(gameId) && validStats(request.resource.data);
+      }
+      // Jakin-mina progress of the adult: owner only (reads and deletes come from the wildcard below).
+      match /jakinmina/{key} {
+        allow create, update: if isOwner(userId) && validJmKey(key) && validJmDoc(request.resource.data);
       }
       match /{sub}/{document=**} {
         allow read, delete: if isOwner(userId) && !(sub in ['players', 'guardians', 'memberships']);
