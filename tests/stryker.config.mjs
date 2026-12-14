@@ -17,6 +17,8 @@ export default {
     'nonogram-EFC/engine.js',
     'tableMaster-EFC/tables.js',
     'sudokuKids-EFC/game.js',
+    'ortografia-EFC/engine.js',
+    'dictado-EFC/engine.js',
   ],
   incremental: true,
   incrementalFile: 'tests/reports/stryker-incremental.json',
