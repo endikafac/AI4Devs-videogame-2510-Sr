@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ortografía">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Ortografía: practica tildes, b/v, g/j, h y más sin fin, con la regla primero y ejercicios variados.">
+    <title>Ortografía | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="or-main">
+
+    <section id="or-home" class="or-screen" aria-labelledby="or-h1">
+        <h1 class="or-title" id="or-h1">Ortografía</h1>
+        <p class="or-sub" id="or-sub"></p>
+        <div class="or-row" id="or-langs" role="group"></div>
+        <div class="or-row" id="or-levels" role="group"></div>
+        <div class="or-row" id="or-modes" role="group"></div>
+        <h2 class="or-h2" id="or-topics-h"></h2>
+        <div class="or-topics" id="or-topics"></div>
+        <p class="or-note" id="or-note"></p>
+        <p class="or-note" id="or-basque" hidden></p>
+    </section>
+
+    <section id="or-lesson" class="or-screen" hidden aria-labelledby="or-lesson-h">
+        <button class="or-quit" id="or-lesson-back" type="button"></button>
+        <h2 class="or-h2" id="or-lesson-h" tabindex="-1"></h2>
+        <p class="or-rule" id="or-lesson-body"></p>
+        <h3 class="or-h3" id="or-lesson-ex-h"></h3>
+        <ul class="or-examples" id="or-lesson-ex"></ul>
+        <div class="or-endbtns">
+            <button class="or-btn" id="or-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="or-play" class="or-screen" hidden aria-label="Ortografía">
+        <div class="or-top">
+            <button class="or-quit" id="or-quit" type="button"></button>
+            <div class="or-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="or-barfill"></i></div>
+            <span class="or-count" id="or-count"></span>
+        </div>
+        <div class="or-tools" id="or-tools">
+            <span class="or-streak" id="or-streak" aria-live="polite"></span>
+            <button class="or-tool" id="or-hint" type="button"></button>
+            <button class="or-tool" id="or-rule" type="button"></button>
+            <button class="or-tool" id="or-finish" type="button" hidden></button>
+        </div>
+        <p class="or-helpbox" id="or-helpbox" role="status" hidden></p>
+        <div class="or-card" id="or-card"></div>
+    </section>
+
+    <section id="or-end" class="or-screen" hidden aria-labelledby="or-endtitle">
+        <div class="or-endbox">
+            <div class="or-trophy" id="or-trophy" aria-hidden="true"></div>
+            <div class="or-stars" id="or-stars" aria-hidden="true"></div>
+            <h2 id="or-endtitle" tabindex="-1"></h2>
+            <p id="or-endtext"></p>
+            <p class="or-note" id="or-endnote" hidden></p>
+            <ul class="or-endlist" id="or-endlist"></ul>
+            <div class="or-endbtns">
+                <button class="or-btn" id="or-again" type="button"></button>
+                <button class="or-btn ghost" id="or-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script>
+    PlatformHeader.init({ gameName: 'Ortografía', gameIcon: '✍️', rootPath: '../' });
+    OrtografiaGame.init();
+</script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

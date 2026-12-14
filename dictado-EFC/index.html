@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Dictado">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Dictado: escucha una palabra o una frase, escríbela y mira tus errores palabra por palabra, sin fin.">
+    <title>Dictado | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="dc-main">
+
+    <section id="dc-home" class="dc-screen" aria-labelledby="dc-h1">
+        <h1 class="dc-title" id="dc-h1">Dictado</h1>
+        <p class="dc-sub" id="dc-sub"></p>
+        <div class="dc-row" id="dc-langs" role="group"></div>
+        <div class="dc-row" id="dc-levels" role="group"></div>
+        <div class="dc-row" id="dc-kinds" role="group"></div>
+        <div class="dc-row" id="dc-modes" role="group"></div>
+        <div class="dc-endbtns"><button class="dc-btn" id="dc-start" type="button"></button></div>
+        <p class="dc-note" id="dc-note"></p>
+        <p class="dc-note" id="dc-basque" hidden></p>
+    </section>
+
+    <section id="dc-lesson" class="dc-screen" hidden aria-labelledby="dc-lesson-h">
+        <button class="dc-quit" id="dc-lesson-back" type="button"></button>
+        <h2 class="dc-h2" id="dc-lesson-h" tabindex="-1"></h2>
+        <p class="dc-rule" id="dc-lesson-steps"></p>
+        <p class="dc-rule" id="dc-lesson-mode"></p>
+        <p class="dc-rule" id="dc-lesson-marks"></p>
+        <div class="dc-endbtns"><button class="dc-btn" id="dc-lesson-go" type="button"></button></div>
+    </section>
+
+    <section id="dc-play" class="dc-screen" hidden aria-label="Dictado">
+        <div class="dc-top">
+            <button class="dc-quit" id="dc-quit" type="button"></button>
+            <div class="dc-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="dc-barfill"></i></div>
+            <span class="dc-count" id="dc-count"></span>
+        </div>
+        <div class="dc-tools" id="dc-tools">
+            <span class="dc-streak" id="dc-streak" aria-live="polite"></span>
+            <button class="dc-tool" id="dc-rule" type="button"></button>
+            <button class="dc-tool" id="dc-finish" type="button" hidden></button>
+        </div>
+        <div class="dc-card" id="dc-card"></div>
+    </section>
+
+    <section id="dc-end" class="dc-screen" hidden aria-labelledby="dc-endtitle">
+        <div class="dc-endbox">
+            <div class="dc-trophy" id="dc-trophy" aria-hidden="true"></div>
+            <div class="dc-stars" id="dc-stars" aria-hidden="true"></div>
+            <h2 id="dc-endtitle" tabindex="-1"></h2>
+            <p id="dc-endtext"></p>
+            <p class="dc-note" id="dc-endnote" hidden></p>
+            <ul class="dc-endlist" id="dc-endlist"></ul>
+            <div class="dc-endbtns">
+                <button class="dc-btn" id="dc-again" type="button"></button>
+                <button class="dc-btn ghost" id="dc-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script>
+    PlatformHeader.init({ gameName: 'Dictado', gameIcon: '🎧', rootPath: '../' });
+    DictadoGame.init();
+</script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>
