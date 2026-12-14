@@ -698,6 +698,14 @@ const PlatformI18n = {
             else if (nav.startsWith('fr')) this.currentLanguage = 'fr-FR';
             else this.currentLanguage = 'es-ES';
         }
+        this.applyDocumentLang();
+    },
+
+    /** Keeps <html lang> in step with the platform language on every page load (WCAG 3.1.1). */
+    applyDocumentLang() {
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.lang = this.currentLanguage.split('-')[0];
+        }
     },
 
     setLanguage(lang) {
@@ -708,7 +716,7 @@ const PlatformI18n = {
         if (typeof MathMasterI18n !== 'undefined') {
             MathMasterI18n.setLanguage(lang);
         }
-        document.documentElement.lang = lang.split('-')[0];
+        this.applyDocumentLang();
         document.dispatchEvent(new CustomEvent('platformLanguageChanged', { bubbles: true, detail: { language: lang } }));
         return true;
     },

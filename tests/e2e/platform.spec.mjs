@@ -33,12 +33,9 @@ test.describe('UC-GH-04 language switch', () => {
     expect(await page.evaluate(() => PlatformI18n.currentLanguage)).toBe('en-US');
   });
 
-  // KNOWN-DEFECT K-03 (WCAG 3.1.1 Language of Page): after a reload or when opening another page, <html lang> stays "es"
-  // although PlatformI18n.currentLanguage is en-US or eu-ES (it is only set right after the click).
-  // test.fail() keeps the suite green while open and turns red when fixed (then remove the line).
+  // WCAG 3.1.1 Language of Page: <html lang> must follow the stored platform language after a reload.
   for (const [lang, code] of [['en-US', 'en'], ['eu-ES', 'eu']]) {
     test(`UC-GH-04 <html lang> is ${code} after a reload with ${lang} stored`, async ({ page }) => {
-      test.fail(true, 'K-03 html lang not applied on load');
       await open(page, 'index.html');
       await page.click('#platform-settings-btn');
       await pill(page, lang).click();
