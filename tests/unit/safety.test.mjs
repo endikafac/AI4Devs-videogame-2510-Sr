@@ -7,8 +7,9 @@ import vm from 'node:vm';
 const root = path.resolve(import.meta.dirname, '../..');
 const read = f => fs.readFileSync(path.join(root, f), 'utf8');
 
-function loadPF(store = {}) {
+function loadPF(store = {}, db = undefined) {
   const ctx = {
+    GamesHubDB: db,
     localStorage: {
       getItem: k => (k in store ? store[k] : null),
       setItem: (k, v) => { store[k] = String(v); },
@@ -65,15 +66,15 @@ test('U-SAFE-NAN: valid numbers are kept as they are', async () => {
 
 // ---- Erasure (RGPD) ---------------------------------------------------------------------------------------
 /** In-memory Firestore: enough surface for erasure (collection/doc/get/delete/where) with injectable denials. */
-function fakeDB(seed, denied = []) {
+function fakeDB(seed, denied = [], deniedReads = []) {
   const data = new Map(Object.entries(seed));
-  const calls = { deletes: [] };
+  const calls = { deletes: [], queries: 0, docs: 0 };
   const direct = (col, p) => [...data.keys()].filter(k => k.startsWith(col + '/') && !k.slice(col.length + 1).includes('/')).map(k => k.slice(col.length + 1)).map(id => docRef(col + '/' + id));
   const snapDoc = path => ({ id: path.split('/').pop(), ref: docRef(path), exists: data.has(path), data: () => data.get(path) });
   function docRef(path) {
     return {
       path, id: path.split('/').pop(),
-      get: async () => snapDoc(path),
+      get: async () => { calls.queries++; calls.docs++; return snapDoc(path); },
       delete: async () => {
         calls.deletes.push(path);
         if (denied.includes(path)) { const e = new Error('denied'); e.code = 'permission-denied'; throw e; }
@@ -88,7 +89,9 @@ function fakeDB(seed, denied = []) {
       doc: id => docRef(path + '/' + id),
       where: (f, op, v) => colRef(path, d => d[f] === v),
       get: async () => {
+        if (deniedReads.includes(path)) throw new Error('denied');
         const docs = direct(path).map(r => snapDoc(r.path)).filter(s => !filter || filter(s.data()));
+        calls.queries++; calls.docs += Math.max(1, docs.length);
         return { docs, size: docs.length, forEach: fn => docs.forEach(fn) };
       }
     };
@@ -179,4 +182,64 @@ test('U-ERASE-ALL: deletePlayer erases the child scores for every game and the n
 test('U-ERASE-ALL: mathMaster deleteUser delegates to the full erasure of the platform', () => {
   const src = read('mathMaster-EFC/storage.js');
   assert.ok(src.includes('PlatformIdentity.eraseAccountData'));
+});
+
+// ---- Progress panel reads ----------------------------------------------------------------------------------
+import { createRequire } from 'node:module';
+const requireCjs = createRequire(import.meta.url);
+
+const GAME_IDS = ['reading', 'mapas', 'calcpath', 'vocabmaster', 'clock', 'fractions', 'tablemaster', 'mathmaster', 'typingMaster', 'memory',
+  'repaso', 'englishVerbs', 'euskera', 'geoQuiz', 'wordSearch', 'crossword', 'sudoku', 'nonogram', 'snake', 'tablaPeriodica', 'vocabmasterX'];
+const KIDS = ['kidaaaa1', 'kidbbbb2', 'kidcccc3', 'kiddddd4'];
+
+function familySeed() {
+  const seed = { 'users/ownerabc1': { username: 'Mum' } };
+  for (const k of KIDS) {
+    seed['users/ownerabc1/players/' + k] = { username: 'Kid ' + k, avatar: 'x', kind: 'child' };
+    for (const g of GAME_IDS) seed['users/ownerabc1/players/' + k + '/games/' + g] = { totalGames: 1, daily: {} };
+  }
+  return seed;
+}
+
+function loadPanel(db) {
+  const PF = loadPF({}, db);
+  globalThis.GamesHubDB = db;
+  globalThis.PlatformFirestore = PF;
+  globalThis.window = globalThis.window || globalThis;
+  return requireCjs(path.join(root, 'platform/progress-panel.js'));
+}
+
+test('U-PROG-READS: a family of 4 children x 21 games costs 6 queries and 89 documents, and a redraw costs nothing', async () => {
+  const db = fakeDB(familySeed());
+  const P = loadPanel(db);
+  const cache = {};
+  const first = await P.loadData('ownerabc1', cache);
+  assert.equal(first.kids.length, 4);
+  for (const k of first.kids) assert.equal(Object.keys(first.stats[k.key]).length, 21);
+  // 1 players + 1 memberships + 4 games (one query per child, never one read per game)
+  assert.equal(db.calls.queries, 6, 'queries');
+  assert.equal(db.calls.docs, 89, 'documents billed (4 players + 84 stats docs + 1 for the empty memberships query)');
+  const again = await P.loadData('ownerabc1', cache);   // language change, same page
+  assert.equal(again, first);
+  assert.equal(db.calls.queries, 6, 'cached redraw reads nothing');
+});
+
+test('U-PROG-READS: the cache is per account and expires', async () => {
+  const db = fakeDB(familySeed());
+  const P = loadPanel(db);
+  const cache = {};
+  await P.loadData('ownerabc1', cache, 1000);
+  await P.loadData('ownerabc1', cache, 1000 + P.CACHE_MS + 1);
+  assert.equal(db.calls.queries, 12, 'expired entry is read again');
+  await P.loadData('otheruid99', cache, 1000 + P.CACHE_MS + 2);
+  assert.equal(db.calls.queries, 14, 'another account never reuses it (players + memberships)');
+});
+
+test('U-PROG-READS: a child whose stats are refused is flagged, the others still load', async () => {
+  const db = fakeDB(familySeed(), [], ['users/ownerabc1/players/kidbbbb2/games']);
+  const P = loadPanel(db);
+  const r = await P.loadData('ownerabc1', {});
+  assert.equal(r.kids.find(k => k.pid === 'kidbbbb2').statsFailed, true);
+  assert.equal(r.stats[r.kids.find(k => k.pid === 'kidaaaa1').key] !== null, true);
+  assert.equal(r.stats[r.kids.find(k => k.pid === 'kidbbbb2').key], null);
 });

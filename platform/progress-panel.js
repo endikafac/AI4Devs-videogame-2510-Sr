@@ -729,22 +729,44 @@ const PlatformProgress = (function () {
         return selectKids(uid, own, fams);
     }
 
+    /** How long the loaded data is reused by a redraw of the same page (language change). */
+    const CACHE_MS = 120000;
+
+    /**
+     * Kids and the stats of each one: { kids, stats: { key: {gameId: doc} | null } }.
+     * Reads: one query for the players, one for the memberships, one query per family and one `games`
+     * query per child (never one read per game). `cache` (an object owned by the page) keeps the answer
+     * for CACHE_MS and only for the same account, so a redraw costs no reads.
+     */
+    async function loadData(uid, cache, now) {
+        const at = now == null ? Date.now() : now;
+        if (cache && cache.uid === uid && cache.data && at - cache.at < CACHE_MS) return cache.data;
+        const kids = await loadKids(uid);
+        const stats = {};
+        await Promise.all(kids.map(async k => {
+            try { stats[k.key] = await loadStats(k.owner, k.pid); } catch (e) { k.statsFailed = true; stats[k.key] = null; }
+        }));
+        const data = { kids, stats };
+        if (cache) { cache.uid = uid; cache.data = data; cache.at = at; }
+        return data;
+    }
+
     /** Draws the whole panel into `root` for the signed in adult `uid`. Returns when finished. */
     async function render(root, uid, opts) {
         const lang = curLang(), t = dict(lang), rootPath = (opts && opts.rootPath) || '';
         css();
         root.replaceChildren(el('p', 'pg-msg', t.loading, { role: 'status' }));
-        let kids;
-        try { kids = await loadKids(uid); } catch (e) { root.replaceChildren(el('p', 'pg-msg', t.error, { role: 'alert' })); return; }
+        let data;
+        try { data = await loadData(uid, opts && opts.cache); } catch (e) { root.replaceChildren(el('p', 'pg-msg', t.error, { role: 'alert' })); return; }
+        const kids = data.kids;
         if (!kids.length) { root.replaceChildren(el('p', 'pg-msg', t.noKids)); return; }
         const now = Date.now();
-        const built = await Promise.all(kids.map(async k => {
-            let stats = null;
-            try { stats = await loadStats(k.owner, k.pid); } catch (e) { k.statsFailed = true; }
+        const built = kids.map(k => {
+            const stats = data.stats[k.key] || null;
             let local = readLocal(null, [], '');
             try { local = readLocal(window.localStorage, [uid, k.owner], k.pid); } catch (e) { /* storage blocked */ }
             return { k, m: build({ name: k.name, lang, now, stats, local }) };
-        }));
+        });
         const wrap = el('div');
         wrap.appendChild(el('p', 'pg-note', t.devNote));
         const grid = el('div', 'pg-kids');
@@ -761,6 +783,7 @@ const PlatformProgress = (function () {
         css();
         const rootPath = (opts && opts.rootPath) || '';
         let user = null, token = 0;
+        const cache = {};
         const draw = () => {
             const t = dict(curLang()), mine = ++token;
             document.title = t.title + ' · Games Hub';
@@ -777,7 +800,7 @@ const PlatformProgress = (function () {
                 body.appendChild(box);
                 return;
             }
-            render(body, user.uid, { rootPath }).catch(() => { if (mine === token) body.replaceChildren(el('p', 'pg-msg', t.error, { role: 'alert' })); });
+            render(body, user.uid, { rootPath, cache }).catch(() => { if (mine === token) body.replaceChildren(el('p', 'pg-msg', t.error, { role: 'alert' })); });
         };
         PlatformAuth.onAuthStateChanged(u => {
             const same = (u && u.uid) === (user && user.uid);
@@ -789,7 +812,7 @@ const PlatformProgress = (function () {
     }
 
     const api = { LANGS, ROWS, GAME_NAMES, MAP_NAMES, GAMES, ORDER, UNIT_TOTALS, READ_ZONES, MAP_STORES, dict, fmt, dayKey, lastDays, activity, lastDayOf, zoneStatus, accuracyWord,
-        readLocal, localDays, analyseReading, analyseMaps, analyseVocab, analyseUnits, analyseStats, build, suggest, summaryOf, selectKids, loadKids, render, mountPage, renderKid, css };
+        readLocal, localDays, analyseReading, analyseMaps, analyseVocab, analyseUnits, analyseStats, build, suggest, summaryOf, selectKids, loadKids, loadData, CACHE_MS, render, mountPage, renderKid, css };
     if (typeof module !== 'undefined' && module.exports) module.exports = api;
     if (typeof window !== 'undefined') window.PlatformProgress = api;
     return api;
