@@ -246,7 +246,8 @@ test('F-PROGRESS: never reads the adult own documents, only the children', async
     // Draw the panel again on a detached node, logging only what the panel itself reads (the page header reads the own profile for its menu).
     const reads = await page.evaluate(async uid => { window.__reads.length = 0; await PlatformProgress.render(document.createElement('div'), uid, {}); return window.__reads.slice(); }, ME.uid);
     const allowed = r => r === 'col:users/' + ME.uid + '/players' || r === 'col:users/' + ME.uid + '/memberships'
-      || r === 'col:users/' + ME.uid + '/players/' + KID_A + '/games' || r === 'col:users/' + ME.uid + '/players/' + KID_B + '/games';
+      || r === 'col:users/' + ME.uid + '/players/' + KID_A + '/games' || r === 'col:users/' + ME.uid + '/players/' + KID_B + '/games'
+      || r === 'col:users/' + ME.uid + '/players/' + KID_A + '/jakinmina' || r === 'col:users/' + ME.uid + '/players/' + KID_B + '/jakinmina';
     assert.deepEqual(reads.filter(r => !allowed(r)), [], 'unexpected reads: ' + reads.join(', '));
     assert.ok(reads.includes('col:users/' + ME.uid + '/players'));
     assert.ok(reads.includes('col:users/' + ME.uid + '/players/' + KID_A + '/games'));
@@ -302,7 +303,7 @@ test('F-PROGRESS: a guardian sees only the children of the family, never another
     const reads = await page.evaluate(async uid => { window.__reads.length = 0; await PlatformProgress.render(document.createElement('div'), uid, {}); return window.__reads.slice(); }, GRAN.uid);
     const allowed = r => r === 'col:users/' + GRAN.uid + '/players' || r === 'col:users/' + GRAN.uid + '/memberships'
       || r === 'col:users/' + OWNER + '/players' || r === 'doc:users/' + OWNER + '/guardians/' + GRAN.uid
-      || r === 'col:users/' + OWNER + '/players/' + KID_F + '/games';
+      || r === 'col:users/' + OWNER + '/players/' + KID_F + '/games' || r === 'col:users/' + OWNER + '/players/' + KID_F + '/jakinmina';
     assert.deepEqual(reads.filter(r => !allowed(r)), [], 'unexpected reads: ' + reads.join(', '));
     assert.ok(reads.includes('col:users/' + OWNER + '/players/' + KID_F + '/games'));
     assert.ok(await noOverflow(page));
