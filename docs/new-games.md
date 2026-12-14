@@ -1,0 +1,37 @@
+# New game proposals
+
+Rules for every game: random, varied and endless; learn-first lesson; no repeats inside a session; mobile-first with 44 px targets (56 px for young children); WCAG 2.2 AA; es/en/eu at minimum; engine as a pure UMD module with seeded RNG so it can be unit tested and mutation tested; progress per child profile through `updateGameStats` with numeric fields only; SRS hook into `repaso-EFC`; use case file and e2e test with axe.
+
+Effort: S = about 1 day, M = 2 to 3 days, L = 4+ days (including tests and use cases).
+
+## Already built (pilots)
+
+| Game | Source | State |
+| --- | --- | --- |
+| Ortografia (`ortografia-EFC`) | Jakin-mina `orto-data.js` and rules | built, 81.5 % mutation on the engine |
+| Dictado (`dictado-EFC`) | Jakin-mina orthography data, Web Speech API | built, 89.8 % mutation on the engine |
+
+Basque content in both is thin (17 words per game) and needs native review and more data.
+
+## Proposals
+
+| # | Game | Age | Skill and curriculum link | Reuses | Effort |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Ahorcado / Hitzak asmatu | 6+ | vocabulary and spelling in es/en/eu | vocabMaster data, Jakin-mina English sets (needs a content export) | S |
+| 2 | Ordena la frase | 7+ | syntax: word order in es/en/eu; links to Nor-Nori-Nork | euskera-EFC rules, Jakin-mina sentence-order data | M |
+| 3 | Monedas y compras | 6-10 | money, change, decimals | calcPath engine (arithmetic), clock-style lesson flow | M |
+| 4 | Geometria con piezas | 7-12 | tangram, area, perimeter, symmetry | nonogram grid renderer | M |
+| 5 | Linea del tiempo | 9+ | ordering history and science events; drag and drop with keyboard alternative | repaso SRS | M |
+| 6 | Programa al robot | 6-12 | sequences, loops, conditionals (pre-coding) | sudokuKids level ladder pattern | L |
+| 7 | Ciencia: clasifica | 7-12 | classify animals, states of matter, body systems | tablaPeriodica content and tone | M |
+| 8 | Calculo cooperativo | 6+ | two players on one device, shared goal, mental arithmetic | mathMaster question engine | M |
+| 9 | Lectura en voz alta | 6-9 | fluency with speech recognition (optional, local only) | readingCoach texts | L (privacy review first: no audio leaves the device) |
+| 10 | Mapas del tesoro | 8-12 | map reading, coordinates, cardinal points | mapas-EFC data | M |
+
+Recommended next three: 1 (cheap, high reuse, completes the Jakin-mina port), 2 (Basque and English syntax gap), 3 (daily-life maths).
+
+## Data and quality
+
+- Content stays owned by its source (Jakin-mina for ported material). `scripts/export-jakinmina.mjs` generates data files with a `GENERATED` header; never edit them by hand.
+- Basque text written by an AI needs a native review before it is shown as fact.
+- Each game ships with: `docs/use-cases` entry, unit tests of the engine, mutation score of at least 80 % on the engine, e2e by use case, axe at 320 px.
