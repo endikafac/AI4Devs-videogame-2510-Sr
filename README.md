@@ -1,52 +1,73 @@
-# Video game  | EN
+# Games Hub
 
-As a final exercise in the introduction, use what you've learned to create a **video game** using HTML, CSS, and JavaScript.
+A free, ad-free collection of educational games for children (and the adults who help them), played in the
+browser and installable as a PWA. Spanish, Basque, Galician, Catalan, English and French are supported.
 
-For reference, the development of a Snake game has been provided, but you are free to choose any other game concept that interests you.
+Live site: Firebase Hosting (project `anthropic-training-hub`, see [DEPLOY.md](DEPLOY.md)).
 
-## Instructions
+## Games
 
-1. **Choose a game concept:** It can be any type of game you are interested in developing, from a platform game to a puzzle or strategy game.
+| Area | Games |
+| --- | --- |
+| Maths | MathMaster, TableMaster (times tables), CalcPath, Fractions, Clock, Sudoku Kids, Nonogram |
+| Language | ReadingCoach, VocabMaster, English Verbs, Euskera, Crossword, Word Search, Typing Master, Repaso (spaced repetition) |
+| Knowledge | Mapas (maps), GeoQuiz, Tabla Periodica |
+| Arcade | Memory, Snake, Arkanoid |
 
-2. **Create the necessary files:** Inside the folder with your game name and initials (for example, `yourGameName-Initials`), add all the necessary files for your game, including HTML, CSS, and JavaScript. If your game requires images or other resources, be sure to include them as well.
+Each game lives in its own folder (`<name>-EFC`, `snake-EHS`, `arkanoid-CSM`) with plain HTML, CSS and
+JavaScript, no build step.
 
-3. **Develop the game:** Use a chatbot, like ChatGPT or Gemini, to create all the code. HTML to structure your game, CSS for styling, and JavaScript for game logic. Make sure your game is interactive and works correctly in web browsers.
+## Accounts and profiles
 
-4. **Document your process:** In a `prompts.md` file within the same folder, include the prompts you used. Also, if you'd like, describe your game's development process, including any challenges you faced and how you overcame them.
+- Guests can play with progress kept on the device.
+- A Google account holds the family. The adult creates child profiles (nickname and avatar, optional PIN) and
+  can invite other adults as guardians with `edit` or `view` role.
+- Progress, points and leaderboards are stored per child in Firestore. The progress panel (`progreso.html`)
+  shows each child's activity to the adults.
+- Classes and teachers (`profesorado.html`, `clase.html`) use an optional PostgreSQL backend (`platform/backend-pg.js`, `db/`).
+- Privacy: data export and full erasure are available from `platform/privacy.html`. Rules are hardened, see
+  [docs/security/rules-hardening.md](docs/security/rules-hardening.md).
 
-5. **Test your game:** Before finalizing, test your game in different browsers to ensure it works correctly in all of them. Fix any bugs you find during testing with more prompts.
+## Repository layout
 
-6. **Make a pull request:** Once your game is complete and tested, make a pull request to include your game in the repository. Be sure to include a brief description of your game, how it plays, and any relevant details you'd like to highlight in the pull request comment.
+| Path | Content |
+| --- | --- |
+| `platform/` | Shared layer: auth, Firestore access, identity, header, i18n, progress panel, PWA |
+| `*-EFC`, `snake-EHS`, `arkanoid-CSM` | The games |
+| `firestore.rules`, `firebase.json` | Security rules and hosting config |
+| `sw.js`, `manifest.json`, `offline.html` | Offline support |
+| `tests/` | Unit, rules, back-end, front, e2e, performance and load tests |
+| `docs/` | Use cases, ADRs, security notes and runbooks |
 
-## Example: Snake Game
+## Run the tests
 
-To get an idea of ​​how to structure your project, you can refer to the Snake game we developed as an example. Find the necessary files and documentation in the `snake-EHS` folder.
+Requirements: Node.js 20 or newer and, for the rules tests, Java (Firestore emulator).
 
-We look forward to seeing your creativity in action and playing the amazing games you create!
+```bash
+cd tests
+npm install
+npm run verify      # lint, unit tests with coverage gate, PGlite back-end, Firestore rules
+```
 
+Individual steps: `npm run lint`, `npm run test:unit`, `npm run test:back` (rules, needs the emulator on port 8080),
+`npm run test:backpg`, `npm run test:e2e` (Playwright).
 
-# Videojuego  | ES
+To try the site locally, serve the repository root with any static server (for example `npx serve .`).
 
-Como ejercicio final de la introducción, usa lo aprendido para crear un **videojuego** con HTML, CSS y JavaScript.
+## Deploy
 
-Como referencia, se ha proporcionado el desarrollo de un juego de Snake, pero eres libre de elegir cualquier otro concepto de juego que te interese.
+Order matters, client first and rules second, so that clients never write data the new rules would refuse:
 
-## Instrucciones
+1. `npx firebase deploy --only hosting`
+2. `npx firebase deploy --only firestore:rules`
 
-1. **Elige un concepto de juego:** Puede ser cualquier tipo de juego que te interese desarrollar, desde un juego de plataformas hasta un puzzle o un juego de estrategia.
+Full steps, Firebase setup and rollback: [DEPLOY.md](DEPLOY.md) and [docs/runbooks/](docs/runbooks/).
 
-2. **Crea los archivos necesarios:** Dentro de la carpeta con el nombre de tu juego y tus iniciales (por ejemplo, `yourGameName-Initials`), añade todos los archivos necesarios para tu juego, incluyendo HTML, CSS y JavaScript. Si tu juego requiere imágenes u otros recursos, asegúrate de incluirlos también.
+## Documentation
 
-3. **Desarrolla el juego:** Utiliza un chatbot, como ChatGPT o Gemini, para crear todo el código. HTML para estructurar tu juego, CSS para darle estilo y JavaScript para la lógica del juego. Asegúrate de que tu juego sea interactivo y funcione correctamente en los navegadores web.
-
-4. **Documenta tu proceso:** En un archivo `prompts.md` dentro de la misma carpeta, incluye los prompts utilizados. Además, si quieres, describe el proceso de desarrollo de tu juego, incluyendo cualquier desafío que hayas enfrentado y cómo lo superaste.
-
-5. **Prueba tu juego:** Antes de finalizar, prueba tu juego en diferentes navegadores para asegurarte de que funciona correctamente en todos ellos. Ajusta cualquier error que encuentres durante las pruebas con más prompts.
-
-6. **Haz una pull request:** Una vez que tu juego esté completo y probado, haz una pull request para incluir tu juego en el repositorio. Asegúrate de incluir en el comentario de la pull request una breve descripción de tu juego, cómo se juega y cualquier detalle relevante que quieras destacar.
-
-## Ejemplo: Snake Game
-
-Para darte una idea de cómo estructurar tu proyecto, puedes referirte al juego de Snake desarrollado como ejemplo. Encuentra los archivos y la documentación necesaria en la carpeta `snake-EHS`.
-
-¡Esperamos ver tu creatividad en acción y jugar los increíbles juegos que desarrolléis!
+- [Use cases](docs/use-cases/README.md)
+- [Architecture decisions](docs/adr/): [0001 Jakin-mina federation](docs/adr/0001-federate-jakinmina.md), [0002 asset caching](docs/adr/0002-asset-caching.md)
+- [Rules hardening](docs/security/rules-hardening.md)
+- [Family accounts](docs/cuenta-familiar.md) and [classes](docs/clases-profesorado.md)
+- [Back-end options](docs/backend-opensource.md)
+- [Development flow](docs/runbooks/dev-flow.md)
