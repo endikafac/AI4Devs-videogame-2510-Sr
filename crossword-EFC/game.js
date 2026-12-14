@@ -1097,6 +1097,7 @@ const CrosswordGame = {
     _initHiddenInput() {
         const inp = document.createElement('input');
         inp.id = 'cw-hidden-input';
+        inp.setAttribute('aria-label', Dyn.t('cwInput'));
         inp.setAttribute('autocomplete', 'off');
         inp.setAttribute('autocorrect', 'off');
         inp.setAttribute('autocapitalize', 'characters');

@@ -9,6 +9,7 @@ body { background: radial-gradient(900px 480px at 50% -8%, rgba(99,102,241,.22),
 
 .rp-plan { margin: 16px 0 18px; padding: 20px 16px; border-radius: 22px; text-align: center; background: var(--bg-surface); border: 1px solid rgba(255,255,255,.08); }
 .rp-plan .big { font-size: clamp(2.4rem, 12vw, 3.4rem); font-weight: 900; line-height: 1; color: #fbbf24; }
+[data-theme="light"] .rp-plan .big { color: #b45309; }
 .rp-plan p { margin: 8px 0 14px; color: var(--text-secondary); }
 
 .rp-btn { min-height: 52px; padding: 12px 22px; border-radius: 16px; border: 0; cursor: pointer; font: inherit; font-weight: 800; font-size: 1.05rem; color: #fff;

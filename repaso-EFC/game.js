@@ -24,6 +24,7 @@ const Repaso = (() => {
         study: L('Estudiar', 'Study', 'Aztertu', 'Estudar', 'Estudiar', 'Étudier'),
         practiceDeck: L('Practicar', 'Practise', 'Praktikatu', 'Practicar', 'Practicar', 'S\'entraîner'),
         streak: L('días seguidos', 'day streak', 'egun segidan', 'días seguidos', 'dies seguits', 'jours de suite'),
+        progress: L('Progreso', 'Progress', 'Aurrerapena', 'Progreso', 'Progrés', 'Progression'),
         quit: L('Salir', 'Exit', 'Irten', 'Saír', 'Sortir', 'Quitter'),
         flip: L('Toca para ver la respuesta', 'Tap to see the answer', 'Sakatu erantzuna ikusteko', 'Toca para ver a resposta', 'Toca per veure la resposta', 'Touche pour voir la réponse'),
         knew: L('Lo sabía', 'I knew it', 'Banekien', 'Sabíao', 'Ho sabia', 'Je le savais'),
@@ -254,7 +255,7 @@ const Repaso = (() => {
             const h = el('h3'); h.appendChild(el('span', 'ic', d.icon || '📚')); h.appendChild(document.createTextNode(tx(d.title)));
             card.appendChild(h);
             if (d.desc) card.appendChild(el('p', 'desc', tx(d.desc)));
-            const bar = el('div', 'rp-prog'); bar.setAttribute('role', 'progressbar');
+            const bar = el('div', 'rp-prog'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', tx(d.title));
             const pct = Math.round(100 * s.mastered / s.total);
             bar.setAttribute('aria-valuenow', pct); bar.setAttribute('aria-valuemin', 0); bar.setAttribute('aria-valuemax', 100);
             const fill = el('i'); fill.style.width = pct + '%'; bar.appendChild(fill); card.appendChild(bar);
@@ -282,9 +283,18 @@ const Repaso = (() => {
         nextCard();
     }
 
+    /** Gives the progressbar wrapper of a fill element its accessible name and current value. */
+    function setBar(fill, pct) {
+        const bar = fill.parentElement;
+        bar.setAttribute('aria-label', t('progress'));
+        bar.setAttribute('aria-valuenow', pct);
+    }
+
     function progress() {
         const r = S.run, done = r.answered, left = r.queue.length;
-        $('rp-barfill').style.width = Math.round(100 * done / Math.max(1, done + left + (r.cur ? 1 : 0))) + '%';
+        const pctRun = Math.round(100 * done / Math.max(1, done + left + (r.cur ? 1 : 0)));
+        $('rp-barfill').style.width = pctRun + '%';
+        setBar($('rp-barfill'), pctRun);
         $('rp-count').textContent = Math.min(done + 1, done + left + (r.cur ? 1 : 0)) + '/' + (done + left + (r.cur ? 1 : 0));
         if (S.hud) { S.hud.setStreak(r.streak); S.hud.setPoints(r.right); }
         if (S.goalRing) { const n = Math.min(goalDone(), GOAL); S.goalRing.set(n / GOAL, '', Dyn.t('goal') + ': ' + n + '/' + GOAL); }
@@ -459,7 +469,9 @@ const Repaso = (() => {
         if (s.flipped) card.appendChild(el('div', 'rp-a', tx(c.a)));
         card.appendChild(el('p', 'rp-hint', t('studyHint')));
         card.tabIndex = 0; card.style.cursor = 'pointer'; card.onclick = studyFlip;
-        $('rp-studyfill').style.width = Math.round(100 * (s.i + 1) / n) + '%';
+        const pctStudy = Math.round(100 * (s.i + 1) / n);
+        $('rp-studyfill').style.width = pctStudy + '%';
+        setBar($('rp-studyfill'), pctStudy);
         $('rp-studycount').textContent = (s.i + 1) + '/' + n;
         $('rp-studyquit').setAttribute('aria-label', t('quit'));
         $('rp-prev').textContent = '← ' + t('prev'); $('rp-nextcard').textContent = t('next') + ' →';

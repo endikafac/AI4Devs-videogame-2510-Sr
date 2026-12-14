@@ -2220,6 +2220,7 @@
 }
 .tm-rank-star { grid-area: star; font-size: 1.4rem; }
 .tm-rank-name { grid-area: name; font-family: var(--font-display); font-weight: 700; font-size: 0.95rem; color: var(--hub-accent); }
+[data-theme="light"] .tm-rank-name { color: #b45309; }
 .tm-rank-stars { grid-area: stars; font-size: 0.85rem; color: var(--text-secondary); font-weight: 600; }
 .tm-rank-track { grid-area: track; height: 8px; border-radius: 99px; background: var(--bg-raised); overflow: hidden; display: block; }
 .tm-rank-fill { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--hub-accent), var(--hub-success)); transition: width 0.6s ease; }
