@@ -20,7 +20,7 @@
     /* Colores de texto */
     --text-primary: #f8fafc;
     --text-secondary: #94a3b8;
-    --text-muted: #64748b;
+    --text-muted: #a3b1c6;
 
     /* Gradientes */
     --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
@@ -60,7 +60,7 @@
     --primary-dark: #3730a3;
     --secondary-color: #059669;
     --secondary-light: #10b981;
-    --accent-color: #d97706;
+    --accent-color: #b45309;
     --danger-color: #dc2626;
 
     /* Colores de fondo (claros, ergonómicos) */
@@ -72,7 +72,7 @@
     /* Colores de texto (oscuros para buen contraste) */
     --text-primary: #1e293b;
     --text-secondary: #475569;
-    --text-muted: #64748b;
+    --text-muted: #566377;
 
     /* Gradientes (versiones claras) */
     --gradient-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
@@ -2685,7 +2685,7 @@ input:focus-visible {
 
 /* visual-qa */
 :root .jx-sound { min-width: 48px; min-height: 48px; }
-:root .dy-zone { font-size: .875rem; }
+:root .dy-zone { font-size: .875rem; }
 .op-name, :root .op-name { font-size: .875rem !important; }
 .level-description, .footer p, .stat-label { font-size: .875rem; }
 .mm-zone, .mm-kn { font-size: .875rem; }

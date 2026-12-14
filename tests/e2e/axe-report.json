@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T20:25:39.881Z",
+  "generatedAt": "2026-12-14T20:48:25.142Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
@@ -30,120 +30,6 @@
     "vocabMaster-EFC/index.html",
     "wordSearch-EFC/index.html"
   ],
-  "blocking": [
-    "color-contrast",
-    "aria-progressbar-name",
-    "label",
-    "aria-required-children"
-  ],
-  "rules": [
-    {
-      "id": "color-contrast",
-      "impact": "serious",
-      "help": "Elements must meet minimum color contrast ratio thresholds",
-      "count": 26,
-      "pages": {
-        "crossword-EFC/index.html": [
-          "#cw-start-btn"
-        ],
-        "englishVerbs-EFC/index.html": [
-          "#ev-tabBtn-tabla"
-        ],
-        "index.html": [
-          "a[href$=\"entrar.html\"]",
-          ".chip[data-v=\"all\"][data-g=\"cat\"]"
-        ],
-        "mathMaster-EFC/index.html": [
-          "#platform-game-name",
-          "button[data-operation=\"potencias\"] > .op-symbol[aria-hidden=\"true\"]",
-          "#level-description"
-        ],
-        "tablaPeriodica-EFC/index.html": [
-          "section:nth-child(1) > h2",
-          "section:nth-child(1) > a[href$=\"tabla.html\"]",
-          "section:nth-child(1) > a[href$=\"aprende.html\"]",
-          "section:nth-child(1) > a[href$=\"secretos.html\"]",
-          "section:nth-child(1) > a[href$=\"fichas.html\"]",
-          "section:nth-child(1) > a[href$=\"quiz.html\"]",
-          "section[lang=\"eu\"] > h2",
-          "section[lang=\"eu\"] > a[href$=\"tabla.html\"]",
-          "section[lang=\"eu\"] > a[href$=\"aprende.html\"]",
-          "section[lang=\"eu\"] > a[href$=\"secretos.html\"]",
-          "section[lang=\"eu\"] > a[href$=\"fichas.html\"]",
-          "section[lang=\"eu\"] > a[href$=\"quiz.html\"]"
-        ],
-        "tableMaster-EFC/index.html": [
-          "#guest-notice"
-        ],
-        "typingMaster-EFC/index.html": [
-          "#ty-lang-info",
-          ".selected",
-          "#ty-age-hint"
-        ],
-        "vocabMaster-EFC/index.html": [
-          "#vm-langs > .vm-chip[type=\"button\"]"
-        ],
-        "wordSearch-EFC/index.html": [
-          "strong",
-          "#ws-start-btn"
-        ]
-      }
-    },
-    {
-      "id": "aria-progressbar-name",
-      "impact": "serious",
-      "help": "ARIA progressbar nodes must have an accessible name",
-      "count": 24,
-      "pages": {
-        "repaso-EFC/index.html": [
-          ".rp-deck:nth-child(1) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(2) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(3) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(4) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(5) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(6) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(7) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(8) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(9) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(10) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(11) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(12) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(13) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(14) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(15) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(16) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(17) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(18) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(19) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(20) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(21) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(22) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(23) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]",
-          ".rp-deck:nth-child(24) > .rp-prog[role=\"progressbar\"][aria-valuemin=\"0\"]"
-        ]
-      }
-    },
-    {
-      "id": "label",
-      "impact": "critical",
-      "help": "Form elements must have labels",
-      "count": 1,
-      "pages": {
-        "crossword-EFC/index.html": [
-          "#cw-hidden-input"
-        ]
-      }
-    },
-    {
-      "id": "aria-required-children",
-      "impact": "critical",
-      "help": "Certain ARIA roles must contain particular children",
-      "count": 1,
-      "pages": {
-        "typingMaster-EFC/index.html": [
-          "#ty-level-grid"
-        ]
-      }
-    }
-  ]
+  "blocking": [],
+  "rules": []
 }

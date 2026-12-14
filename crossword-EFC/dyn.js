@@ -71,6 +71,7 @@
         wsHintNote: L('Busca «{w}» ({n} letras): empieza en la fila {r}, columna {c}.', 'Look for “{w}” ({n} letters): it starts at row {r}, column {c}.', '«{w}» bilatu ({n} letra): {r}. errenkada, {c}. zutabea.', 'Busca «{w}» ({n} letras): empeza na fila {r}, columna {c}.', 'Busca «{w}» ({n} lletres): comença a la fila {r}, columna {c}.', 'Cherche « {w} » ({n} lettres) : il commence ligne {r}, colonne {c}.'),
         cwGrid: L('Toca una casilla y escribe', 'Tap a square and type', 'Sakatu laukia eta idatzi', 'Toca unha casa e escribe', 'Toca una casella i escriu', 'Touche une case et écris'),
         cwClues: L('Pistas', 'Clues', 'Aztarnak', 'Pistas', 'Pistes', 'Définitions'),
+        cwInput: L('Escribe la letra', 'Type the letter', 'Idatzi letra', 'Escribe a letra', 'Escriu la lletra', 'Saisis la lettre'),
         cwHint: L('Pista: revela una letra', 'Hint: reveal a letter', 'Pista: letra bat erakutsi', 'Pista: revela unha letra', 'Pista: revela una lletra', 'Indice : révèle une lettre'),
         wordDone: L('¡Palabra completa!', 'Word complete!', 'Hitza osatuta!', 'Palabra completa!', 'Paraula completa!', 'Mot complet !'),
         moves: L('Movimientos', 'Moves', 'Mugimenduak', 'Movementos', 'Moviments', 'Coups')
