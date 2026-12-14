@@ -503,6 +503,7 @@ const PlatformFirestore = {
 
     async updateGameStats(uid, gameId, gameResult) {
         gameId = this._gid(gameId);
+        this._cleanResult(gameResult);
         const points = this.calculatePoints(gameResult);
         gameResult.points = points.points;
         gameResult.xp     = points.xp;
@@ -646,7 +647,19 @@ const PlatformFirestore = {
         while (days.length > this.DAILY_KEEP) delete stats.daily[days.shift()];
     },
 
+    /** Finite, non-negative number (default 0): a game that omits a field must never store NaN or Infinity. */
+    _fin(v, max = 1000000) { const n = Number(v); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : 0; },
+
+    /** Coerces the numeric fields of a game result in place (idempotent). */
+    _cleanResult(r) {
+        for (const k of ['correctAnswers', 'totalAttempts', 'totalQuestions', 'bestStreak']) r[k] = this._fin(r[k]);
+        r.elapsedSeconds = this._fin(r.elapsedSeconds, 86400);
+        r.level = this._fin(r.level, 1000) || 1;
+        return r;
+    },
+
     _mergeStats(stats, gameResult) {
+        this._cleanResult(gameResult);
         this._addDaily(stats, gameResult);
         // Typing games report words per minute: keep the best and the last one (progress panel).
         const wpm = Number(gameResult.wpm);
