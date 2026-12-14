@@ -238,7 +238,9 @@ const PlatformFirestore = {
         if (guardians.some(g => this.normEmail(g.email) === mail)) throw new Error('duplicate');
         if (guardians.length + sent.length >= this.MAX_GUARDIANS) throw new Error('max');
         const TS = firebase.firestore.Timestamp;
-        const ref = await GamesHubDB.collection('invites').add({
+        // Invites live in fixed slots "{ownerUid}_{0..9}" so the rules can cap them (rules cannot count documents).
+        const id = this.pickInviteSlot(ownerUid, sent, mail);
+        await GamesHubDB.collection('invites').doc(id).set({
             ownerUid,
             ownerName: String(ownerName || '').slice(0, 40),
             email: mail,
@@ -246,7 +248,19 @@ const PlatformFirestore = {
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             expires: TS.fromMillis(Date.now() + this.INVITE_DAYS * 86400000)
         });
-        return ref.id;
+        return id;
+    },
+    INVITE_SLOTS: 10,
+    /** Slot id for a new invitation: the slot already holding this e-mail, else the first free one. Throws 'max' when full. `sent` = pending invites (active only). */
+    pickInviteSlot(ownerUid, sent, mail) {
+        const used = new Set((sent || []).map(i => i.id));
+        const same = (sent || []).find(i => this.normEmail(i.email) === mail && /_\d$/.test(i.id || ''));
+        if (same) return same.id;
+        for (let n = 0; n < this.INVITE_SLOTS; n++) {
+            const id = ownerUid + '_' + n;
+            if (!used.has(id)) return id;
+        }
+        throw new Error('max');
     },
     /** Owner: invitations still pending. */
     async listSentInvites(ownerUid) {
