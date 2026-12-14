@@ -5,7 +5,7 @@ import path from 'node:path';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { doc, getDoc, setDoc, addDoc, collection, deleteDoc, updateDoc, getDocs, serverTimestamp, query, where, writeBatch, Timestamp, deleteField } from 'firebase/firestore';
 
-const rules = fs.readFileSync(path.resolve(import.meta.dirname, '../../firestore.rules'), 'utf8');
+const rules = fs.readFileSync(process.env.RULES_FILE || path.resolve(import.meta.dirname, '../../firestore.rules'), 'utf8');
 let env;
 before(async () => { env = await initializeTestEnvironment({ projectId: 'demo-gameshub', firestore: { rules } }); });
 after(async () => { await env.cleanup(); });
@@ -72,7 +72,7 @@ test('B-USERS: invalid profile data is rejected', async () => {
 });
 
 test('B-USERS: child players and their stats are owner only', async () => {
-  await assertSucceeds(setDoc(doc(as('u1'), 'users/u1/players/p1'), { nickname: 'Pipo', avatar: '🦊' }));
+  await assertSucceeds(setDoc(doc(as('u1'), 'users/u1/players/p1'), { username: 'Pipo', avatar: '🦊' }));
   await assertSucceeds(setDoc(doc(as('u1'), 'users/u1/players/p1/games/mathmaster'), { totalGames: 1 }));
   await assertFails(getDoc(doc(as('u2'), 'users/u1/players/p1')));
   await assertFails(getDoc(doc(as('u2'), 'users/u1/players/p1/games/mathmaster')));
@@ -92,6 +92,10 @@ test('B-NICK: nicknames are unique, gettable but not listable, never overwritten
 
 // ---- leaderboard (SEC-3) ----
 test('B-LEADER: only the owner writes a score, adult or child id', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'users/u1'), user({ totalPoints: 10 }));
+    await setDoc(doc(ctx.firestore(), 'users/u1/players/abc123xyz'), { username: 'Pipo', xp: 0, totalPoints: 10 });
+  });
   const s = { uid: 'u1', username: 'Luna', totalPoints: 10 };
   await assertSucceeds(setDoc(doc(as('u1'), 'leaderboard/mathmaster/scores/u1'), s));
   await assertSucceeds(setDoc(doc(as('u1'), 'leaderboard/mathmaster/scores/u1_abc123xyz'), s));
@@ -127,13 +131,13 @@ const invite = (o = {}) => ({ ownerUid: 'own', ownerName: 'Luna', email: 'abuela
 async function seedOwner() {
   await env.withSecurityRulesDisabled(async ctx => {
     const db = ctx.firestore();
-    await setDoc(doc(db, 'users/own'), user());
+    await setDoc(doc(db, 'users/own'), user({ totalPoints: 100 }));
     await setDoc(doc(db, 'users/own/games/mathmaster'), { totalGames: 3 });
-    await setDoc(doc(db, 'users/own/players/kid123abc'), { username: 'Pipo', xp: 0, totalPoints: 0 });
+    await setDoc(doc(db, 'users/own/players/kid123abc'), { username: 'Pipo', xp: 0, totalPoints: 100 });
     await setDoc(doc(db, 'users/own/players/kid123abc/games/mathmaster'), { totalGames: 1 });
   });
 }
-async function seedInvite(id = 'inv1', o = {}) {
+async function seedInvite(id = 'own_0', o = {}) {
   await env.withSecurityRulesDisabled(async ctx => {
     await setDoc(doc(ctx.firestore(), 'invites/' + id), { ...invite(), createdAt: new Date(), ...o });
   });
@@ -145,46 +149,47 @@ async function seedGuardian(uid, role) {
     await setDoc(doc(db, `users/${uid}/memberships/own`), { ownerUid: 'own', ownerName: 'Luna', role, since: new Date() });
   });
 }
-const guardianDoc = (uid, email, role = 'edit', inviteId = 'inv1') =>
+const guardianDoc = (uid, email, role = 'edit', inviteId = 'own_0') =>
   ({ uid, email, name: 'Abuela', role, since: serverTimestamp(), inviteId });
 const memberDoc = (role = 'edit') => ({ ownerUid: 'own', ownerName: 'Luna', role, since: serverTimestamp() });
 async function accept(db, uid, email, role = 'edit') {
   const b = writeBatch(db);
   b.set(doc(db, `users/own/guardians/${uid}`), guardianDoc(uid, email, role));
   b.set(doc(db, `users/${uid}/memberships/own`), memberDoc(role));
-  b.delete(doc(db, 'invites/inv1'));
+  b.delete(doc(db, 'invites/own_0'));
   return b.commit();
 }
 
 test('B-FAM-INVITE: the owner creates an invitation; a third party cannot read, list or delete it', async () => {
   await seedOwner();
-  await assertSucceeds(setDoc(doc(as('own'), 'invites/inv1'), invite()));
-  await assertFails(getDoc(doc(as('other'), 'invites/inv1')));
-  await assertFails(getDoc(doc(asMail('other', 'otro@example.com'), 'invites/inv1')));
-  await assertFails(deleteDoc(doc(asMail('other', 'otro@example.com'), 'invites/inv1')));
+  await assertSucceeds(setDoc(doc(as('own'), 'invites/own_0'), invite()));
+  await assertFails(getDoc(doc(as('other'), 'invites/own_0')));
+  await assertFails(getDoc(doc(asMail('other', 'otro@example.com'), 'invites/own_0')));
+  await assertFails(deleteDoc(doc(asMail('other', 'otro@example.com'), 'invites/own_0')));
   await assertFails(getDocs(query(collection(asMail('other', 'otro@example.com'), 'invites'), where('email', '==', 'abuela@example.com'))));
-  await assertSucceeds(getDoc(doc(as('own'), 'invites/inv1')));
+  await assertSucceeds(getDoc(doc(as('own'), 'invites/own_0')));
 });
 
 test('B-FAM-INVITE: invalid invitations are refused', async () => {
   await seedOwner();
   const d = as('own');
-  await assertFails(setDoc(doc(d, 'invites/a'), invite({ ownerUid: 'someone' })));
-  await assertFails(setDoc(doc(d, 'invites/b'), invite({ role: 'owner' })));
-  await assertFails(setDoc(doc(d, 'invites/c'), invite({ email: 'Abuela@Example.com' })));
-  await assertFails(setDoc(doc(d, 'invites/d'), invite({ email: 'no-es-un-mail' })));
-  await assertFails(setDoc(doc(d, 'invites/e'), invite({ email: 'a'.repeat(250) + '@b.co' })));
-  await assertFails(setDoc(doc(d, 'invites/f'), invite({ expires: Timestamp.fromMillis(Date.now() - DAY) })));
-  await assertFails(setDoc(doc(d, 'invites/g'), invite({ expires: Timestamp.fromMillis(Date.now() + 90 * DAY) })));
-  await assertFails(setDoc(doc(d, 'invites/h'), { ...invite(), extra: 1 }));
-  await assertFails(setDoc(doc(d, 'invites/i'), invite({ ownerName: 'Otra persona' })));
-  await assertFails(setDoc(doc(as('ghost'), 'invites/j'), invite({ ownerUid: 'ghost' })));
+  await assertFails(setDoc(doc(d, 'invites/own_1'), invite({ ownerUid: 'someone' })));
+  await assertFails(setDoc(doc(d, 'invites/own_2'), invite({ role: 'owner' })));
+  await assertFails(setDoc(doc(d, 'invites/own_3'), invite({ email: 'Abuela@Example.com' })));
+  await assertFails(setDoc(doc(d, 'invites/own_4'), invite({ email: 'no-es-un-mail' })));
+  await assertFails(setDoc(doc(d, 'invites/own_5'), invite({ email: 'a'.repeat(250) + '@b.co' })));
+  await assertFails(setDoc(doc(d, 'invites/own_6'), invite({ expires: Timestamp.fromMillis(Date.now() - DAY) })));
+  await assertFails(setDoc(doc(d, 'invites/own_7'), invite({ expires: Timestamp.fromMillis(Date.now() + 90 * DAY) })));
+  await assertFails(setDoc(doc(d, 'invites/own_8'), { ...invite(), extra: 1 }));
+  await assertFails(setDoc(doc(d, 'invites/own_9'), invite({ ownerName: 'Otra persona' })));
+  await assertFails(setDoc(doc(as('ghost'), 'invites/ghost_0'), invite({ ownerUid: 'ghost' })));
 });
 
-test('B-FAM-INVITE: invitations are never updated', async () => {
+test('B-FAM-INVITE: only the owner overwrites a slot with a full valid invitation, never a partial update', async () => {
   await seedOwner(); await seedInvite();
-  await assertFails(updateDoc(doc(as('own'), 'invites/inv1'), { role: 'view' }));
-  await assertSucceeds(deleteDoc(doc(as('own'), 'invites/inv1')));
+  await assertFails(updateDoc(doc(as('own'), 'invites/own_0'), { role: 'view' }));
+  await assertSucceeds(setDoc(doc(as('own'), 'invites/own_0'), invite({ role: 'view' })));
+  await assertSucceeds(deleteDoc(doc(as('own'), 'invites/own_0')));
 });
 
 test('B-FAM-ACCEPT: the invited verified e-mail lists, accepts and becomes a guardian', async () => {
@@ -201,12 +206,12 @@ test('B-FAM-ACCEPT: another e-mail, unverified e-mail, or expired invitation can
   await seedOwner(); await seedInvite();
   await assertFails(accept(asMail('x', 'otro@example.com'), 'x', 'abuela@example.com'));
   await assertFails(accept(asMail('x', 'abuela@example.com', false), 'x', 'abuela@example.com'));
-  await seedInvite('inv1', { expires: new Date(Date.now() - DAY) });
+  await seedInvite('own_0', { expires: new Date(Date.now() - DAY) });
   await assertFails(accept(asMail('gran', 'abuela@example.com'), 'gran', 'abuela@example.com'));
 });
 
 test('B-FAM-ACCEPT: role must match the invitation, nobody creates a guardian for someone else or for free', async () => {
-  await seedOwner(); await seedInvite('inv1', { role: 'view' });
+  await seedOwner(); await seedInvite('own_0', { role: 'view' });
   const g = asMail('gran', 'abuela@example.com');
   await assertFails(accept(g, 'gran', 'abuela@example.com', 'edit'));
   await assertFails(setDoc(doc(g, 'users/own/guardians/other'), guardianDoc('other', 'abuela@example.com', 'view')));
@@ -470,7 +475,7 @@ test('B-PRIV-STRANGER: a signed in stranger and an anonymous visitor read nothin
     await assertFails(getDoc(doc(db, 'users/own/guardians/gran')));
     await assertFails(getDoc(doc(db, 'users/gran/memberships/own')));
     await assertFails(getDoc(doc(db, 'users/gran')));
-    await assertFails(getDoc(doc(db, 'invites/inv1')));
+    await assertFails(getDoc(doc(db, 'invites/own_0')));
     await assertFails(updateDoc(doc(db, 'users/own/players/kid123abc'), { pin: PIN() }));
   }
 });
@@ -518,4 +523,240 @@ test('B-DAILY-PANEL: what the panel reads (children and their games) is open to 
     await assertFails(getDocs(collection(g, 'users/pal/players')));        // another adult's children, not in this family
     await assertFails(getDoc(doc(g, 'users/pal/games/mathmaster')));       // another adult's own stats
   }
+});
+
+// =====================================================================================
+// Hardening (docs/security/rules-hardening.md): stats whitelist, score bounds, invite slots,
+// guardian limits, IDOR matrix, erasure. Ids HARD-*.
+// =====================================================================================
+const STATS = (o = {}) => ({ totalGames: 3, totalCorrect: 10, totalAttempts: 12, bestStreak: 4, totalTime: 120,
+  unlockedAchievements: ['first'], byOperation: { suma: { games: 1, correct: 2 } }, byLevel: { level_1: { games: 1, bestTime: Infinity } },
+  daily: { '2026-12-14': { games: 1, items: 5, minutes: 1.5, ok: 4 } }, lastWpm: 30, bestWpm: 40, ...o });
+const kidGame = 'users/own/players/kid123abc/games/mathmaster';
+const adultGame = 'users/own/games/mathmaster';
+const manyKeys = n => Object.fromEntries(Array.from({ length: n }, (_, i) => ['k' + i, 1]));
+
+test('HARD-STATS: the real stats payload (defaultStats + merge + daily + wpm) is accepted for adult and child', async () => {
+  await seedAdults();
+  for (const uid of ['own', 'gran']) {
+    await assertSucceeds(setDoc(doc(as(uid), kidGame), STATS()));
+    await assertSucceeds(setDoc(doc(as(uid), kidGame), { unlockedAchievements: ['x'] }, { merge: true }));   // unlockAchievement
+  }
+  await assertSucceeds(setDoc(doc(as('own'), adultGame), STATS()));
+  await assertSucceeds(setDoc(doc(as('own'), 'users/own/games/tablemaster'), { unlockedAchievements: ['a'] }, { merge: true }));
+});
+
+test('HARD-STATS: unknown keys, wrong types and out of range numbers are refused (adult and child)', async () => {
+  await seedAdults();
+  for (const [p, uid] of [[kidGame, 'own'], [kidGame, 'gran'], [adultGame, 'own']]) {
+    const w = o => setDoc(doc(as(uid), p), STATS(o));
+    await assertFails(w({ evil: 'x'.repeat(1000) }));
+    await assertFails(w({ totalGames: -1 }));
+    await assertFails(w({ totalGames: 2e9 }));
+    await assertFails(w({ totalGames: '3' }));
+    await assertFails(w({ totalTime: 2e9 }));
+    await assertFails(w({ bestStreak: 5e6 }));
+    await assertFails(w({ bestWpm: 401 }));
+    await assertFails(w({ lastWpm: -1 }));
+    await assertFails(w({ unlockedAchievements: 'all' }));
+    await assertFails(w({ unlockedAchievements: Array.from({ length: 101 }, (_, i) => 'a' + i) }));
+    await assertFails(w({ byOperation: manyKeys(21) }));
+    await assertFails(w({ byLevel: manyKeys(101) }));
+    await assertFails(w({ byLevel: [1] }));
+    await assertFails(w({ daily: manyKeys(63) }));
+  }
+});
+
+test('HARD-STATS: game ids are bounded and only the games subcollection is writable', async () => {
+  await seedAdults();
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/kid123abc/games/' + 'g'.repeat(41)), STATS()));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/kid123abc/games/bad id!'), STATS()));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/kid123abc/notes/x'), { a: 1 }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/notes/x'), { a: 1 }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/games/mathmaster/deep/doc'), { a: 1 }));
+});
+
+test('HARD-PLAYER: only the known player fields, bounded; real createPlayer payload accepted', async () => {
+  const create = { username: 'Nuevo', nicknameKey: 'nuevo', avatar: '🦊', photoURL: null, kind: 'child',
+    createdAt: new Date().toISOString(), xp: 0, totalPoints: 0, level: 0 };
+  await assertSucceeds(setDoc(doc(as('own'), 'users/own/players/newkid123'), create));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, role: 'admin' }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, kind: 'adult' }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, photoURL: 'http://x' }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, avatar: 'x'.repeat(17) }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, level: 5000 }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/newkid124'), { ...create, totalPoints: 5e6 }));
+});
+
+test('HARD-POINTS: profile and player points rise by a bounded step per write', async () => {
+  await seedAdults();
+  const kid = doc(as('own'), 'users/own/players/kid123abc');
+  await assertSucceeds(updateDoc(kid, { xp: 50, totalPoints: 100 + 5000 }));               // a normal game
+  await assertFails(updateDoc(kid, { totalPoints: 100 + 5000 + 100001 }));                  // jump
+  await assertFails(updateDoc(kid, { xp: 20001 + 50 }));
+  await assertFails(updateDoc(kid, { totalPoints: 2e9 }));
+  await assertSucceeds(updateDoc(kid, { totalPoints: 0 }));                                 // lowering is harmless
+  const me = doc(as('own'), 'users/own');
+  await assertSucceeds(updateDoc(me, { totalPoints: 100 + 1000, xp: 100 }));
+  await assertFails(updateDoc(me, { totalPoints: 100 + 1000 + 1e6 }));
+  await assertFails(setDoc(doc(as('u9'), 'users/u9'), user({ totalPoints: 1e6 })));         // new profile starts low
+  await assertFails(setDoc(doc(as('u9'), 'users/u9'), user({ level: 99999 })));
+});
+
+test('HARD-LEADER: score is bounded by the profile points, key whitelist, adult and child', async () => {
+  await seedAdults();
+  const path = 'leaderboard/mathmaster/scores/';
+  const s = { uid: 'own', username: 'Luna', avatar: '🦊', photoURL: null, totalPoints: 100, xp: 20, level: 1, updatedAt: new Date().toISOString() };
+  await assertSucceeds(setDoc(doc(as('own'), path + 'own'), s));                           // real _updateLeaderboard payload
+  await assertSucceeds(setDoc(doc(as('own'), path + 'own_kid123abc'), s));
+  await assertSucceeds(setDoc(doc(as('gran'), path + 'own_kid123abc'), s));                // edit guardian, owner uid
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, totalPoints: 101 }));     // above own profile
+  await assertFails(setDoc(doc(as('own'), path + 'own_kid123abc'), { ...s, totalPoints: 1e9 }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, totalPoints: 1e12 }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, hack: 1 }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, username: 'x'.repeat(41) }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, photoURL: 'http://evil' }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { ...s, level: 9999 }));
+  await assertFails(setDoc(doc(as('own'), path + 'own'), { uid: 'own', username: 'L', totalPoints: 'many' }));
+  await assertFails(setDoc(doc(as('own'), path + 'own_nokid12345'), { ...s, totalPoints: 0 }));   // child profile must exist
+});
+
+test('HARD-INVITE: ids are owner slots 0..9 (hard cap of 10), overwrite is allowed for the owner only', async () => {
+  await seedOwner();
+  const d = as('own');
+  for (let i = 0; i < 10; i++) await assertSucceeds(setDoc(doc(d, `invites/own_${i}`), invite({ email: `a${i}@example.com` })));
+  await assertFails(setDoc(doc(d, 'invites/own_10'), invite()));
+  await assertFails(setDoc(doc(d, 'invites/own_x'), invite()));
+  await assertFails(setDoc(doc(d, 'invites/random'), invite()));
+  await assertFails(setDoc(doc(d, 'invites/own_0x'), invite()));
+  await assertFails(setDoc(doc(d, 'invites/other_0'), invite()));                           // someone else's slot
+  await assertSucceeds(setDoc(doc(d, 'invites/own_3'), invite({ email: 'nuevo@example.com', role: 'view' }))); // overwrite
+  assert.equal((await getDoc(doc(d, 'invites/own_3'))).data().email, 'nuevo@example.com');
+});
+
+test('HARD-INVITE: another user cannot overwrite or hijack a slot of the owner', async () => {
+  await seedOwner(); await seedInvite();
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), 'users/mal'), user({ username: 'Luna' })); });
+  await assertFails(setDoc(doc(as('mal'), 'invites/own_0'), invite({ ownerUid: 'mal' })));
+  await assertFails(setDoc(doc(as('mal'), 'invites/own_0'), invite()));
+  await assertFails(setDoc(doc(as('mal'), 'invites/mal_0'), invite()));                     // ownerUid 'own' is not the caller
+  await assertSucceeds(setDoc(doc(as('mal'), 'invites/mal_0'), invite({ ownerUid: 'mal' })));
+});
+
+test('HARD-GUARDIAN-VIEW: a view guardian writes nothing at all, nor deletes', async () => {
+  await seedAdults();
+  const g = as('teacher');
+  const kid = 'users/own/players/kid123abc';
+  await assertFails(setDoc(doc(g, kidGame), STATS()));
+  await assertFails(updateDoc(doc(g, kid), { interests: ['space'] }));
+  await assertFails(updateDoc(doc(g, kid), { pin: PIN() }));
+  await assertFails(setDoc(doc(g, 'leaderboard/mathmaster/scores/own_kid123abc'), { uid: 'own', username: 'P', totalPoints: 1 }));
+  await assertFails(deleteDoc(doc(g, kid)));
+  await assertFails(deleteDoc(doc(g, kidGame)));
+  await assertFails(setDoc(doc(g, adultGame), STATS()));
+});
+
+test('HARD-GUARDIAN-EDIT: an edit guardian cannot delete, cannot reach other families, cannot write junk', async () => {
+  await seedAdults();
+  const g = as('gran');
+  const kid = 'users/own/players/kid123abc';
+  await assertSucceeds(updateDoc(doc(g, kid), { pin: PIN(), interests: ['space'] }));     // allowed by design (docs/cuenta-familiar.md)
+  await assertFails(updateDoc(doc(g, kid), { admin: true }));                               // arbitrary field
+  await assertFails(updateDoc(doc(g, kid), { totalPoints: 5e8 }));
+  await assertFails(setDoc(doc(g, kidGame), STATS({ evil: 1 })));
+  await assertFails(setDoc(doc(g, 'users/own/players/kid123abc/notes/x'), { a: 1 }));
+  await assertFails(deleteDoc(doc(g, kid)));
+  await assertFails(deleteDoc(doc(g, kidGame)));
+  await assertSucceeds(deleteDoc(doc(g, 'users/own/guardians/gran')));                      // a guardian may always leave
+  await assertFails(updateDoc(doc(g, 'users/pal/players/anykid123'), { xp: 1 }));         // another owner
+  await assertFails(setDoc(doc(g, 'users/pal/games/mathmaster'), STATS()));
+  await assertFails(setDoc(doc(g, 'users/own'), user()));
+  await assertFails(setDoc(doc(g, 'users/own/guardians/pal'), { uid: 'pal', role: 'edit' }));
+});
+
+// ---- IDOR matrix: a user of family B against family A ----
+test('HARD-IDOR: another family reads or writes nothing of family A (players, stats, memberships, guardians, invites, scores)', async () => {
+  await seedAdults();
+  await seedInvite();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'leaderboard/mathmaster/scores/own'), { uid: 'own', username: 'Luna', totalPoints: 5 });
+    await setDoc(doc(ctx.firestore(), 'leaderboard/mathmaster/scores/own_kid123abc'), { uid: 'own', username: 'Pipo', totalPoints: 5 });
+    await setDoc(doc(ctx.firestore(), 'users/fam2'), user({ totalPoints: 100000 }));
+  });
+  const x = asMail('fam2', 'otro@example.com');
+  const read = p => assertFails(getDoc(doc(x, p)));
+  await read('users/own'); await read('users/own/players/kid123abc'); await read(kidGame); await read(adultGame);
+  await read('users/own/guardians/gran'); await read('users/own/memberships/own'); await read('users/gran/memberships/own');
+  await read('invites/own_0'); await read('users/gran'); await read('admins/own');
+  await assertFails(getDocs(collection(x, 'users/own/players')));
+  await assertFails(getDocs(collection(x, 'users/own/guardians')));
+  await assertFails(getDocs(collection(x, 'users/own/memberships')));
+  await assertFails(getDocs(collection(x, 'invites')));
+  const write = (p, d) => assertFails(setDoc(doc(x, p), d));
+  await write('users/own', user()); await write('users/own/players/kid123abc', { username: 'X', xp: 0, totalPoints: 0 });
+  await write('users/own/players/zzz123456', { username: 'X', xp: 0, totalPoints: 0 });
+  await write(kidGame, STATS()); await write(adultGame, STATS());
+  await write('users/own/guardians/fam2', guardianDoc('fam2', 'otro@example.com'));
+  await write('users/own/memberships/fam2', memberDoc()); await write('users/gran/memberships/own', memberDoc());
+  await write('invites/own_5', invite());
+  await write('leaderboard/mathmaster/scores/own', { uid: 'fam2', username: 'X', totalPoints: 1 });
+  await write('leaderboard/mathmaster/scores/own_kid123abc', { uid: 'own', username: 'X', totalPoints: 1 });
+  await write('leaderboard/mathmaster/scores/fam2_kid123abc', { uid: 'own', username: 'X', totalPoints: 1 });
+  await assertFails(deleteDoc(doc(x, 'users/own/players/kid123abc')));
+  await assertFails(deleteDoc(doc(x, kidGame)));
+  await assertFails(deleteDoc(doc(x, 'users/own')));
+  await assertFails(deleteDoc(doc(x, 'users/own/guardians/gran')));
+  await assertFails(deleteDoc(doc(x, 'users/gran/memberships/own')));
+  await assertFails(deleteDoc(doc(x, 'invites/own_0')));
+  await assertFails(deleteDoc(doc(x, 'leaderboard/mathmaster/scores/own')));
+  await assertFails(deleteDoc(doc(x, 'leaderboard/mathmaster/scores/own_kid123abc')));
+  // leaderboard is a public ranking for signed in users, by design
+  await assertSucceeds(getDoc(doc(x, 'leaderboard/mathmaster/scores/own')));
+});
+
+test('HARD-IDOR: analytics stay immutable and unreadable for everybody but admins; admins cannot be self-made', async () => {
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), 'analytics_events/e1'), { type: 'visit', game: 'hub', lang: 'es', auth: false, first: true });
+  });
+  for (const db of [anon(), as('u1')]) {
+    await assertFails(getDoc(doc(db, 'analytics_events/e1')));
+    await assertFails(updateDoc(doc(db, 'analytics_events/e1'), { type: 'play' }));
+    await assertFails(deleteDoc(doc(db, 'analytics_events/e1')));
+    await assertFails(setDoc(doc(db, 'analytics_events/e1'), ev()));                         // overwrite = update
+    await assertFails(setDoc(doc(db, 'admins/u1'), { ok: true }));
+  }
+});
+
+test('HARD-NICK: nickname get stays open to signed in users (identity.js claim reads it in a transaction); never list, overwrite or foreign delete', async () => {
+  await assertSucceeds(setDoc(doc(as('own'), 'nicknames/pipo'), { uid: 'own', createdAt: 'x' }));
+  await assertSucceeds(getDoc(doc(as('u2'), 'nicknames/pipo')));
+  await assertFails(getDoc(doc(anon(), 'nicknames/pipo')));
+  await assertFails(getDocs(collection(as('u2'), 'nicknames')));
+  await assertFails(updateDoc(doc(as('own'), 'nicknames/pipo'), { uid: 'u2' }));
+  await assertFails(deleteDoc(doc(as('u2'), 'nicknames/pipo')));
+  await assertFails(deleteDoc(doc(as('gran'), 'nicknames/pipo')));
+});
+
+// ---- erasure (GDPR): what identity.js deleteAccount/deletePlayer does must be allowed ----
+test('HARD-ERASE: the owner erases the whole subtree, nicknames, scores, guardians, memberships and invites', async () => {
+  await seedAdults(); await seedInvite();
+  await env.withSecurityRulesDisabled(async ctx => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'nicknames/pipo'), { uid: 'own', createdAt: 'x' });
+    await setDoc(doc(db, 'leaderboard/mathmaster/scores/own'), { uid: 'own', username: 'L', totalPoints: 5 });
+    await setDoc(doc(db, 'leaderboard/mathmaster/scores/own_kid123abc'), { uid: 'own', username: 'P', totalPoints: 5 });
+    await setDoc(doc(db, 'users/own/players/kid123abc/notes/legacy'), { a: 1 });
+    await setDoc(doc(db, 'users/own/legacy/doc1'), { a: 1 });
+  });
+  const o = as('own');
+  for (const p of [kidGame, 'users/own/players/kid123abc/notes/legacy', 'users/own/players/kid123abc', adultGame, 'users/own/legacy/doc1',
+    'leaderboard/mathmaster/scores/own_kid123abc', 'leaderboard/mathmaster/scores/own', 'nicknames/pipo',
+    'users/own/guardians/gran', 'users/own/guardians/pal', 'users/own/guardians/teacher', 'invites/own_0', 'users/own']) {
+    await assertSucceeds(deleteDoc(doc(o, p)));
+  }
+  // a guardian leaving also removes their side
+  await assertSucceeds(deleteDoc(doc(as('gran'), 'users/gran/memberships/own')));
+  let left = -1;
+  await env.withSecurityRulesDisabled(async ctx => { left = (await getDocs(collection(ctx.firestore(), 'users/own/players'))).size; });
+  assert.equal(left, 0);
 });
