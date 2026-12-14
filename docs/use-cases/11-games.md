@@ -138,24 +138,12 @@ Columns used below: **Main** (main flow), **Alt** (alternative flows), **Err** (
 
 See the tables below, refreshed from `tests/e2e/axe-report.json` (axe wcag2a, wcag2aa, wcag22aa at 390 px).
 
-### Open defects (tests marked `test.fail()`, they turn red when fixed)
+### Fixed defects (K-01 to K-04)
 
-| Id | Defect | Where | Test |
-|---|---|---|---|
-| K-01 | The periodic table lab tile is 352 px wide at a 320 px viewport and scrolls the hub page horizontally by 32 px | `index.html` `.tile.lab` | UC-GH-01 hub at 320x640 |
-| K-02 | Chips (34 to 40 px high), `.hub-btn` (40 px) and the settings button (40x40) are under the 44 px touch target | hub at 320 px | UC-GH-05 |
-| K-03 | `<html lang>` stays `es` after a reload or on another page while `PlatformI18n.currentLanguage` is `en-US` or `eu-ES` (WCAG 3.1.1 Language of Page); it is only set right after the click | `platform/i18n-platform.js` or `platform-header.js` | UC-GH-04 `<html lang>` after reload |
-| K-04 | Games not linked from the hub: `sudokuKids-EFC`, `nonogram-EFC`, `geoQuiz-EFC` (redirect page), `arkanoid-CSM`. Kept in an allow-list in `hub.spec.mjs`; a new folder without a card fails the test | `index.html` `GAMES` | UC-GH-01 |
+All four defects found by the first e2e run are fixed and their tests now pass without `test.fail()`: K-01 (lab tile overflow at 320 px, `minmax(0, 1fr)` grid), K-02 (44 px minimum on chips, `.hub-btn` and header icon buttons), K-03 (`PlatformI18n.init()` now sets `<html lang>` on every load, unit test `tests/unit/lang-attr.test.mjs`), K-04 (hub cards for Sudoku Infantil, Pixel Detective and Arkanoid; `geoQuiz-EFC` stays a redirect and is the only entry of `NOT_IN_HUB` in `hub.spec.mjs`).
 
-### Known accessibility issues (axe wcag2a, wcag2aa, wcag22aa, 390 px, serious or critical)
+### Accessibility (axe wcag2a, wcag2aa, wcag22aa, 390 px, dark and light theme)
 
-Listed in `tests/e2e/axe-known.json`; the test fails on any new serious or critical rule. Full data (with every selector) is in `tests/e2e/axe-report.json`.
-
-| Rule | Impact | Pages and selectors |
-|---|---|---|
-| `color-contrast` | serious | `index.html` (`a[href$="entrar.html"]`, `.chip[data-v="all"][data-g="cat"]`); `crossword-EFC` (`#cw-start-btn`); `englishVerbs-EFC` (`#ev-tabBtn-tabla`); `mathMaster-EFC` (`#platform-game-name`, `button[data-operation="potencias"] > .op-symbol`, `#level-description`); `tablaPeriodica-EFC` (`section:nth-child(1) > h2` and links); `tableMaster-EFC` (`#guest-notice`); `typingMaster-EFC` (`#ty-lang-info`, `.selected`, `#ty-age-hint`); `vocabMaster-EFC` (`#vm-langs > .vm-chip`); `wordSearch-EFC` (`strong`, `#ws-start-btn`) |
-| `aria-progressbar-name` | serious | `repaso-EFC` (`.rp-deck > .rp-prog[role="progressbar"]`, one per deck) |
-| `label` | critical | `crossword-EFC` (`#cw-hidden-input`) |
-| `aria-required-children` | critical | `typingMaster-EFC` (`#ty-level-grid`) |
+No serious or critical axe findings remain. `tests/e2e/axe-known.json` is empty, so any new serious or critical rule fails `UC-GH-06`. Full data is in `tests/e2e/axe-report.json`.
 
 Touch targets under 44 px in every game at 320 px are written to `tests/e2e/.out/touch-targets.json` on each run (report only).

@@ -1,7 +1,7 @@
 import { test, expect, open, gameDirs, hScroll, VIEWPORTS } from './fixtures.mjs';
 
 // Game folders the hub deliberately does not list as a card (see docs/use-cases/11-games.md).
-const NOT_IN_HUB = ['arkanoid-CSM', 'geoQuiz-EFC', 'nonogram-EFC', 'sudokuKids-EFC'];
+const NOT_IN_HUB = ['geoQuiz-EFC'];
 
 test.describe('UC-GH-01 browse the hub and open a game', () => {
   test('UC-GH-01 hub lists every game card and each link resolves without a 404', async ({ page, request }) => {
@@ -67,9 +67,6 @@ test.describe('UC-GH-01 browse the hub and open a game', () => {
 test.describe('UC-GH-01 hub is responsive', () => {
   for (const vp of VIEWPORTS) {
     test(`UC-GH-01 hub at ${vp.width}x${vp.height} has no horizontal scroll and no console errors`, async ({ page }) => {
-      // KNOWN-DEFECT K-01: at 320px the periodic table "lab" tile (.tile.lab) is 352px wide and scrolls the page by 32px.
-      // test.fail() keeps the suite green while the defect is open and turns red as soon as it is fixed (then remove this line).
-      test.fail(vp.width === 320, 'K-01 lab tile overflows at 320px');
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await open(page, 'index.html');
       await page.locator('.tile').first().waitFor();
@@ -95,8 +92,6 @@ test.describe('UC-GH-01 hub is responsive', () => {
   }
 
   test('UC-GH-05 primary hub buttons are at least 44px tall at 320px', async ({ page }) => {
-    // KNOWN-DEFECT K-02: chips (34-40px), hub buttons (40px) and the settings button (40px) are under 44px at 320px.
-    test.fail(true, 'K-02 hub controls under 44px');
     await page.setViewportSize({ width: 320, height: 640 });
     await open(page, 'index.html');
     await page.locator('.tile').first().waitFor();
