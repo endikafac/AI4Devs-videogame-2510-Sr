@@ -1,0 +1,1 @@
+{ "note": "Game folders created by the pilots worktree; they have no hub card until the integration merge adds one to index.html. Merge into NOT_IN_HUB of hub.spec.mjs (or remove once the cards exist).", "games": ["ortografia-EFC", "dictado-EFC"] }
