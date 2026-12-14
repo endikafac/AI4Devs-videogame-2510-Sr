@@ -760,3 +760,112 @@ test('HARD-ERASE: the owner erases the whole subtree, nicknames, scores, guardia
   await env.withSecurityRulesDisabled(async ctx => { left = (await getDocs(collection(ctx.firestore(), 'users/own/players'))).size; });
   assert.equal(left, 0);
 });
+
+// ---- Jakin-mina study progress (HARD-JM): users/{uid}/jakinmina/{key}, players/{pid}/jakinmina/{key} ----
+const JM_KEYS = ['jm-prof', 'ing-v1', 'irak-v1', 'irak1-v1', 'irak6-v1', 'irake1-v1', 'irake4-v1', 'irakb1-v1', 'irakb2-v1'];
+const JM_BAD_KEYS = ['evil', 'jm-prof2', 'irak0-v1', 'irak7-v1', 'irake5-v1', 'irakb3-v1', 'ing-v2', 'JM-PROF', 'xjm-prof', 'irak-v1x', 'irak10-v1'];
+const jm = (o = {}) => ({ v: '{"xp":5}', updatedAt: serverTimestamp(), ...o });
+const jmKid = k => 'users/own/players/kid123abc/jakinmina/' + k;
+const jmAdult = k => 'users/own/jakinmina/' + k;
+
+test('HARD-JM: the owner and an edit guardian write every whitelisted key of a child; the owner writes the adult copy', async () => {
+  await seedAdults();
+  for (const k of JM_KEYS) {
+    await assertSucceeds(setDoc(doc(as('own'), jmKid(k)), jm()));
+    await assertSucceeds(setDoc(doc(as('gran'), jmKid(k)), jm({ v: '{"xp":6}' })));      // update by an edit guardian
+    await assertSucceeds(setDoc(doc(as('own'), jmAdult(k)), jm()));
+  }
+  const kidDocs = await assertSucceeds(getDocs(collection(as('own'), 'users/own/players/kid123abc/jakinmina')));
+  assert.equal(kidDocs.size, JM_KEYS.length);
+});
+
+test('HARD-JM: keys outside the whitelist are refused for child and adult', async () => {
+  await seedAdults();
+  for (const k of JM_BAD_KEYS) {
+    await assertFails(setDoc(doc(as('own'), jmKid(k)), jm()));
+    await assertFails(setDoc(doc(as('gran'), jmKid(k)), jm()));
+    await assertFails(setDoc(doc(as('own'), jmAdult(k)), jm()));
+  }
+});
+
+test('HARD-JM: shape and size are fixed: only { v, updatedAt }, v a string of at most 100000, server timestamp', async () => {
+  await seedAdults();
+  for (const path of [jmKid('jm-prof'), jmAdult('jm-prof')]) {
+    const o = as('own');
+    await assertSucceeds(setDoc(doc(o, path), jm({ v: 'x'.repeat(100000) })));
+    await assertFails(setDoc(doc(o, path), jm({ v: 'x'.repeat(100001) })));
+    await assertFails(setDoc(doc(o, path), jm({ v: { xp: 1 } })));
+    await assertFails(setDoc(doc(o, path), jm({ v: 5 })));
+    await assertFails(setDoc(doc(o, path), jm({ extra: 1 })));
+    await assertFails(setDoc(doc(o, path), jm({ updatedAt: new Date('2020-01-01') })));
+    await assertFails(setDoc(doc(o, path), jm({ updatedAt: 'now' })));
+    await assertFails(setDoc(doc(o, path), { v: '{}' }));
+    await assertFails(setDoc(doc(o, path), { updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(o, path), { v: '{}', updatedAt: serverTimestamp(), uid: 'own' }));
+    await assertFails(updateDoc(doc(o, path), { extra: 1 }));
+  }
+});
+
+test('HARD-JM: a view guardian reads the child progress but writes or deletes nothing; the adult copy stays private', async () => {
+  await seedAdults();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), jmKid('jm-prof')), { v: '{"xp":1}', updatedAt: new Date() });
+    await setDoc(doc(ctx.firestore(), jmAdult('jm-prof')), { v: '{"xp":1}', updatedAt: new Date() });
+  });
+  const t = as('teacher');
+  await assertSucceeds(getDoc(doc(t, jmKid('jm-prof'))));
+  await assertSucceeds(getDocs(collection(t, 'users/own/players/kid123abc/jakinmina')));
+  await assertFails(setDoc(doc(t, jmKid('jm-prof')), jm()));
+  await assertFails(setDoc(doc(t, jmKid('ing-v1')), jm()));
+  await assertFails(updateDoc(doc(t, jmKid('jm-prof')), { v: '{}' }));
+  await assertFails(deleteDoc(doc(t, jmKid('jm-prof'))));
+  await assertFails(getDoc(doc(t, jmAdult('jm-prof'))));
+  await assertFails(setDoc(doc(t, jmAdult('jm-prof')), jm()));
+});
+
+test('HARD-JM: edit guardians never reach the adult copy and cannot delete the child copy', async () => {
+  await seedAdults();
+  await env.withSecurityRulesDisabled(async ctx => { await setDoc(doc(ctx.firestore(), jmKid('jm-prof')), { v: '{}', updatedAt: new Date() }); });
+  const g = as('gran');
+  await assertFails(setDoc(doc(g, jmAdult('jm-prof')), jm()));
+  await assertFails(getDoc(doc(g, jmAdult('jm-prof'))));
+  await assertFails(deleteDoc(doc(g, jmKid('jm-prof'))));
+  await assertSucceeds(getDoc(doc(g, jmKid('jm-prof'))));
+});
+
+test('HARD-JM: IDOR matrix, strangers and other families read and write nothing, anonymous neither', async () => {
+  await seedAdults();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), jmKid('jm-prof')), { v: '{}', updatedAt: new Date() });
+    await setDoc(doc(ctx.firestore(), jmAdult('jm-prof')), { v: '{}', updatedAt: new Date() });
+  });
+  for (const db of [as('mal'), as('stranger'), anon()]) {
+    for (const p of [jmKid('jm-prof'), jmAdult('jm-prof'), jmKid('ing-v1'), jmAdult('ing-v1')]) {
+      await assertFails(getDoc(doc(db, p)));
+      await assertFails(setDoc(doc(db, p), jm()));
+      await assertFails(deleteDoc(doc(db, p)));
+    }
+    await assertFails(getDocs(collection(db, 'users/own/players/kid123abc/jakinmina')));
+    await assertFails(getDocs(collection(db, 'users/own/jakinmina')));
+  }
+  // a guardian of own writes nothing under another owner (pal is an adult with their own tree)
+  await assertFails(setDoc(doc(as('gran'), 'users/pal/players/anykid123/jakinmina/jm-prof'), jm()));
+  await assertFails(setDoc(doc(as('gran'), 'users/pal/jakinmina/jm-prof'), jm()));
+});
+
+test('HARD-JM: a child doc needs its player to exist (no orphan data under made-up ids)', async () => {
+  await seedAdults();
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/ghost12345/jakinmina/jm-prof'), jm()));
+  await assertFails(setDoc(doc(as('gran'), 'users/own/players/ghost12345/jakinmina/jm-prof'), jm()));
+});
+
+test('HARD-JM: the owner erases the child and adult copies (what identity.js eraseAccountData does)', async () => {
+  await seedAdults();
+  await env.withSecurityRulesDisabled(async ctx => {
+    await setDoc(doc(ctx.firestore(), jmKid('jm-prof')), { v: '{}', updatedAt: new Date() });
+    await setDoc(doc(ctx.firestore(), jmAdult('ing-v1')), { v: '{}', updatedAt: new Date() });
+  });
+  await assertSucceeds(deleteDoc(doc(as('own'), jmKid('jm-prof'))));
+  await assertSucceeds(deleteDoc(doc(as('own'), jmAdult('ing-v1'))));
+  await assertFails(deleteDoc(doc(as('gran'), jmAdult('ing-v1'))));
+});
