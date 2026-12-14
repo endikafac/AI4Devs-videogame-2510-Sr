@@ -58,6 +58,10 @@ const PlatformProgress = (function () {
         gamesPlayed: ['Partidas', 'Games played', 'Partidak', 'Partidas', 'Partides', 'Parties'],
         minutes: ['Minutos', 'Minutes', 'Minutuak', 'Minutos', 'Minuts', 'Minutes'],
         kinds: ['Juegos distintos', 'Different games', 'Joku desberdinak', 'Xogos distintos', 'Jocs diferents', 'Jeux différents'],
+        jmTitle: ['Jakin-mina', 'Jakin-mina', 'Jakin-mina', 'Jakin-mina', 'Jakin-mina', 'Jakin-mina'],
+        jmXp: ['Puntos', 'Points', 'Puntuak', 'Puntos', 'Punts', 'Points'],
+        jmStreak: ['Días seguidos', 'Day streak', 'Egun jarraian', 'Días seguidos', 'Dies seguits', 'Jours de suite'],
+        jmWords: ['Palabras de inglés', 'English words', 'Ingelesezko hitzak', 'Palabras de inglés', 'Paraules d\'anglès', 'Mots d\'anglais'],
         chartCap: ['Actividad de los últimos 14 días', 'Activity in the last 14 days', 'Azken 14 egunetako jarduera', 'Actividade dos últimos 14 días', 'Activitat dels darrers 14 dies', 'Activité des 14 derniers jours'],
         chartAlt: ['{n} de los últimos 14 días con actividad', '{n} of the last 14 days with activity', 'Azken 14 egunetatik {n} jarduerarekin',
             '{n} dos últimos 14 días con actividade', '{n} dels darrers 14 dies amb activitat', '{n} des 14 derniers jours avec activité'],
@@ -662,6 +666,18 @@ const PlatformProgress = (function () {
         return box;
     }
 
+    /** Read-only card with the synced Jakin-mina progress of a child (summary from PlatformJakinmina.summarize). */
+    function jmCard(jm, t) {
+        const box = el('div', 'pg-card pg-jm');
+        box.appendChild(el('h3', null, t.jmTitle));
+        const dl = el('dl', 'pg-stats');
+        [[t.jmXp, jm.xp], [t.jmStreak, jm.streak], [t.daysPlayed, jm.days], [t.minutes, jm.minutes], [t.jmWords, jm.words]].forEach(([k, v]) => {
+            const d = el('div'); d.appendChild(el('dt', null, k)); d.appendChild(el('dd', null, String(v))); dl.appendChild(d);
+        });
+        box.appendChild(dl);
+        return box;
+    }
+
     /** Draws one child. `m` is the result of build(). */
     function renderKid(kid, m, lang, t, rootPath, view) {
         // view.teacher: the class dashboard of a teacher (no "go and play" link, no "this device" note)
@@ -708,6 +724,7 @@ const PlatformProgress = (function () {
         });
         games.appendChild(grid);
         sec.appendChild(games);
+        if (view && view.jm) sec.appendChild(jmCard(view.jm, t));
         if (!m.hasLocal && !teacher) sec.appendChild(el('p', 'pg-note', fmt(t.devNone, { name: kid.name })));
         if (kid.statsFailed) sec.appendChild(el('p', 'pg-note', fmt(t.statsFail, { name: kid.name }), { role: 'alert' }));
         return sec;
@@ -719,6 +736,12 @@ const PlatformProgress = (function () {
         const out = {};
         snap.docs.forEach(d => { out[d.id] = d.data(); });
         return out;
+    }
+
+    /** Synced Jakin-mina progress of one child as a small summary, or null (one query; never fails the panel). */
+    async function loadJakinmina(owner, pid) {
+        if (typeof PlatformJakinmina === 'undefined') return null;
+        try { return PlatformJakinmina.summarize(await PlatformJakinmina.readCloud(GamesHubDB, owner, pid)); } catch (e) { return null; }
     }
 
     /** Children visible to this adult, from Firestore (own players and the families they belong to). */
@@ -733,20 +756,23 @@ const PlatformProgress = (function () {
     const CACHE_MS = 120000;
 
     /**
-     * Kids and the stats of each one: { kids, stats: { key: {gameId: doc} | null } }.
-     * Reads: one query for the players, one for the memberships, one query per family and one `games`
-     * query per child (never one read per game). `cache` (an object owned by the page) keeps the answer
+     * Kids and the stats of each one: { kids, stats: { key: {gameId: doc} | null }, jm: { key: summary | null } }.
+     * Reads: one query for the players, one for the memberships, one query per family, one `games`
+     * query per child (never one read per game) and one `jakinmina` query per child. `cache` (an object owned by the page) keeps the answer
      * for CACHE_MS and only for the same account, so a redraw costs no reads.
      */
     async function loadData(uid, cache, now) {
         const at = now == null ? Date.now() : now;
         if (cache && cache.uid === uid && cache.data && at - cache.at < CACHE_MS) return cache.data;
         const kids = await loadKids(uid);
-        const stats = {};
+        const stats = {}, jm = {};
         await Promise.all(kids.map(async k => {
-            try { stats[k.key] = await loadStats(k.owner, k.pid); } catch (e) { k.statsFailed = true; stats[k.key] = null; }
+            const [s, j] = await Promise.all([
+                loadStats(k.owner, k.pid).catch(() => { k.statsFailed = true; return null; }),
+                loadJakinmina(k.owner, k.pid)]);
+            stats[k.key] = s; jm[k.key] = j;
         }));
-        const data = { kids, stats };
+        const data = { kids, stats, jm };
         if (cache) { cache.uid = uid; cache.data = data; cache.at = at; }
         return data;
     }
@@ -770,7 +796,7 @@ const PlatformProgress = (function () {
         const wrap = el('div');
         wrap.appendChild(el('p', 'pg-note', t.devNote));
         const grid = el('div', 'pg-kids');
-        built.forEach(b => grid.appendChild(renderKid(b.k, b.m, lang, t, rootPath)));
+        built.forEach(b => grid.appendChild(renderKid(b.k, b.m, lang, t, rootPath, { jm: data.jm[b.k.key] })));
         wrap.appendChild(grid);
         root.replaceChildren(wrap);
     }

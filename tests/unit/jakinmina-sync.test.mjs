@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
+import fs from 'node:fs';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
@@ -415,4 +416,16 @@ test('U-JM-CANON: canonical text ignores key order, keeps array order', () => {
   assert.equal(J.canonical({ b: 1, a: { d: 1, c: [2, 1] } }), '{"a":{"c":[2,1],"d":1},"b":1}');
   assert.equal(J.canonical(null), 'null');
   assert.equal(J.rank(null), 0); assert.equal(J.rank(false), 1); assert.equal(J.rank(1), 2); assert.equal(J.rank('a'), 3); assert.equal(J.rank([]), 4); assert.equal(J.rank({}), 5);
+});
+
+// ---- the rules and the module must agree --------------------------------------------------------------
+test('U-JM-RULES: firestore.rules whitelists exactly the keys of the module and the same size cap', () => {
+  const rules = fs.readFileSync(path.resolve(import.meta.dirname, '../../firestore.rules'), 'utf8');
+  const m = rules.match(/function validJmKey\(k\) \{\s*return k\.matches\('\(([^']+)\)'\);/);
+  assert.ok(m, 'validJmKey found');
+  const re = new RegExp('^(' + m[1] + ')$');
+  for (const k of KEYS) assert.ok(re.test(k), k);
+  for (const k of ['evil', 'irak0-v1', 'irak7-v1', 'irake5-v1', 'irakb3-v1', 'jm-prof2']) assert.ok(!re.test(k), k);
+  assert.equal(re.source, J.KEY_RE.source, 'same expression');
+  assert.ok(rules.includes('d.v.size() <= ' + J.MAX_VALUE));
 });
