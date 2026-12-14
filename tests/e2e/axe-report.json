@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T20:48:25.142Z",
+  "generatedAt": "2026-12-14T21:36:14.886Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
@@ -10,6 +10,7 @@
     "calcPath-EFC/index.html",
     "clock-EFC/index.html",
     "crossword-EFC/index.html",
+    "dictado-EFC/index.html",
     "englishVerbs-EFC/index.html",
     "euskera-EFC/index.html",
     "fractions-EFC/index.html",
@@ -19,6 +20,7 @@
     "mathMaster-EFC/index.html",
     "memory-EFC/index.html",
     "nonogram-EFC/index.html",
+    "ortografia-EFC/index.html",
     "platform/privacy.html",
     "readingCoach-EFC/index.html",
     "repaso-EFC/index.html",
