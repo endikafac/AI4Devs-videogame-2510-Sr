@@ -1,0 +1,105 @@
+/**
+ * Ordena la frase: curated sentences, hand written for this game (not generated).
+ * Row: [id, level 1-6, topic, sentence, [other valid orders]]. Level = difficulty (more words, longer sentence).
+ * Topics: es/en  svo = subject, verb, rest; adj = adjective; q = questions.   eu  sov = verb at the end; adj; q.
+ * Rules for the sentences: correct, simple, everyday words, easy to memorise, one meaning, no long dash.
+ * "Other valid orders" lists whole sentences that are also right (movable time or place words, same meaning).
+ * Case and commas are ignored when an order is checked. The final . ? ! is shown after the line, not as a tile.
+ * The Basque sentences (eu) were written without a native reviewer and must be reviewed before classroom use.
+ */
+(function (root, factory) {
+    if (typeof module === 'object' && module.exports) module.exports = factory();
+    else root.OrdenaFraseData = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+    'use strict';
+    return {
+        meta: { source: 'curated', levels: '1 = shortest ... 6 = longest, up to 11 words', basqueNeedsNativeReview: true },
+        es: [
+            ['es-svo-1', 1, 'svo', 'Ana bebe agua.', []],
+            ['es-svo-2', 1, 'svo', 'El gato come pescado.', []],
+            ['es-svo-3', 2, 'svo', 'Mi hermano juega al fútbol.', []],
+            ['es-svo-4', 2, 'svo', 'La profesora abre la puerta.', []],
+            ['es-svo-5', 3, 'svo', 'Mi abuela prepara la comida en casa.', ['En casa mi abuela prepara la comida.']],
+            ['es-svo-6', 3, 'svo', 'Hoy mis amigos juegan en el parque.', ['Mis amigos juegan en el parque hoy.', 'Mis amigos juegan hoy en el parque.']],
+            ['es-svo-7', 4, 'svo', 'El perro de Lucía corre por la playa.', []],
+            ['es-svo-8', 5, 'svo', 'Después de comer, mi padre lava los platos.', ['Mi padre lava los platos después de comer.']],
+            ['es-svo-9', 6, 'svo', 'Cuando llega el verano, toda la familia viaja a la montaña.', ['Toda la familia viaja a la montaña cuando llega el verano.']],
+            ['es-adj-1', 1, 'adj', 'Tengo un perro negro.', []],
+            ['es-adj-2', 1, 'adj', 'Mi casa es grande.', []],
+            ['es-adj-3', 2, 'adj', 'Ella lleva un vestido rojo.', []],
+            ['es-adj-4', 2, 'adj', 'El coche azul es rápido.', []],
+            ['es-adj-5', 3, 'adj', 'Mi hermana pequeña tiene una muñeca nueva.', []],
+            ['es-adj-6', 3, 'adj', 'Vimos una película muy divertida.', []],
+            ['es-adj-7', 4, 'adj', 'Mi profesora tiene un bolso grande y negro.', ['Mi profesora tiene un bolso negro y grande.']],
+            ['es-adj-8', 5, 'adj', 'Esas flores amarillas huelen muy bien en primavera.', ['En primavera esas flores amarillas huelen muy bien.']],
+            ['es-adj-9', 6, 'adj', 'Mis primos pequeños construyeron un castillo enorme de arena.', []],
+            ['es-q-1', 1, 'q', '¿Cómo te llamas?', []],
+            ['es-q-2', 1, 'q', '¿Dónde vives?', []],
+            ['es-q-3', 2, 'q', '¿Qué quieres comer?', []],
+            ['es-q-4', 2, 'q', '¿Cuántos años tienes?', []],
+            ['es-q-5', 3, 'q', '¿Dónde está mi mochila?', []],
+            ['es-q-6', 3, 'q', '¿Por qué llora el bebé?', ['¿Por qué el bebé llora?']],
+            ['es-q-7', 4, 'q', '¿A qué hora empieza la película?', []],
+            ['es-q-8', 5, 'q', '¿Cuántos libros hay en la biblioteca de tu colegio?', []],
+            ['es-q-9', 6, 'q', '¿Qué vas a hacer este fin de semana con tus amigos?', []],
+        ],
+        en: [
+            ['en-svo-1', 1, 'svo', 'Tom eats an apple.', []],
+            ['en-svo-2', 1, 'svo', 'The cat sleeps today.', []],
+            ['en-svo-3', 2, 'svo', 'My sister plays the piano.', []],
+            ['en-svo-4', 2, 'svo', 'We watch a film.', []],
+            ['en-svo-5', 3, 'svo', 'The children play in the park.', ['In the park the children play.']],
+            ['en-svo-6', 3, 'svo', 'Dad cooks dinner every evening.', ['Every evening dad cooks dinner.']],
+            ['en-svo-7', 4, 'svo', 'My grandmother bakes a cake on Sundays.', ['On Sundays my grandmother bakes a cake.']],
+            ['en-svo-8', 5, 'svo', 'After school, I do my homework at the table.', ['I do my homework at the table after school.']],
+            ['en-svo-9', 6, 'svo', 'Every summer my family travels to the mountains by train.', ['My family travels to the mountains by train every summer.']],
+            ['en-adj-1', 1, 'adj', 'I have a red ball.', []],
+            ['en-adj-2', 1, 'adj', 'She has a big dog.', []],
+            ['en-adj-3', 2, 'adj', 'We live in a small house.', []],
+            ['en-adj-4', 2, 'adj', 'He wears a blue hat.', []],
+            ['en-adj-5', 3, 'adj', 'My little brother has a new bike.', []],
+            ['en-adj-6', 3, 'adj', 'They saw a funny film yesterday.', ['Yesterday they saw a funny film.']],
+            ['en-adj-7', 4, 'adj', 'The tall girl carries a heavy brown bag.', []],
+            ['en-adj-8', 5, 'adj', 'A friendly old man sells fresh fruit in the market.', ['In the market a friendly old man sells fresh fruit.']],
+            ['en-adj-9', 6, 'adj', 'My cousins built a huge sandcastle on the beautiful beach.', []],
+            ['en-q-1', 1, 'q', 'What is your name?', []],
+            ['en-q-2', 1, 'q', 'Where do you live?', []],
+            ['en-q-3', 2, 'q', 'How old are you?', []],
+            ['en-q-4', 2, 'q', 'Do you like pizza?', []],
+            ['en-q-5', 3, 'q', 'Where is my school bag?', []],
+            ['en-q-6', 3, 'q', 'Why is the baby crying?', []],
+            ['en-q-7', 4, 'q', 'What time does the film start?', []],
+            ['en-q-8', 5, 'q', 'How many books are there in the library?', []],
+            ['en-q-9', 6, 'q', 'What are you going to do with your friends this weekend?', []],
+        ],
+        eu: [
+            ['eu-sov-1', 1, 'sov', 'Amak ogia jaten du.', []],
+            ['eu-sov-2', 1, 'sov', 'Katuak esnea edaten du.', []],
+            ['eu-sov-3', 2, 'sov', 'Haurrak eskolara doaz.', []],
+            ['eu-sov-4', 2, 'sov', 'Ni etxean nago.', []],
+            ['eu-sov-5', 3, 'sov', 'Gaur parkera goaz.', ['Parkera goaz gaur.']],
+            ['eu-sov-6', 3, 'sov', 'Aitak egunkaria irakurtzen du.', []],
+            ['eu-sov-7', 4, 'sov', 'Nire amonak sukaldean bazkaria prestatzen du.', ['Sukaldean nire amonak bazkaria prestatzen du.']],
+            ['eu-sov-8', 5, 'sov', 'Eskolatik itzultzean etxeko lanak egiten ditut.', ['Etxeko lanak egiten ditut eskolatik itzultzean.']],
+            ['eu-sov-9', 6, 'sov', 'Udan nire familia osoa mendira joaten da trenez.', ['Nire familia osoa udan mendira joaten da trenez.']],
+            ['eu-adj-1', 1, 'adj', 'Etxe handia daukat.', []],
+            ['eu-adj-2', 1, 'adj', 'Txakur beltza ikusi dut.', []],
+            ['eu-adj-3', 2, 'adj', 'Neskak soineko berdea darama.', []],
+            ['eu-adj-4', 2, 'adj', 'Mahai berria erosi dugu.', []],
+            ['eu-adj-5', 3, 'adj', 'Nire anaia txikiak bizikleta berria dauka.', []],
+            ['eu-adj-6', 3, 'adj', 'Atzo film dibertigarria ikusi genuen.', ['Film dibertigarria ikusi genuen atzo.']],
+            ['eu-adj-7', 4, 'adj', 'Neska altuak poltsa astuna darama.', []],
+            ['eu-adj-8', 5, 'adj', 'Baserritar zaharrak sagar gorri goxoak saltzen ditu.', []],
+            ['eu-adj-9', 6, 'adj', 'Nire lehengusuek hondartza ederrean hondar gaztelu handia egin zuten.', []],
+            ['eu-q-1', 1, 'q', 'Non bizi zara?', []],
+            ['eu-q-2', 1, 'q', 'Zer da hori?', []],
+            ['eu-q-3', 2, 'q', 'Zer jaten duzu?', []],
+            ['eu-q-4', 2, 'q', 'Nora zoaz?', []],
+            ['eu-q-5', 3, 'q', 'Noiz etorriko zara?', []],
+            ['eu-q-6', 3, 'q', 'Zer ordu da?', []],
+            ['eu-q-7', 4, 'q', 'Zergatik negar egiten du haurrak?', []],
+            ['eu-q-8', 5, 'q', 'Zenbat liburu daude zure ikasgelan?', []],
+            ['eu-q-9', 6, 'q', 'Zer egingo duzu asteburuan zure lagunekin?', []],
+        ],
+    };
+}));
