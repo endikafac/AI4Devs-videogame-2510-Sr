@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.29.0';
+const CACHE_VERSION = 'v1.30.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -29,6 +29,12 @@ const PRECACHE_ASSETS = [
     '/platform/identity.js',
     '/platform/pwa.js',
     '/offline.html',
+    '/ahorcado-EFC/index.html',
+    '/ahorcado-EFC/styles.css',
+    '/ahorcado-EFC/data.js',
+    '/ahorcado-EFC/engine.js',
+    '/ahorcado-EFC/i18n.js',
+    '/ahorcado-EFC/game.js',
 ];
 
 // HTML pages to cache on first visit (not pre-cached to keep install fast)

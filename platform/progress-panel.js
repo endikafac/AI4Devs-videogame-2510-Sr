@@ -168,6 +168,7 @@ const PlatformProgress = (function () {
         repaso: ['Repaso', 'Review', 'Errepasoa', 'Repaso', 'Repàs', 'Révision'],
         ortografia: ['Ortografía', 'Spelling', 'Ortografia', 'Ortografía', 'Ortografia', 'Orthographe'],
         dictado: ['Dictado', 'Dictation', 'Diktaketa', 'Ditado', 'Dictat', 'Dictée'],
+        ahorcado: ['Ahorcado', 'Hangman', 'Hitzak asmatu', 'Aforcado', 'Penjat', 'Pendu'],
         englishVerbs: ['Verbos en inglés', 'English verbs', 'Ingeleseko aditzak', 'Verbos en inglés', 'Verbs en anglès', 'Verbes anglais'],
         euskera: ['Euskera', 'Basque', 'Euskara', 'Éuscaro', 'Basc', 'Basque'],
         geoQuiz: ['Geografía', 'Geography', 'Geografia', 'Xeografía', 'Geografia', 'Géographie'],
@@ -215,7 +216,7 @@ const PlatformProgress = (function () {
         vocabmaster: { icon: '🔤', dir: 'vocabMaster-EFC' }, clock: { icon: '🕒', dir: 'clock-EFC' }, fractions: { icon: '🍕', dir: 'fractions-EFC' },
         tablemaster: { icon: '✖️', dir: 'tableMaster-EFC' }, mathmaster: { icon: '🧮', dir: 'mathMaster-EFC' }, typingMaster: { icon: '⌨️', dir: 'typingMaster-EFC' },
         memory: { icon: '🃏', dir: 'memory-EFC' }, repaso: { icon: '🔁', dir: 'repaso-EFC' }, englishVerbs: { icon: '🇬🇧', dir: 'englishVerbs-EFC' },
-        ortografia: { icon: '✍️', dir: 'ortografia-EFC' }, dictado: { icon: '🎧', dir: 'dictado-EFC' },
+        ortografia: { icon: '✍️', dir: 'ortografia-EFC' }, dictado: { icon: '🎧', dir: 'dictado-EFC' }, ahorcado: { icon: '🔤', dir: 'ahorcado-EFC' },
         euskera: { icon: '🌿', dir: 'euskera-EFC' }, geoQuiz: { icon: '🌍', dir: 'geoQuiz-EFC' }, wordSearch: { icon: '🔍', dir: 'wordSearch-EFC' },
         crossword: { icon: '✏️', dir: 'crossword-EFC' }, sudoku: { icon: '🧩', dir: 'sudokuKids-EFC' }, nonogram: { icon: '🖼️', dir: 'nonogram-EFC' }, snake: { icon: '🐍', dir: 'snake-EHS' }, tablaPeriodica: { icon: '⚗️', dir: 'tablaPeriodica-EFC' }
     };
