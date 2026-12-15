@@ -2207,6 +2207,7 @@ const TableMasterGame = {
         if (target) {
             target.classList.add('active');
             target.removeAttribute('aria-hidden');
+            window.scrollTo(0, 0);
             // Focus management
             const first = target.querySelector(
                 'button:not(:disabled), input:not(:disabled), [tabindex="0"]');
