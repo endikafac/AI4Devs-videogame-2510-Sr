@@ -84,13 +84,13 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   test(`SUDOKU ${w}px: first visit shows the lesson, then a 4x4 can be solved, stars and unlock`, async () => {
     const { ctx, page, errors } = await open({ width: w, height: h, init: withAge('b56') });
     try {
-      assert.equal(await page.locator('.sk-dot').count(), 20);
+      assert.equal(await page.locator('.sk-dot').count(), 40);
       assert.equal(await page.locator('.sk-dot:not(.locked)').count(), 1, 'only level 1 open for the youngest band');
       await noHScroll(page, 'home');
       await passLesson(page);
       assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('sudoku_prog_guest')).lessonDone), true);
       // zones, symbols and sizes
-      assert.match(await page.textContent('#sk-zone-level'), /Nivel 1 de 20/);
+      assert.match(await page.textContent('#sk-zone-level'), /Nivel 1 de 40/);
       assert.match(await page.textContent('#sk-zone-pick'), /Elige/);
       assert.equal(await page.locator('#sk-board .sk-cell').count(), 16);
       assert.equal(await page.locator('#sk-pal .sk-sym').count(), 4);
@@ -114,7 +114,7 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
       assert.equal(await page.locator('.sk-dot:not(.locked)').count(), 2);
       await page.click('.sk-dot[data-level="2"]');
       await page.waitForSelector('#sk-play:not([hidden]) .sk-cell');
-      assert.match(await page.textContent('#sk-zone-level'), /Nivel 2 de 20/);
+      assert.match(await page.textContent('#sk-zone-level'), /Nivel 2 de 40/);
       assert.deepEqual(errors, []);
     } finally { await ctx.close(); }
   });
@@ -184,22 +184,22 @@ test('SUDOKU: hint explains and highlights, wrong cell is flagged, undo, erase, 
 });
 
 test('SUDOKU: 6x6 and 9x9 layout, tap targets on 6x6, no horizontal scroll, never the same puzzle twice, 9x9 closed for beginners', async () => {
-  const prog = { max: 12, levels: {}, played: {}, seen: {}, lessonDone: true };
+  const prog = { max: 20, levels: {}, played: {}, seen: {}, lessonDone: true };
   const { ctx, page, errors } = await open({ init: withProg(prog) });
   try {
-    await page.click('.sk-dot[data-level="7"]');
+    await page.click('.sk-dot[data-level="9"]');
     await page.waitForSelector('#sk-play:not([hidden]) .sk-cell');
     assert.equal(await page.locator('#sk-board .sk-cell').count(), 36);
     await tall(page, '#sk-board .sk-cell', '6x6 cells'); await tall(page, '#sk-pal .sk-sym', '6x6 palette');
     await noHScroll(page, '6x6'); await smallText(page, '#sk-play');
     const sig1 = await page.evaluate(() => SudokuKids.state.g.val.join(''));
     await page.click('#sk-quit');
-    await page.click('.sk-dot[data-level="7"]');
+    await page.click('.sk-dot[data-level="9"]');
     await page.waitForSelector('#sk-play:not([hidden]) .sk-cell');
     const sig2 = await page.evaluate(() => SudokuKids.state.g.val.join(''));
     assert.notEqual(sig1, sig2, 'a second visit gives a new puzzle');
     await page.click('#sk-quit');
-    await page.click('.sk-dot[data-level="13"]');
+    await page.click('.sk-dot[data-level="21"]');
     await page.waitForSelector('#sk-play:not([hidden]) .sk-cell');
     assert.equal(await page.locator('#sk-board .sk-cell').count(), 81);
     assert.equal(await page.locator('#sk-pal .sk-sym').count(), 9);
@@ -209,8 +209,8 @@ test('SUDOKU: 6x6 and 9x9 layout, tap targets on 6x6, no horizontal scroll, neve
   } finally { await ctx.close(); }
   const b = await open({ init: withAge('b56') });
   try {
-    assert.equal(await b.page.locator('.sk-dot[data-level="13"]').isDisabled(), true, '9x9 is locked for a 5-6 year old');
-    assert.equal(await b.page.locator('.sk-dot[data-level="13"]').count(), 1);
+    assert.equal(await b.page.locator('.sk-dot[data-level="21"]').isDisabled(), true, '9x9 is locked for a 5-6 year old');
+    assert.equal(await b.page.locator('.sk-dot[data-level="21"]').count(), 1);
   } finally { await b.ctx.close(); }
 });
 
@@ -238,7 +238,7 @@ test('SUDOKU: the Lectura age band is reused and a new puzzle is never repeated 
   const { ctx, page, errors } = await open({ init: `localStorage.setItem('reading_guest', '{"band":"b910"}'); if (!localStorage.getItem('sudoku_prog_guest')) localStorage.setItem('sudoku_prog_guest', '{"max":0,"levels":{},"played":{},"seen":{},"lessonDone":true}');` });
   try {
     assert.equal(await page.locator('#agl-modal').count(), 0, 'no question: the band is already known');
-    assert.equal(await page.locator('.sk-dot.current').getAttribute('data-level'), '7', 'b910 starts on 6x6');
+    assert.equal(await page.locator('.sk-dot.current').getAttribute('data-level'), '7', 'b910 starts on level 7');
     await page.click('.sk-dot[data-level="7"]');
     await page.waitForSelector('#sk-play:not([hidden]) .sk-cell');
     const a = await page.evaluate(() => SudokuKids.state.g.val.join(''));
