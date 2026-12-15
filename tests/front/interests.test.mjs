@@ -29,7 +29,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close(); });
 
 // The in-memory Firebase SDK stand-in of profiles.test.mjs, reused as it is (one copy of the stub, no network).
-const FIREBASE_STUB = fs.readFileSync(path.join(import.meta.dirname, 'profiles.test.mjs'), 'utf8').match(/const FIREBASE_STUB = `([\s\S]*?)`;\n/)[1];
+const FIREBASE_STUB = fs.readFileSync(path.join(import.meta.dirname, 'profiles.test.mjs'), 'utf8').match(/const FIREBASE_STUB = `([\s\S]*?)`;\r?\n/)[1];
 
 const IGNORE = /favicon|Missing or insufficient permissions|unauthorized-domain|net::ERR|Failed to load resource|firestore\.googleapis|identitytoolkit|offline|WebChannel|manifest|gstatic/i;
 const VIEWS = [{ name: 'phone', width: 390, height: 844 }, { name: 'desktop', width: 1280, height: 800 }];
