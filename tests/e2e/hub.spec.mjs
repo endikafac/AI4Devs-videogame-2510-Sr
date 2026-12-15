@@ -30,7 +30,8 @@ test.describe('UC-GH-01 browse the hub and open a game', () => {
     expect(n).toBeGreaterThanOrEqual(16);
     for (let i = 0; i < n; i++) {
       const c = cards.nth(i);
-      expect((await c.getAttribute('aria-label')) || '').toMatch(/\S/);
+      expect(await c.getAttribute('aria-label'), 'name comes from the visible content (WCAG 2.5.3)').toBeNull();
+      expect((await c.innerText()).trim()).toMatch(/\S/);
       expect((await c.locator('.tile-title').innerText()).trim().length).toBeGreaterThan(1);
       expect((await c.locator('.tile-desc').innerText()).trim().length).toBeGreaterThan(5);
     }

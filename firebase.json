@@ -70,5 +70,10 @@
   },
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": { "port": 8473 },
+    "ui": { "enabled": false },
+    "singleProjectMode": true
   }
 }

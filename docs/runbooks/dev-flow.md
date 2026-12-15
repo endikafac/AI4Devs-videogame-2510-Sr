@@ -7,7 +7,7 @@ node tests/verify.mjs
 ```
 
 It runs, in order, lint, unit tests with the coverage gate, the PGlite back-end suite and the Firestore rules suite
-(skipped with a clear message when Java, the emulator jar or port 8080 is not available). It prints a PASS / FAIL / SKIP
+(skipped with a clear message when Java, the emulator jar or the emulator port 8473 from `firebase.json` is not available). It prints a PASS / FAIL / SKIP
 table and exits non-zero on any FAIL. E2E (Playwright + axe) is separate: `npm --prefix tests run test:e2e`.
 
 ## Commands (run from `tests/`, or use `npm --prefix tests run <name>`)

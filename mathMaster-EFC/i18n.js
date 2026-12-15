@@ -178,6 +178,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: 'Se eliminará permanentemente el perfil "{username}" y todos sus datos.',
             deleteAccountConfirmTitle: '¿Eliminar tu cuenta?',
             deleteAccountConfirmMessage: 'Se eliminarán permanentemente todos tus datos, estadísticas y logros. Esta acción no se puede deshacer.',
+            erasureIncomplete: "No se pudo borrar todo ({count} elementos: {items}). Tu cuenta y tus datos siguen intactos; inténtalo de nuevo más tarde.",
             cancel: 'Cancelar',
             confirm: 'Confirmar',
 
@@ -436,6 +437,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: 'The profile "{username}" and all its data will be permanently deleted.',
             deleteAccountConfirmTitle: 'Delete your account?',
             deleteAccountConfirmMessage: 'All your data, statistics and achievements will be permanently deleted. This action cannot be undone.',
+            erasureIncomplete: "Not everything could be deleted ({count} items: {items}). Your account and data are still in place; please try again later.",
             cancel: 'Cancel',
             confirm: 'Confirm',
 
@@ -694,6 +696,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: '"{username}" profila eta bere datu guztiak betiko ezabatuko dira.',
             deleteAccountConfirmTitle: 'Zure kontua ezabatu?',
             deleteAccountConfirmMessage: 'Zure datu, estatistika eta lorpen guztiak betiko ezabatuko dira. Ekintza hau ezin da desegin.',
+            erasureIncomplete: "Ezin izan da dena ezabatu ({count} elementu: {items}). Zure kontua eta datuak hor daude oraindik; saiatu berriro geroago.",
             cancel: 'Utzi',
             confirm: 'Baieztatu',
 
@@ -931,6 +934,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: "Eliminarase permanentemente o perfil \"{username}\" e todos os seus datos.",
             deleteAccountConfirmTitle: "Eliminar a túa conta?",
             deleteAccountConfirmMessage: "Eliminaranse permanentemente todos os teus datos, estatísticas e logros. Esta acción non se pode desfacer.",
+            erasureIncomplete: "Ezin izan da dena ezabatu ({count} elementu: {items}). Zure kontua eta datuak hor daude oraindik; saiatu berriro geroago.",
             cancel: "Cancelar",
             confirm: "Confirmar",
             enterUsername: "Introduce un nome de usuario",
@@ -1149,6 +1153,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: "S'eliminarà permanentment el perfil \"{username}\" i totes les seves dades.",
             deleteAccountConfirmTitle: "Eliminar el teu compte?",
             deleteAccountConfirmMessage: "S'eliminaran permanentment totes les teves dades, estadístiques i assoliments. Aquesta acció no es pot desfer.",
+            erasureIncomplete: "Ezin izan da dena ezabatu ({count} elementu: {items}). Zure kontua eta datuak hor daude oraindik; saiatu berriro geroago.",
             cancel: "Cancel·lar",
             confirm: "Confirmar",
             enterUsername: "Introdueix un nom d'usuari",
@@ -1367,6 +1372,7 @@ const MathMasterI18n = {
             deleteProfileConfirmMessage: "Le profil « {username} » et toutes ses données seront supprimés définitivement.",
             deleteAccountConfirmTitle: "Supprimer ton compte ?",
             deleteAccountConfirmMessage: "Toutes tes données, statistiques et succès seront supprimés définitivement. Cette action est irréversible.",
+            erasureIncomplete: "Ezin izan da dena ezabatu ({count} elementu: {items}). Zure kontua eta datuak hor daude oraindik; saiatu berriro geroago.",
             cancel: "Annuler",
             confirm: "Confirmer",
             enterUsername: "Saisis un nom d'utilisateur",

@@ -45,14 +45,27 @@ const steps = [
   },
 ];
 
+const logDir = path.join(tests, '.verify-logs');
 const rows = [];
 for (const s of steps) {
   const why = (s.skip ? s.skip() : null) || (s.skipAsync ? await s.skipAsync() : null);
   if (why) { console.log(`\n== ${s.name}: SKIPPED (${why})`); rows.push({ step: s.name, result: 'SKIP', seconds: 0, note: why }); continue; }
   console.log(`\n== ${s.name}: npm run ${s.script}`);
   const t0 = Date.now();
-  const r = spawnSync(`${npm} run ${s.script}`, { cwd: tests, stdio: 'inherit', shell: true });
-  rows.push({ step: s.name, result: r.status === 0 ? 'PASS' : 'FAIL', seconds: Math.round((Date.now() - t0) / 100) / 10, note: '' });
+  // Output is shown and kept: the first failure of a step is never overwritten (O-13), later runs only refresh <step>.log.
+  const r = spawnSync(`${npm} run ${s.script}`, { cwd: tests, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024, shell: true });
+  process.stdout.write(r.stdout || ''); process.stderr.write(r.stderr || '');
+  const slug = s.script.replace(/[^a-z0-9]+/gi, '-');
+  fs.mkdirSync(logDir, { recursive: true });
+  const text = `${r.stdout || ''}\n${r.stderr || ''}`;
+  fs.writeFileSync(path.join(logDir, `${slug}.log`), text);
+  let note = '';
+  if (r.status !== 0) {
+    const first = path.join(logDir, `${slug}.first-failure.log`);
+    if (!fs.existsSync(first)) fs.writeFileSync(first, text);
+    note = `log: tests/.verify-logs/${slug}.first-failure.log`;
+  }
+  rows.push({ step: s.name, result: r.status === 0 ? 'PASS' : 'FAIL', seconds: Math.round((Date.now() - t0) / 100) / 10, note });
 }
 
 console.log('\nVerification summary');

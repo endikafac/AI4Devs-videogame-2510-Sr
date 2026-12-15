@@ -29,3 +29,11 @@ Source: `platform/privacy.html`, `platform/identity.js` (`exportData`, `deleteAc
 ## UC-GH-94 Erase one child
 
 - See `03-child-profiles-pin.md` UC-GH-24.
+
+## UC-GH-96 Partial erasure in MathMaster
+
+- **Actor:** Signed-in MathMaster user deleting a profile or the whole account (settings).
+- **Main flow:** confirm > `MathMasterStorage.deleteUser` erases the data through the platform > the user is logged out.
+- **Error flows:** the platform returns failures (`partial-erasure`): the confirm callback catches it, shows a toast listing the items that could not be deleted (`erasureIncomplete`, 6 languages), keeps the session and the account so the user can retry. Any other error is rethrown.
+- **Acceptance criteria:** the message names the count and each failed path with its code; no logout happens on failure.
+- **Tests:** `tests/unit/mathmaster-erasure.test.mjs` (UC-GH-96).

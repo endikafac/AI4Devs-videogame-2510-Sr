@@ -41,7 +41,15 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '${{ env.NODE_VERSION }}', cache: npm, cache-dependency-path: tests/package-lock.json }
       - run: npm ci
-      - run: npm run test:unit:coverage
+      - run: mkdir -p .verify-logs && npm run test:unit:coverage 2>&1 | tee .verify-logs/unit.log; exit ${PIPESTATUS[0]}
+        working-directory: tests
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: unit-failure-log
+          path: tests/.verify-logs/unit.log
+          retention-days: 7
 
   pglite:
     runs-on: ubuntu-latest
