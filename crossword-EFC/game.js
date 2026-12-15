@@ -1296,7 +1296,8 @@ const CrosswordGame = {
 
     /* ── Word complete check ────────────────────────────── */
     _checkWordComplete(p) {
-        if (!this._isWordComplete(p)) return;
+        // once the puzzle is complete a later input (crossing words stay complete) must not schedule a second _endGame
+        if (this._completed || !this._isWordComplete(p)) return;
 
         // Mark as correct
         this._markWordCorrect(p);
