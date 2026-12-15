@@ -172,6 +172,9 @@ for (const [w, h] of [[390, 844], [1280, 800]]) {
   });
 }
 
+/** Applies hints (one per poll) until the end screen shows; no fixed sleeps. */
+const hintsUntilEnd = (page, timeout = 15000) => page.waitForFunction(() => { if (!document.getElementById('ng-end').hidden) return true; const b = document.getElementById('ng-hint'); if (b) b.click(); return false; }, null, { timeout, polling: 20 });
+
 test('NONO-LESSON 390px: the first game opens a four step lesson with a try-it line, then the board', async () => {
   const { ctx, page, errors } = await open({ prog: null });
   try {
@@ -210,7 +213,7 @@ test('NONO-INPUT 1280px: drag paints a run, long press marks, keyboard moves, fi
     for (let k = 0; k < best.len; k++) assert.equal(await cell(page, best.r, best.c + k).evaluate(e => e.classList.contains('on')), true, 'dragged cell ' + k);
     // long press marks (fill mode): pick an undecided empty cell
     let er = -1, ec = -1; for (let r = 0; r < 5 && er < 0; r++) for (let c = 0; c < 5; c++) if (!m[r][c] && await cell(page, r, c).evaluate(e => !e.classList.contains('off'))) { er = r; ec = c; break; }
-    const [x1, y1] = await pt(er, ec); await page.mouse.move(x1, y1); await page.mouse.down(); await page.waitForTimeout(700); await page.mouse.up();
+    const [x1, y1] = await pt(er, ec); await page.mouse.move(x1, y1); await page.mouse.down(); await cell(page, er, ec).evaluate(e => new Promise(res => { const t0 = Date.now(); (function poll() { if (e.classList.contains('off') || Date.now() - t0 > 5000) res(); else setTimeout(poll, 25); })(); })); await page.mouse.up();
     assert.equal(await cell(page, er, ec).evaluate(e => e.classList.contains('off')), true, 'long press marks empty');
     // keyboard: arrows move the focus, Space fills, X marks, H hints, Escape leaves
     let kr = -1, kc = -1; for (let r = 0; r < 5 && kr < 0; r++) for (let c = 0; c < 5; c++) if (m[r][c] && await cell(page, r, c).evaluate(e => !e.classList.contains('on'))) { kr = r; kc = c; break; }
@@ -246,7 +249,7 @@ test('NONO-SIZES 390px: 8x8 and 10x10 boards fit the phone and the hint chain fi
     // hints alone finish a 5x5 (every hint is applied by the game)
     await page.evaluate(() => NonogramGame.play(2));
     await page.waitForSelector('#ng-play:not([hidden]) .ng-cell');
-    for (let i = 0; i < 25 && await page.locator('#ng-end').isHidden(); i++) { await page.click('#ng-hint').catch(() => {}); await page.waitForTimeout(40); }
+    await hintsUntilEnd(page);
     await page.waitForSelector('#ng-end:not([hidden])', { timeout: 6000 });
     assert.equal(await page.locator('#ng-endstars .dy-star:not(.off)').count() >= 1, true);
     assert.deepEqual(errors, []);
@@ -309,7 +312,7 @@ test('NONO-BIG 390px: 12x12 and 15x15 levels are generated, solvable and stay in
     // the hint chain finishes a 12x12 and the album is not filled with generated pictures
     await page.evaluate(() => NonogramGame.play(25));
     await page.waitForSelector('#ng-play:not([hidden]) .ng-cell');
-    for (let i = 0; i < 160 && await page.locator('#ng-end').isHidden(); i++) { await page.click('#ng-hint').catch(() => {}); await page.waitForTimeout(25); }
+    await hintsUntilEnd(page);
     await page.waitForSelector('#ng-end:not([hidden])', { timeout: 8000 });
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('nonogram_prog_guest')));
     assert.equal(Object.keys(saved.album).length, 0); assert.ok(saved.levels[25]); assert.ok(saved.gseen.length >= 3);
@@ -377,7 +380,7 @@ test('NONO-LAST 390px: after the last level the natural next step is the free mo
     assert.equal(await page.locator('.ng-lv:not(.locked)').count(), 40);
     await page.click('#ng-play-btn'); await page.waitForSelector('#ng-play:not([hidden]) .ng-cell');
     assert.equal(await page.evaluate(() => NonogramGame.state.level), 40);
-    for (let i = 0; i < 400 && await page.locator('#ng-end').isHidden(); i++) { await page.click('#ng-hint').catch(() => {}); await page.waitForTimeout(20); }
+    await hintsUntilEnd(page);
     await page.waitForSelector('#ng-end:not([hidden])', { timeout: 10000 });
     assert.match(await page.textContent('#ng-next'), /∞ Modo libre/);
     await page.click('#ng-next'); await page.waitForSelector('#ng-play:not([hidden]) .ng-cell');
