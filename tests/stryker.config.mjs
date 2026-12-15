@@ -21,6 +21,7 @@ export default {
     'ortografia-EFC/engine.js',
     'dictado-EFC/engine.js',
     'ordenaFrase-EFC/engine.js',
+    'monedas-EFC/engine.js',
   ],
   incremental: true,
   incrementalFile: 'tests/reports/stryker-incremental.json',
