@@ -54,7 +54,8 @@ const VocabMaster = (() => {
     const T = () => UI[uiLang()] || UI.es;
     const nm = o => o[uiLang()] || o.es || o.en;
     const norm = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9ñ ]/g, '').replace(/\s+/g, ' ').trim();
-    const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    const shuffle = a => Rnd.shuffle(a);
     function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     const J = () => (typeof window !== 'undefined' && window.Juice) || null;
     function fxOk(target, silent) { const j = J(); if (j) j.correct(target, silent ? { streak: S.streak, silent: true } : { streak: S.streak }); }

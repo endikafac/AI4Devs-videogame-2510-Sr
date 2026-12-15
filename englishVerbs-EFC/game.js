@@ -613,7 +613,7 @@ const EnglishVerbsGame = (() => {
         const round = lvl.rounds[state.roundIndex];
         if (!round) { showResults(); return; }
 
-        const rightShuffled = [...round.right].sort(() => Math.random() - 0.5);
+        const rightShuffled = Rnd.shuffled(round.right);
 
         const leftHtml = round.left.map(w =>
             `<button class="ev-match-item" id="ev-left-${w}" onclick="EnglishVerbsGame.selectLeft('${w}')">${w}</button>`
@@ -848,7 +848,8 @@ const EnglishVerbsGame = (() => {
     const MODE_KINDS = ['past', 'part', 'meaning', 'type', 'listen', 'order', 'odd'];
     const MODE_ICONS = { past: '⏪', part: '✅', meaning: '🔤', type: '⌨️', listen: '🎧', order: '🔀', odd: '🕵️' };
     const REGULAR_VERBS = ['walk', 'play', 'jump', 'work', 'clean', 'open', 'watch', 'help', 'talk', 'cook', 'want', 'listen', 'dance', 'paint', 'visit', 'start', 'like', 'love', 'call', 'wash', 'learn', 'climb'];
-    const shuffle = arr => arr.slice().sort(() => Math.random() - 0.5);
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    const shuffle = arr => Rnd.shuffled(arr); // unbiased, was sort(() => Math.random() - 0.5)
 
     function regularForm(inf) { return inf.endsWith('e') ? inf + 'd' : inf + 'ed'; }
 

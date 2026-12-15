@@ -294,7 +294,8 @@ const FractionsLab = (() => {
 
     const ri = (a, b, r = Math.random) => a + Math.floor(r() * (b - a + 1));
     const pick = (arr, r = Math.random) => arr[Math.floor(r() * arr.length)];
-    const shuffle = (a, r = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    const shuffle = Rnd.shuffle;
 
     // ---- fraction maths (pure) ----
     const gcd = (a, b) => b ? gcd(b, a % b) : Math.abs(a);
