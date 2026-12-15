@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test:unit": "node --test --test-reporter=spec \"unit/*.test.mjs\"",
-    "test:unit:coverage": "node --test --test-reporter=spec --experimental-test-coverage --test-coverage-lines=83 --test-coverage-branches=85 --test-coverage-include=\"../platform/*.js\" --test-coverage-include=\"../platform/kit/*.js\" --test-coverage-include=\"../{calcPath,nonogram,ahorcado}-EFC/engine.js\" --test-coverage-include=\"../tableMaster-EFC/tables.js\" --test-coverage-include=\"../ordenaFrase-EFC/engine.js\" --test-coverage-include=\"../sudokuKids-EFC/game.js\" \"unit/*.test.mjs\"",
+    "test:unit:coverage": "node --test --test-reporter=spec --experimental-test-coverage --test-coverage-lines=83 --test-coverage-branches=85 --test-coverage-include=\"../platform/*.js\" --test-coverage-include=\"../platform/kit/*.js\" --test-coverage-include=\"../{calcPath,nonogram,ahorcado}-EFC/engine.js\" --test-coverage-include=\"../tableMaster-EFC/tables.js\" --test-coverage-include=\"../ordenaFrase-EFC/engine.js\" --test-coverage-include=\"../monedas-EFC/engine.js\" --test-coverage-include=\"../sudokuKids-EFC/game.js\" \"unit/*.test.mjs\"",
     "test:back": "npx firebase emulators:exec --config ../firebase.json --only firestore --project demo-gameshub \"node --test back/rules.test.mjs\"",
     "test:backpg": "node --test --test-concurrency=1 \"back-pg/*.test.mjs\"",
     "test:front": "node --test --test-concurrency=1 \"front/*.test.mjs\"",

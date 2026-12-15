@@ -1,0 +1,97 @@
+/* Monedas y compras - mobile first, uses platform tokens. Touch targets 44px or more (56px for coins and notes). */
+body { background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); }
+[hidden] { display: none !important; }
+.mo-main { max-width: 720px; margin: 0 auto; padding: calc(var(--header-height) + 16px) 16px 32px; }
+.mo-title { font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); margin: 0; }
+.mo-h2 { font-size: 1.2rem; margin: 18px 0 10px; }
+.mo-h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+.mo-sub, .mo-note { color: var(--text-secondary); margin: 6px 0 14px; }
+.mo-note { font-size: .9rem; }
+
+.mo-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.mo-rowlabel { font-size: .9rem; color: var(--text-secondary); margin-right: 4px; }
+.mo-chip { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
+.mo-chip[aria-pressed="true"] { background: var(--hub-brand-dark); border-color: var(--hub-brand-dark); color: #fff; font-weight: 700; }
+.mo-chip[aria-pressed="true"]::before { content: "\2713\00a0"; }
+
+.mo-topics { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.mo-topic { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 14px; min-height: 64px; width: 100%;
+  border-radius: var(--radius-md); border: 2px solid var(--border-color); background: var(--bg-surface); color: inherit; font: inherit; cursor: pointer; }
+.mo-topic-ico { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--bg-raised); font-size: 1.5rem; }
+.mo-topic-name { display: block; font-weight: 700; }
+.mo-topic-meta { display: block; font-size: .85rem; color: var(--text-secondary); }
+@media (min-width: 560px) { .mo-topics { grid-template-columns: 1fr 1fr; } }
+
+.mo-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.mo-quit { min-height: 48px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+.mo-bar { flex: 1; height: 10px; border-radius: 5px; background: var(--bg-raised); overflow: hidden; }
+.mo-bar i { display: block; height: 100%; width: 0; background: var(--hub-brand-dark); transition: width .3s; }
+.mo-count { font-size: .9rem; color: var(--text-secondary); min-width: 44px; text-align: right; }
+.mo-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.mo-streak { flex: 1; min-width: 80px; font-weight: 700; }
+.mo-tool { min-height: 44px; min-width: 44px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
+.mo-helpbox { background: var(--bg-raised); border-left: 6px solid var(--hub-accent); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 12px; }
+
+.mo-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+.mo-kind { align-self: flex-start; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--border-color); }
+.mo-q { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.mo-howto { margin: 0; font-size: .9rem; color: var(--text-secondary); }
+.mo-label { font-size: .9rem; font-weight: 700; color: var(--text-secondary); margin: 0 0 4px; display: block; }
+.mo-visual { display: flex; flex-direction: column; gap: 8px; }
+.mo-facts { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.mo-bigprice { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2rem; }
+
+.mo-pieces, .mo-table, .mo-bank { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.mo-piece { display: block; max-width: 100%; }
+.mo-table { min-height: 80px; padding: 10px; border-radius: var(--radius-md); border: 3px dashed var(--border-color); background: var(--bg-page); }
+.mo-empty { color: var(--text-secondary); font-size: .95rem; }
+.mo-total { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.mo-piecebtn { min-height: 56px; min-width: 56px; padding: 2px; border-radius: var(--radius-md); border: 2px solid var(--border-color);
+  background: var(--bg-surface); cursor: pointer; display: grid; place-items: center; }
+.mo-table .mo-piecebtn { border-color: var(--hub-brand-dark); }
+.mo-piecebtn:disabled { cursor: default; opacity: 1; }
+.mo-piecebtn.flash { outline: 4px solid var(--hub-accent); outline-offset: 2px; }
+
+.mo-goods { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.mo-goods li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: var(--radius-md); background: var(--bg-raised); }
+.mo-good-ico { font-size: 1.6rem; }
+.mo-good-name { flex: 1; }
+.mo-good-price { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+
+.mo-inputrow, .mo-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.mo-input { min-height: 52px; width: 9em; max-width: 100%; padding: 6px 14px; border-radius: var(--radius-md); border: 2px solid var(--border-color);
+  background: var(--bg-page); color: var(--text-primary); font: inherit; font-size: 1.3rem; font-family: var(--font-display); font-weight: 700; }
+.mo-input:disabled { opacity: 1; }
+.mo-btn { min-height: 52px; padding: 8px 22px; border-radius: 999px; border: 2px solid var(--hub-brand-dark); background: var(--hub-brand-dark);
+  color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.mo-btn.ghost { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
+.mo-btn[disabled] { opacity: .6; cursor: default; }
+.mo-fb:not(:empty) { padding: 12px 14px; border-radius: var(--radius-md); border: 2px solid var(--border-color); }
+.mo-fb.ok:not(:empty) { background: rgba(34, 197, 94, .16); border: 2px solid #22c55e; }
+.mo-fb.bad:not(:empty) { background: rgba(239, 68, 68, .12); border: 2px dashed #ef4444; }
+.mo-fb.warn:not(:empty) { background: rgba(245, 158, 11, .14); border: 2px solid #f59e0b; }
+.mo-fb-work { display: block; margin-top: 6px; color: var(--text-secondary); }
+
+.mo-rule { font-size: 1.1rem; line-height: 1.55; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; }
+.mo-examples { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.mo-examples li { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.mo-examples p { margin: 0; }
+.mo-ex-q { font-weight: 700; }
+.mo-ex-a { font-weight: 700; }
+.mo-ex-work { color: var(--text-secondary); }
+
+.mo-endbox { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px 16px; text-align: center; }
+.mo-trophy { font-size: 3.4rem; }
+.mo-stars { display: flex; gap: 8px; justify-content: center; font-size: 3rem; line-height: 1; }
+.mo-star { color: var(--border-color); }
+.mo-star.on { color: #f59e0b; }
+.mo-endlist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; text-align: left; }
+.mo-endlist li { background: var(--bg-raised); border-radius: var(--radius-sm); padding: 8px 12px; }
+.mo-endbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+:focus-visible { outline: 3px solid var(--hub-accent, #f59e0b); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .mo-bar i { transition: none; } * { animation: none !important; transition: none !important; } }
