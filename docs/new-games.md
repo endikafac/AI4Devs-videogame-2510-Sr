@@ -10,6 +10,7 @@ Effort: S = about 1 day, M = 2 to 3 days, L = 4+ days (including tests and use c
 | --- | --- | --- |
 | Ortografia (`ortografia-EFC`) | Jakin-mina `orto-data.js` and rules | built, 81.5 % mutation on the engine |
 | Dictado (`dictado-EFC`) | Jakin-mina orthography data, Web Speech API | built, 89.8 % mutation on the engine |
+| Ordena la frase (`ordenaFrase-EFC`, proposal 2) | curated sentences, es/en/eu, several valid orders | built (use cases UC-GH-190 to 197); mutation score in the audit notes; Basque sentences need native review |
 
 Basque content in both is thin (17 words per game) and needs native review and more data.
 
@@ -18,7 +19,7 @@ Basque content in both is thin (17 words per game) and needs native review and m
 | # | Game | Age | Skill and curriculum link | Reuses | Effort |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Ahorcado / Hitzak asmatu | 6+ | vocabulary and spelling in es/en/eu | vocabMaster data, Jakin-mina English sets (needs a content export) | S |
-| 2 | Ordena la frase | 7+ | syntax: word order in es/en/eu; links to Nor-Nori-Nork | euskera-EFC rules, Jakin-mina sentence-order data | M |
+| 2 | Ordena la frase (built, see above) | 7+ | syntax: word order in es/en/eu; links to Nor-Nori-Nork | euskera-EFC rules, Jakin-mina sentence-order data | M |
 | 3 | Monedas y compras | 6-10 | money, change, decimals | calcPath engine (arithmetic), clock-style lesson flow | M |
 | 4 | Geometria con piezas | 7-12 | tangram, area, perimeter, symmetry | nonogram grid renderer | M |
 | 5 | Linea del tiempo | 9+ | ordering history and science events; drag and drop with keyboard alternative | repaso SRS | M |
