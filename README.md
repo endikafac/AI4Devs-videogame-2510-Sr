@@ -9,7 +9,7 @@ Live site: Firebase Hosting (project `anthropic-training-hub`, see [DEPLOY.md](D
 
 | Area | Games |
 | --- | --- |
-| Maths | MathMaster, TableMaster (times tables), CalcPath, Fractions, Clock, Sudoku Kids, Nonogram |
+| Maths | MathMaster, TableMaster (times tables), CalcPath, Fractions, Clock, Monedas y compras, Sudoku Kids, Nonogram |
 | Language | ReadingCoach, VocabMaster, English Verbs, Euskera, Crossword, Word Search, Typing Master, Ordena la frase, Repaso (spaced repetition) |
 | Knowledge | Mapas (maps), GeoQuiz, Tabla Periodica |
 | Arcade | Memory, Snake, Arkanoid |
