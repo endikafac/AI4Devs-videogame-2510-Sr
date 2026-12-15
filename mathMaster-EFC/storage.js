@@ -83,6 +83,14 @@ const MathMasterStorage = {
         }
     },
 
+    /** Text for a failed erasure: `partial-erasure` lists the items that could not be deleted; any other error returns null. */
+    erasureErrorMessage(err, t) {
+        if (!err || err.code !== 'partial-erasure') return null;
+        const failures = Array.isArray(err.failures) ? err.failures : [];
+        const items = failures.map(f => (f && f.path ? f.path : '?') + (f && f.code ? ' (' + f.code + ')' : '')).join(', ');
+        return t('erasureIncomplete', { count: failures.length, items });
+    },
+
     async deleteUser(id) {
         if (!id || id === 'guest') return;
         // Note: we do NOT delete the Firebase Auth account here (requires re-auth).

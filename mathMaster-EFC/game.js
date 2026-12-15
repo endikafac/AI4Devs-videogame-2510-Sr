@@ -1218,10 +1218,24 @@ async function confirmDeleteUser(userId) {
         t('deleteProfileConfirmTitle'),
         t('deleteProfileConfirmMessage', { username: user.username }),
         async () => {
-            await MathMasterStorage.deleteUser(userId);
+            try {
+                await MathMasterStorage.deleteUser(userId);
+            } catch (err) {
+                if (reportErasureError(err)) return;
+                throw err;
+            }
             await refreshUsersList();
         }
     );
+}
+
+/** Shows the failed items of a partial erasure (UC-GH-96); returns false for any other error. */
+function reportErasureError(err) {
+    const msg = MathMasterStorage.erasureErrorMessage(err, (k, p) => MathMasterI18n.t(k, p));
+    if (!msg) return false;
+    if (window.PlatformHeader && PlatformHeader.showToast) PlatformHeader.showToast(msg, 'error', 10000);
+    else alert(msg);
+    return true;
 }
 
 function confirmDeleteAccount() {
@@ -1232,7 +1246,12 @@ function confirmDeleteAccount() {
         t('deleteAccountConfirmTitle'),
         t('deleteAccountConfirmMessage'),
         async () => {
-            await MathMasterStorage.deleteUser(appState.currentUser.odId);
+            try {
+                await MathMasterStorage.deleteUser(appState.currentUser.odId);
+            } catch (err) {
+                if (reportErasureError(err)) return;
+                throw err;
+            }
             closeSettings();
             logout();
         }
