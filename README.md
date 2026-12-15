@@ -49,7 +49,7 @@ npm install
 npm run verify      # lint, unit tests with coverage gate, PGlite back-end, Firestore rules
 ```
 
-Individual steps: `npm run lint`, `npm run test:unit`, `npm run test:back` (rules, needs the emulator on port 8080),
+Individual steps: `npm run lint`, `npm run test:unit`, `npm run test:back` (rules, needs Java; the Firestore emulator uses the dedicated port 8473 set in `firebase.json`),
 `npm run test:backpg`, `npm run test:e2e` (Playwright).
 
 To try the site locally, serve the repository root with any static server (for example `npx serve .`).
