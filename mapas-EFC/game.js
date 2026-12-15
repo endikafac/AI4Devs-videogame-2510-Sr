@@ -395,7 +395,8 @@ const REGION_HUES = [205, 235, 265, 295, 325, 352, 185];
         $('mp-nextrow').hidden = false; $('mp-next').textContent = L.i < L.ids.length - 1 ? t('next') : t('toRecall');
         S.lessonNext = () => { if (L.i < L.ids.length - 1) { L.i++; studyStep(); } else { recallStart(); } };
     }
-    function recallStart() { const L = S.lesson; L.queue = L.ids.slice().sort(() => Math.random() - 0.5); L.done = 0; recallStep(); }
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    function recallStart() { const L = S.lesson; L.queue = Rnd.shuffled(L.ids); L.done = 0; recallStep(); }
     function recallStep() {
         const L = S.lesson; if (!L.queue.length) return startLessonQuiz();
         const id = L.queue.shift(), it = itemById(id); lessonCardReset(); lessonPrompt(2, L.done + 1, L.ids.length);
@@ -416,7 +417,7 @@ const REGION_HUES = [205, 235, 265, 295, 325, 352, 185];
     function startLessonQuiz() {
         const L = S.lesson; $('mp-learn').hidden = true; $('mp-nextrow').hidden = true; S.lessonNext = null;
         lessonPrompt(3, 0, 0); lessonCardReset();
-        S.run = { qs: L.ids.slice().sort(() => Math.random() - 0.5), i: 0, right: 0, wrong: 0, streak: 0, best: 0, tries: 0, attempts: 0, mistakes: [], newMastered: 0, t0: Date.now(), locked: false, hinted: false, lesson: true };
+        S.run = { qs: Rnd.shuffled(L.ids), i: 0, right: 0, wrong: 0, streak: 0, best: 0, tries: 0, attempts: 0, mistakes: [], newMastered: 0, t0: Date.now(), locked: false, hinted: false, lesson: true };
         nextQ();
     }
 

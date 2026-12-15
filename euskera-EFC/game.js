@@ -506,7 +506,8 @@ const EuskeraGame = (() => {
 
     // Case round: tap the piece that answers "who / to whom / what" (not saved, not scored in the levels)
     const CASE_ROLES = [['nork', 'NORK'], ['nori', 'NORI'], ['nor', 'NOR']], CASE_ROUNDS = 6;
-    const shuffleArr = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    const shuffleArr = Rnd.shuffle;
     function startCaseRound() {
         const pool = [].concat(EUSKERA_LEVELS[0].exercises, EUSKERA_LEVELS[1] ? EUSKERA_LEVELS[1].exercises : []).filter(e => e.analysis && e.analysis.nork && e.analysis.nori && e.analysis.nor);
         const picked = shuffleArr(pool.slice()).slice(0, CASE_ROUNDS), roles = shuffleArr(CASE_ROLES.concat(CASE_ROLES).slice());

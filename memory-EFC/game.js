@@ -49,7 +49,8 @@ const MemoryPairs = (() => {
     ];
     const MISMATCH_MS = 850;
 
-    const shuffle = (a, r = Math.random) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const Rnd = (typeof Random !== 'undefined') ? Random : require('../platform/kit/random.js'); // platform/kit/random.js
+    const shuffle = Rnd.shuffle;
 
     /** Faces of the two cards of one pair. Numbers: digit + dots. Letters: UPPER + lower. Others: same symbol twice. */
     function faces(theme, sym) {
