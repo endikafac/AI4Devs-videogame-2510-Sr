@@ -286,7 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </article>`;
             }
             const isFav = favs.has(g.id);
-            return `<div class="tile-wrap"><button type="button" class="fav" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${esc(isFav ? t.favDel : t.favAdd)}: ${esc(g.title)}">${isFav ? '★' : '☆'}</button><a class="tile c-${g.cat}" data-id="${g.id}" href="${g.href}" aria-label="${esc(t.play)} ${esc(g.title)}">
+            return `<div class="tile-wrap"><button type="button" class="fav" data-fav="${g.id}" aria-pressed="${isFav}" aria-label="${esc(isFav ? t.favDel : t.favAdd)}: ${esc(g.title)}">${isFav ? '★' : '☆'}</button><a class="tile c-${g.cat}" data-id="${g.id}" href="${g.href}">
                 <div class="tile-icon" aria-hidden="true">${g.icon}</div>
                 <h2 class="tile-title">${esc(g.title)}</h2>
                 <p class="tile-desc">${esc(t.d[g.id])}</p>
