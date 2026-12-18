@@ -1,6 +1,18 @@
 # Spec 04: Reading support and phonological practice (dyslexia)
 
-Status: draft. Ids UC-GH-330..369. Needs a privacy review before build (section "Data and privacy").
+Status: part A built (2026-12-18), part B draft. Ids UC-GH-330..369. Part B needs a privacy review and the audio decision before build.
+
+## Built vs left (part A)
+Built, see `docs/use-cases/17-reading-comfort.md`:
+- Device setting in the header settings panel (guests included, `localStorage`): spacing (3 levels), font (standard or clear system sans), background tint (none, cream, light gray), syllable marks; shared script `platform/reading-comfort.js`, shared CSS at the end of `platform/platform.css`, classes `.rc-text` and `.rc-syllables`.
+- Per-child boolean `readingSupport` on `players/{pid}`: switch in the Familia screen for the owner and edit guardians, whitelisted as a boolean in `firestore.rules`, covered by `tests/back/rules.test.mjs`, exported and erased with the child document; Postgres mirror (`db/gameshub/migrations/0004_reading_support.sql`, `reading_support`). The active child turns the comfort on by itself.
+- `platform/kit/syllables.js`: rule-based Spanish and Basque syllabifier (pure UMD, word-list tests, Stryker >= 80 %), read-aloud helper `speakText` on-device.
+Left:
+- No dyslexia-oriented font: none with a permissive licence is bundled and the app loads nothing from the network, so only "standard" and "clear sans" (system stack) are offered.
+- Games are not retrofitted: no game uses `.rc-text` / `.rc-syllables` or a read-aloud button yet (spec says the shared classes and helper only). Rows "no timers, no penalty for hints, one instruction at a time, bigger targets" are per-game work.
+- The one-time Firestore to Postgres migration script (`scripts/migrate-firestore-to-pg.mjs`) does not copy `readingSupport` yet.
+- Teacher setting per class student (UC-GH-344) and part B.
+- Basque rules reviewed by a native speaker (D5).
 
 ## Short answer to the product question
 Build it for everyone, recommend it to families who ask for it, and let a guardian or teacher switch the presentation support on per child. Do not store a diagnosis, do not run a diagnostic test, and do not let the platform owner flag individual children as dyslexic.

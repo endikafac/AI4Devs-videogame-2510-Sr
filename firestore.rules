@@ -98,10 +98,12 @@ service cloud.firestore {
         && (!('byLevel' in d) || (d.byLevel is map && d.byLevel.size() <= 100))
         && validDaily(d);
     }
-    // Child player document: fixed keys (createPlayer + pin + interests + counters).
+    // Child player document: fixed keys (createPlayer + pin + interests + readingSupport + counters).
     function validPlayer(d) {
       return d.keys().hasOnly(['username', 'nicknameKey', 'avatar', 'photoURL', 'kind', 'createdAt',
-                               'xp', 'totalPoints', 'level', 'pin', 'interests'])
+                               'xp', 'totalPoints', 'level', 'pin', 'interests', 'readingSupport'])
+        // Reading comfort (docs/specs/04-reading-support.md): a plain boolean presentation setting, never a diagnosis.
+        && (!('readingSupport' in d) || d.readingSupport is bool)
         && (!('username' in d) || shortString(d.username, 40))
         && (!('nicknameKey' in d) || shortString(d.nicknameKey, 40))
         && (!('avatar' in d) || shortString(d.avatar, 16))

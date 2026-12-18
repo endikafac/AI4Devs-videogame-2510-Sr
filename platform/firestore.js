@@ -449,6 +449,18 @@ const PlatformFirestore = {
         return clean;
     },
 
+    // ── Reading comfort of a child (platform/reading-comfort.js, docs/specs/04-reading-support.md) ───
+    // players/{pid}.readingSupport: boolean presentation setting (rules: d.readingSupport is bool). Owner and edit guardians write it.
+
+    /** Owner or edit guardian: switches the reading comfort of a child. Off removes the field. Rules refuse view guardians. */
+    async setChildReadingSupport(ownerUid, pid, on) {
+        this._needDB();
+        if (!ownerUid || !/^[a-z0-9]{6,20}$/.test(pid || '')) throw new Error('invalid');
+        await GamesHubDB.collection('users').doc(ownerUid).collection('players').doc(pid)
+            .update({ readingSupport: on === true ? true : firebase.firestore.FieldValue.delete() });
+        return on === true;
+    },
+
     // ── User profile ─────────────────────────────────────────────────────────
 
     async getOrCreateProfile(uid, authUser, opts) {

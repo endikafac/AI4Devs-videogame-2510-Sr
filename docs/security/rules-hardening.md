@@ -57,6 +57,16 @@ Fields the rules had to keep allowing, all from real payloads: `lastWpm/bestWpm`
 (edit guardians can still set them: intended, see `docs/cuenta-familiar.md`), leaderboard `avatar`, `xp`, `level`, `updatedAt` (`_updateLeaderboard`).
 `byLevel.*.bestTime` is `Infinity` initially; map values are not validated (rules cannot iterate maps).
 
+## Reading comfort flag (`players/{pid}.readingSupport`, 2026-12-18)
+
+A per-child presentation setting from `docs/specs/04-reading-support.md`. Deliberately a neutral boolean so the platform never stores a
+diagnosis (health data, GDPR art. 9) about a minor.
+- `validPlayer` whitelists the key and requires `d.readingSupport is bool`; strings, numbers, null, lists, maps and look-alike keys (`dyslexia`, `diagnosis`) are refused. Covered by `B-READING` in `tests/back/rules.test.mjs`.
+- Write access is the one of the player document: the owner and edit guardians (`canEditKids`); view guardians read, other families and signed-out users neither read nor write.
+- It travels with the child document: included in the data export and removed by the erasure of the player.
+- Postgres: nullable `reading_support boolean` (migration 0004), same RLS policies as the rest of `players`.
+- The device setting (`localStorage`, no server) holds no personal data. A local flag `games_hub_rc_player` caches the active child's value to avoid a flash and is rewritten at every profile load.
+
 ## Residual risks
 
 - **Client-reported points**: a malicious owner can still loop bounded writes (100000 per write) up to 1e9 and top the board. Real fix:

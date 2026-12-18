@@ -14,6 +14,8 @@ export default {
   mutate: [
     'platform/{agelevel,analytics,classes,i18n-classes,interests,jakinmina-sync,juice,srs}.js',
     'platform/kit/random.js',
+    'platform/kit/syllables.js',
+    'platform/reading-comfort.js',
     'calcPath-EFC/engine.js',
     'nonogram-EFC/engine.js',
     'tableMaster-EFC/tables.js',
