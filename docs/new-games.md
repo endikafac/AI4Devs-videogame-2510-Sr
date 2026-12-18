@@ -13,6 +13,7 @@ Effort: S = about 1 day, M = 2 to 3 days, L = 4+ days (including tests and use c
 | Ordena la frase (`ordenaFrase-EFC`, proposal 2) | curated sentences, es/en/eu, several valid orders | built (use cases UC-GH-190 to 197); mutation score in the audit notes; Basque sentences need native review |
 | Ahorcado / Hitzak asmatu (`ahorcado-EFC`) | proposal 1; vocabMaster packs (es, en) and euskera-EFC vocabulary (eu), exported by `scripts/export-ahorcado.mjs` | built, use cases UC-GH-170 .. UC-GH-176 in `docs/use-cases/14-ahorcado.md`; Basque set is small (54 words, 6 topics) and unreviewed |
 | Monedas y compras (`monedas-EFC`, proposal 3) | rules generated in cents (no data file), es/en/eu, six levels from whole euros to decimals | built (use cases UC-GH-200 to 208); engine unit tested and mutation tested; Basque texts need native review |
+| Programa al robot (`robot-EFC`, spec 03 pilot) | own AST interpreter and breadth-first solver, 41 hand designed levels plus seeded endless levels, es/en/eu, bands b56, b78, b910 | built (use cases UC-GH-290 to 304 in `docs/use-cases/18-programming.md`); debugging and prediction modes and bands b1112 and up are open; Basque texts need native review |
 
 Basque content in both is thin (17 words per game) and needs native review and more data.
 

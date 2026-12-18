@@ -16,6 +16,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [10-privacy-erasure.md](10-privacy-erasure.md) | Privacy notice, analytics, export, erasure | UC-GH-90 .. 94 |
 | [11-games.md](11-games.md) | All 20 games plus cross-cutting cases and known issues | UC-GH-100 .. 130 |
 | [13-jakinmina-sync.md](13-jakinmina-sync.md) | Jakin-mina popup bridge (save study progress) | UC-GH-150 .. 158 |
+| [18-programming.md](18-programming.md) | Programa al robot (blocks, loops, colour tests, functions) | UC-GH-290 .. 304 |
 
 ## How the tests map
 
