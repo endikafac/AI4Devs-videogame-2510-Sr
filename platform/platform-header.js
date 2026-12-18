@@ -33,6 +33,7 @@ const PlatformHeader = {
         this._syncLanguage();
         this._applyTheme();
         this._applyHighContrast();
+        this._loadReadingComfort();
         try {
             if (localStorage.getItem('games_hub_large') === '1') {
                 document.documentElement.setAttribute('data-large-text', '');
@@ -132,6 +133,21 @@ const PlatformHeader = {
             <div class="platform-settings-row">
                 <span>${t('largeText')}</span>
                 <button class="platform-icon-btn" id="platform-large-btn" aria-label="${t('largeText')}" title="${t('largeText')}" aria-pressed="false">A+</button>
+            </div>
+            <div class="platform-settings-row">
+                <span>${t('readingComfort')}</span>
+                <button class="platform-icon-btn" id="platform-reading-btn" aria-label="${t('readingComfort')}" title="${t('readingComfort')}" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+            </div>
+            <div class="platform-settings-group" id="rc-options" role="group" aria-label="${t('readingComfort')}" hidden>
+                <p class="platform-settings-note" id="rc-player-note" hidden>${t('rcProfileNote')}</p>
+                <label class="platform-settings-row" for="rc-spacing"><span>${t('rcSpacing')}</span>
+                    <select id="rc-spacing"><option value="normal">${t('rcSpacingNormal')}</option><option value="wide">${t('rcSpacingWide')}</option><option value="xwide">${t('rcSpacingXwide')}</option></select></label>
+                <label class="platform-settings-row" for="rc-font"><span>${t('rcFont')}</span>
+                    <select id="rc-font"><option value="default">${t('rcFontDefault')}</option><option value="legible">${t('rcFontLegible')}</option></select></label>
+                <label class="platform-settings-row" for="rc-tint"><span>${t('rcTint')}</span>
+                    <select id="rc-tint"><option value="off">${t('rcTintOff')}</option><option value="cream">${t('rcTintCream')}</option><option value="gray">${t('rcTintGray')}</option></select></label>
+                <label class="platform-settings-row" for="rc-syllables"><span>${t('rcSyllables')}</span>
+                    <input type="checkbox" id="rc-syllables"></label>
             </div>`;
         document.body.appendChild(panel);
 
@@ -434,6 +450,23 @@ const PlatformHeader = {
             btn.classList.toggle('active', active);
             btn.setAttribute('aria-pressed', String(active));
         });
+    },
+
+    // ─── Reading comfort (platform/reading-comfort.js, docs/specs/04-reading-support.md) ───
+
+    /** Loads the syllable kit and the comfort script on demand, binds the panel and applies the active child's flag. */
+    _loadReadingComfort() {
+        const root = this._opts.rootPath;
+        const done = () => {
+            if (!window.PlatformReadingComfort) return;
+            window.PlatformReadingComfort.bindPanel(document, localStorage);
+            const p = this._userProfile;
+            if (p) window.PlatformReadingComfort.setPlayerFlag(document, localStorage, p.readingSupport === true);
+        };
+        const add = (file, cb) => { const s = document.createElement('script'); s.src = root + 'platform/' + file; s.onload = cb; document.body.appendChild(s); };
+        if (window.PlatformReadingComfort) return done();
+        const comfort = () => add('reading-comfort.js', done);
+        if (window.Syllables) comfort(); else add('kit/syllables.js', comfort);
     },
 
     // ─── Theme & contrast ────────────────────────────────────────────────────

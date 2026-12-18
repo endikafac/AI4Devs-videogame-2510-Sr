@@ -653,3 +653,31 @@ a.pid-btn { display: inline-flex; align-items: center; justify-content: center; 
 .pid-fam-btn { min-height: 48px; min-width: 48px; flex: none; }
 .pid-fam-head { margin: 10px 0 0; font-size: .85rem; font-weight: 600; color: var(--text-secondary); }
 .pid-modal .pid-btn { min-height: 48px; }
+
+/* ── Reading comfort (platform/reading-comfort.js, docs/specs/04-reading-support.md) ───────────────
+   The script sets data-reading-comfort / data-rc-spacing / data-rc-font / data-rc-tint / data-rc-syllables on <html>.
+   Games opt in with .rc-text (readable measure) and .rc-syllables (syllable spans). Never a diagnosis wording. */
+.platform-settings-group { display: flex; flex-direction: column; gap: 10px; padding-left: 10px; border-left: 3px solid var(--border-color); }
+.platform-settings-group[hidden], .platform-settings-note[hidden] { display: none; }
+.platform-settings-note { font-size: .85rem; color: var(--text-secondary); }
+.platform-settings-group select { min-height: 44px; max-width: 55%; font: inherit; color: var(--text-primary); background: var(--bg-raised, var(--bg-surface));
+  border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 4px 8px; }
+.platform-settings-group input[type="checkbox"] { width: 28px; height: 28px; flex: none; }
+
+html[data-reading-comfort="on"] { --rc-letter: .04em; --rc-word: .12em; --rc-line: 1.6; }
+html[data-reading-comfort="on"][data-rc-spacing="normal"] { --rc-letter: 0em; --rc-word: .04em; --rc-line: 1.5; }
+html[data-reading-comfort="on"][data-rc-spacing="xwide"] { --rc-letter: .08em; --rc-word: .22em; --rc-line: 1.9; }
+html[data-reading-comfort="on"] body { letter-spacing: var(--rc-letter); word-spacing: var(--rc-word); overflow-wrap: anywhere; }
+html[data-reading-comfort="on"] :is(p, li, dd, label, .rc-text) { line-height: var(--rc-line); text-align: left; }
+html[data-reading-comfort="on"] .rc-text { max-width: 60ch; }
+html[data-reading-comfort="on"][data-rc-font="legible"] :where(body, body *):not(code, pre, kbd, samp, svg *) {
+  font-family: Verdana, "Segoe UI", Tahoma, "Trebuchet MS", system-ui, sans-serif; }
+
+html[data-reading-comfort="on"][data-rc-tint="cream"] { --bg-page: #faf3df; }
+html[data-reading-comfort="on"][data-rc-tint="gray"] { --bg-page: #eceef1; }
+html[data-reading-comfort="on"][data-rc-tint="cream"][data-theme="dark"] { --bg-page: #262016; }
+html[data-reading-comfort="on"][data-rc-tint="gray"][data-theme="dark"] { --bg-page: #26282c; }
+html[data-reading-comfort="on"][data-rc-tint] body { background-color: var(--bg-page); }
+
+html[data-rc-syllables="on"] .rc-syl:not(:last-child)::after { content: "\00b7"; content: "\00b7" / ""; opacity: .65; padding-inline: .04em; }
+html[data-rc-syllables="on"] .rc-syl:nth-child(even) { text-decoration: underline; text-decoration-color: var(--hub-brand-color, currentColor); text-underline-offset: .18em; }
