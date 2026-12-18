@@ -16,6 +16,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [10-privacy-erasure.md](10-privacy-erasure.md) | Privacy notice, analytics, export, erasure | UC-GH-90 .. 94 |
 | [11-games.md](11-games.md) | All 20 games plus cross-cutting cases and known issues | UC-GH-100 .. 130 |
 | [13-jakinmina-sync.md](13-jakinmina-sync.md) | Jakin-mina popup bridge (save study progress) | UC-GH-150 .. 158 |
+| [17-reading-comfort.md](17-reading-comfort.md) | Reading comfort (presentation support, syllables, read-aloud) | UC-GH-330 .. 344 |
 
 ## How the tests map
 
