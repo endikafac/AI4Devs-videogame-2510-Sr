@@ -56,6 +56,13 @@ const PRECACHE_ASSETS = [
     '/robot-EFC/engine.js',
     '/robot-EFC/i18n.js',
     '/robot-EFC/game.js',
+    '/giraEncaja-EFC/index.html',
+    '/giraEncaja-EFC/styles.css',
+    '/giraEncaja-EFC/data.js',
+    '/giraEncaja-EFC/engine.js',
+    '/giraEncaja-EFC/i18n.js',
+    '/giraEncaja-EFC/game.js',
+    '/platform/kit/iso.js',
 ];
 
 // HTML pages to cache on first visit (not pre-cached to keep install fast)

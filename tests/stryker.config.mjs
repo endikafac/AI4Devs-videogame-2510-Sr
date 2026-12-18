@@ -26,6 +26,8 @@ export default {
     'ahorcado-EFC/engine.js',
     'monedas-EFC/engine.js',
     'robot-EFC/engine.js',
+    'giraEncaja-EFC/engine.js',
+    'platform/kit/iso.js',
   ],
   incremental: true,
   incrementalFile: 'tests/reports/stryker-incremental.json',
