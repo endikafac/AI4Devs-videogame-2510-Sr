@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(import.meta.dirname, '../..');
@@ -362,6 +363,24 @@ test('U-ISO-SVG: iso and flat pictures are valid SVG text, described or hidden, 
   assert.equal(Iso.shade('#808080', 1), '#808080'); assert.equal(Iso.shade('#808080', 2), '#ffffff'); assert.equal(Iso.shade('#808080', 0), '#000000');
   assert.ok(Iso.flatSvg(cells, { cls: 'x' }).includes('class="x"'));
   assert.notEqual(Iso.isoSvg(cells, { color: '#ff0000' }), Iso.isoSvg(cells, { color: '#00ff00' }));
+});
+
+test('U-ISO-GOLDEN: exact faces, exact SVG text of cubes and flat figures with every mark, exact picture signatures (render snapshots)', () => {
+  const G = JSON.parse(fs.readFileSync(path.join(root, 'tests/unit/giraEncaja.iso-golden.json'), 'utf8'));
+  const sha = s => createHash('sha1').update(s).digest('hex').slice(0, 12);
+  assert.deepEqual(Iso.faces([[0, 0, 0]]), G.faces);
+  assert.equal(Iso.isoSvg([[0, 0, 0]], { color: '#3b82f6', label: 'x' }), G.iso1);
+  assert.equal(Iso.isoSvg([[0, 0, 0], [1, 0, 1]], { color: '#f59e0b', mark: 'dot', hi: [1], unit: 10, cls: 'c' }), G.iso2);
+  assert.equal(Iso.isoSvg([[0, 0, 0]], { color: '#10b981', mark: 'slash' }), G.iso3);
+  assert.equal(Iso.isoSvg([[0, 0, 0]], { color: '#ec4899', mark: 'plus' }), G.iso4);
+  assert.equal(Iso.flatSvg([[2, 3, 0], [3, 3, 0]], { color: '#3b82f6', mark: 'plus', hi: [1], label: 'f' }), G.flat);
+  assert.equal(Iso.flatSvg([[0, 0, 0]], { color: '#10b981', mark: 'dot', unit: 10 }), G.flat2);
+  assert.equal(Iso.flatSvg([[0, 0, 0]], { color: '#10b981', mark: 'slash' }), G.flat3);
+  for (const [cells, key] of [[[[0, 0, 0]], 'sig1'], [[[0, 0, 0], [1, 0, 0], [1, 1, 1]], 'sig2'], [[[0, 0, 0], [0, 1, 0]], 'sig3']]) {
+    const s = Iso.signature(cells);
+    assert.deepEqual([s.length, sha(s)], G[key], key);
+  }
+  assert.deepEqual([Iso.shade('#3b82f6', 1.18), Iso.shade('#3b82f6', 0.95), Iso.shade('#3b82f6', 0.7)], G.sh);
 });
 
 // ---- i18n and files ----
