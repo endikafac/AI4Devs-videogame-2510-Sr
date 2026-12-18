@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.32.0';
+const CACHE_VERSION = 'v1.33.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -47,6 +47,13 @@ const PRECACHE_ASSETS = [
     '/monedas-EFC/engine.js',
     '/monedas-EFC/i18n.js',
     '/monedas-EFC/game.js',
+    '/platform/agelevel.js',
+    '/robot-EFC/index.html',
+    '/robot-EFC/styles.css',
+    '/robot-EFC/data.js',
+    '/robot-EFC/engine.js',
+    '/robot-EFC/i18n.js',
+    '/robot-EFC/game.js',
 ];
 
 // HTML pages to cache on first visit (not pre-cached to keep install fast)
