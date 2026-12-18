@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Programa al robot">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Programa al robot: da órdenes con bloques (secuencias, bucles, colores y funciones) para llegar a la meta, sin fin y con la idea primero.">
+    <title>Programa al robot | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="ro-main">
+
+    <section id="ro-home" class="ro-screen" aria-labelledby="ro-h1">
+        <h1 class="ro-title" id="ro-h1">Programa al robot</h1>
+        <p class="ro-sub" id="ro-sub"></p>
+        <div class="ro-row" id="ro-bands" role="group"></div>
+        <div class="ro-row" id="ro-modes" role="group"></div>
+        <div id="ro-ladder-box">
+            <h2 class="ro-h2" id="ro-ladder-h"></h2>
+            <ol class="ro-ladder" id="ro-ladder"></ol>
+        </div>
+        <div id="ro-endless-box" hidden>
+            <p class="ro-note" id="ro-endless-note"></p>
+            <button class="ro-btn" id="ro-endless-go" type="button"></button>
+        </div>
+        <p class="ro-note" id="ro-note"></p>
+        <p class="ro-note" id="ro-soon"></p>
+        <p class="ro-note" id="ro-basque" hidden></p>
+    </section>
+
+    <section id="ro-lesson" class="ro-screen" hidden aria-labelledby="ro-lesson-h">
+        <button class="ro-quit" id="ro-lesson-back" type="button"></button>
+        <h2 class="ro-h2" id="ro-lesson-h" tabindex="-1"></h2>
+        <p class="ro-rule" id="ro-lesson-body"></p>
+        <h3 class="ro-h3" id="ro-lesson-ex-h"></h3>
+        <ul class="ro-examples" id="ro-lesson-ex"></ul>
+        <div class="ro-endbtns">
+            <button class="ro-btn" id="ro-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="ro-play" class="ro-screen" hidden aria-labelledby="ro-play-h">
+        <div class="ro-top">
+            <button class="ro-quit" id="ro-quit" type="button"></button>
+            <h2 class="ro-h2 ro-play-h" id="ro-play-h" tabindex="-1"></h2>
+            <span class="ro-count" id="ro-count"></span>
+        </div>
+        <div class="ro-tools" id="ro-tools">
+            <button class="ro-tool" id="ro-hint" type="button"></button>
+            <button class="ro-tool" id="ro-rule" type="button"></button>
+        </div>
+        <p class="ro-helpbox" id="ro-helpbox" role="status" hidden></p>
+        <div class="ro-grid" id="ro-grid" role="img"></div>
+
+        <div class="ro-controls" id="ro-controls" role="group">
+            <button class="ro-btn" id="ro-run" type="button"></button>
+            <button class="ro-btn ghost" id="ro-step" type="button"></button>
+            <button class="ro-btn ghost" id="ro-reset" type="button"></button>
+            <div class="ro-speed" id="ro-speed" role="group"></div>
+        </div>
+        <p class="ro-msg" id="ro-msg" role="status"></p>
+
+        <h3 class="ro-h3" id="ro-palette-h"></h3>
+        <p class="ro-note" id="ro-palette-help"></p>
+        <div class="ro-palette" id="ro-palette" role="group"></div>
+
+        <div class="ro-edit" id="ro-edit" role="group">
+            <button class="ro-tool" id="ro-up" type="button"></button>
+            <button class="ro-tool" id="ro-down" type="button"></button>
+            <button class="ro-tool" id="ro-del" type="button"></button>
+        </div>
+        <p class="ro-note" id="ro-where"></p>
+        <div class="ro-program" id="ro-prog"></div>
+
+        <h3 class="ro-h3" id="ro-trace-h"></h3>
+        <div id="ro-trace-box" role="log" aria-live="polite" aria-relevant="additions"><ol class="ro-trace" id="ro-trace"></ol></div>
+        <p class="sr-only" id="ro-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="ro-end" class="ro-screen" hidden aria-labelledby="ro-endtitle">
+        <div class="ro-endbox">
+            <div class="ro-trophy" id="ro-trophy" aria-hidden="true"></div>
+            <div class="ro-stars" id="ro-stars" aria-hidden="true"></div>
+            <h2 id="ro-endtitle" tabindex="-1"></h2>
+            <p id="ro-endtext"></p>
+            <div class="ro-endbtns">
+                <button class="ro-btn" id="ro-next" type="button"></button>
+                <button class="ro-btn ghost" id="ro-again" type="button"></button>
+                <button class="ro-btn ghost" id="ro-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script>
+    PlatformHeader.init({ gameName: 'Programa al robot', gameIcon: '🤖', rootPath: '../' });
+    RobotGame.init();
+</script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>
