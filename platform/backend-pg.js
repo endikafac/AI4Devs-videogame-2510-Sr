@@ -109,6 +109,7 @@
         };
         if (r.pin) d.pin = r.pin;
         if (r.interests && r.interests.length) d.interests = r.interests;
+        if (r.reading_support === true) d.readingSupport = true;
         return d;
     }
     /** Pure: adults row -> user document. */
@@ -603,6 +604,13 @@
                 var clean = this.cleanInterests(list);
                 await c.patch('players', { owner_id: eq(ownerUid), pid: eq(pid) }, { interests: clean.length ? clean : null });
                 return clean;
+            },
+
+            setChildReadingSupport: async function (ownerUid, pid, on) {
+                this._needDB();
+                if (!ownerUid || !PID.test(pid || '')) throw new Error('invalid');
+                await c.patch('players', { owner_id: eq(ownerUid), pid: eq(pid) }, { reading_support: on === true ? true : null });
+                return on === true;
             },
 
             getOrCreateProfile: async function (uid, authUser, opts) {

@@ -426,6 +426,40 @@ test('B-PRIV-PIN: the PIN hash is writable only by the owner and edit guardians,
   assert.equal(snap.data().xp, 5);
 });
 
+test('B-READING: readingSupport is a plain boolean, written by the owner and edit guardians only (UC-GH-330, 342, 343)', async () => {
+  await seedAdults();
+  const kid = 'users/own/players/kid123abc';
+  await assertSucceeds(updateDoc(doc(as('own'), kid), { readingSupport: true }));
+  await assertSucceeds(updateDoc(doc(as('own'), kid), { readingSupport: false }));
+  await assertSucceeds(updateDoc(doc(as('gran'), kid), { readingSupport: true }));
+  await assertSucceeds(updateDoc(doc(as('gran'), kid), { readingSupport: deleteField() }));
+  // only a boolean: no string, number, list, map, null
+  for (const v of ['true', 'yes', 1, 0, ['x'], { on: true }, null]) {
+    await assertFails(updateDoc(doc(as('own'), kid), { readingSupport: v }));
+    await assertFails(updateDoc(doc(as('gran'), kid), { readingSupport: v }));
+  }
+  // a guardian with view rights, another family and a signed-out visitor cannot set it
+  await assertFails(updateDoc(doc(as('teacher'), kid), { readingSupport: true }));
+  await assertFails(updateDoc(doc(as('teacher'), kid), { readingSupport: deleteField() }));
+  await assertFails(updateDoc(doc(as('stranger'), kid), { readingSupport: true }));
+  await assertFails(updateDoc(doc(anon(), kid), { readingSupport: true }));
+  // no diagnosis style siblings: unknown keys stay refused
+  await assertFails(updateDoc(doc(as('own'), kid), { dyslexia: true }));
+  await assertFails(updateDoc(doc(as('own'), kid), { readingSupport: true, diagnosis: 'x' }));
+  // creating a child with the flag follows the same rule
+  await assertSucceeds(setDoc(doc(as('own'), 'users/own/players/kid777abc'), { username: 'Sol', xp: 0, totalPoints: 0, readingSupport: true }));
+  await assertFails(setDoc(doc(as('own'), 'users/own/players/kid666abc'), { username: 'Sol', xp: 0, totalPoints: 0, readingSupport: 'true' }));
+  // read: owner and guardians (any role) see it, a stranger does not
+  await assertSucceeds(updateDoc(doc(as('own'), kid), { readingSupport: true }));
+  assert.equal((await assertSucceeds(getDoc(doc(as('own'), kid)))).data().readingSupport, true);
+  assert.equal((await assertSucceeds(getDoc(doc(as('teacher'), kid)))).data().readingSupport, true);
+  await assertFails(getDoc(doc(as('stranger'), kid)));
+  // stats updates keep it untouched, and it does not weaken the other rules
+  await assertSucceeds(updateDoc(doc(as('gran'), kid), { xp: 7, totalPoints: 9 }));
+  assert.equal((await assertSucceeds(getDoc(doc(as('own'), kid)))).data().readingSupport, true);
+  await assertFails(updateDoc(doc(as('own'), kid), { readingSupport: true, xp: -1 }));
+});
+
 test('B-INTERESTS: only ids of the fixed list, at most 5, no repeats, written by the owner and edit guardians only', async () => {
   await seedAdults();
   const kid = 'users/own/players/kid123abc';

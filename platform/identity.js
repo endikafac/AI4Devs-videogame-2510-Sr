@@ -458,6 +458,7 @@ const PlatformIdentity = {
         await this._pinSection(modal, uid, mems || [], st, err, render);
         await this._classesSection(modal, uid);
         await this._interestsSection(modal, uid, mems || [], st, err, render);
+        await this._readingSection(modal, uid, mems || [], st, err, render);
 
         modal.appendChild(errNode);
         const actions = this._mk('div', 'pid-actions');
@@ -538,6 +539,48 @@ const PlatformIdentity = {
                             onSkip: () => render() }));
                     };
                     row.appendChild(b);
+                }
+                modal.appendChild(row);
+            });
+        });
+    },
+
+    /**
+     * "Comodidad de lectura": a presentation switch per child (players/{pid}.readingSupport, platform/reading-comfort.js).
+     * Owner and guardians with role edit change it (rules: boolean only + canEditKids); role view only sees the state.
+     * Presentation only: no diagnosis, no free text.
+     */
+    async _readingSection(modal, uid, mems, st, err, render) {
+        const t = k => PlatformI18n.t(k);
+        const P = PlatformFirestore;
+        const groups = [{ owner: uid, role: 'owner', name: '' }]
+            .concat(mems.map(m => ({ owner: m.ownerUid, role: m.role, name: m.ownerName || '?' })));
+        const lists = await Promise.all(groups.map(g => P.listPlayers(uid, g.owner).catch(() => [])));
+        if (!lists.some(l => l.length)) return;
+        modal.appendChild(this._mk('h3', 'pid-fam-h', t('rcKidLabel')));
+        modal.appendChild(this._mk('p', 'pid-help', t('rcKidHelp')));
+        if (st.rcMsg) { modal.appendChild(this._mk('p', 'pid-help', st.rcMsg, { role: 'status', id: 'pid-rc-status' })); st.rcMsg = ''; }
+        groups.forEach((g, i) => {
+            if (!lists[i].length) return;
+            if (g.owner !== uid) modal.appendChild(this._mk('div', 'pid-fam-head', this._F('famOf', { name: g.name }) + (g.role === 'view' ? ' · ' + t('famRoleView') : '')));
+            lists[i].forEach(kid => {
+                const on = kid.readingSupport === true;
+                const name = kid.username || '';
+                const row = this._mk('div', 'pid-fam-row pid-rc-row', null, { 'data-pid': kid.pid });
+                const who = this._mk('div', 'pid-fam-who');
+                who.appendChild(this._mk('span', null, (kid.avatar || '🙂') + ' ' + name));
+                who.appendChild(this._mk('small', null, t(on ? 'rcKidOn' : 'rcKidOff')));
+                row.appendChild(who);
+                if (g.role === 'owner' || g.role === 'edit') {
+                    const sw = this._mk('button', 'pid-btn ghost pid-fam-btn', t(on ? 'rcKidOn' : 'rcKidOff'),
+                        { type: 'button', role: 'switch', 'aria-checked': String(on), 'data-act': 'reading', 'aria-label': t('rcKidLabel') + ' ' + name });
+                    sw.onclick = async () => {
+                        err('');
+                        sw.disabled = true;
+                        try { await P.setChildReadingSupport(g.owner, kid.pid, !on); st.rcMsg = t('rcSaved'); await render(); }
+                        catch (e) { sw.disabled = false; err(this._famError(e)); }
+                    };
+                    row.appendChild(sw);
                 }
                 modal.appendChild(row);
             });
