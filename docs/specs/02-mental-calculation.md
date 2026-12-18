@@ -45,3 +45,13 @@ Matrix: S. First two strategy games: M each. Cooperative mode: M.
 
 ## Open decisions
 Whether strategy teaching becomes new games or a new mode inside mathMaster; which course levels count as "covered" by the matrix.
+
+## Decision 2026-12-19 (Endika): teaching methods
+Teach first, then practise. Each method is a short visual lesson ("help") that stays available during practice; the practice itself is pure mental calculation, endless and generated, with paper allowed. Adopted:
+1. Friends of 10 and 100 with ten-frames (number bonds). Base of mental addition and subtraction.
+2. Mental strategies: compensation, doubles and halves, decomposition. Strategy tags in feedback.
+3. Area model for multiplication and the lattice (celosia) method: visual and fun, as an optional lesson.
+4. Cuisenaire rods and abacus (soroban) as virtual manipulatives: "see it" tools shown as help, never required.
+Rejected for now: Singapore bar model method.
+Pending: confirm which method the Salesianos school uses (possibly ABN, open algorithms based on numbers). If it is ABN, add it as a lesson aligned with the school, so home practice matches class. Ask the school or the teacher before building.
+Rule: lessons are help, not a gate. A child can skip straight to practice.

@@ -9,6 +9,7 @@ Status: draft, 2026-12-18. Nothing here is built. Each spec ends with the open d
 | [03-programming.md](03-programming.md) | sequences, loops, conditionals, debugging | no game covers it today |
 | [04-reading-support.md](04-reading-support.md) | phonological practice and reading presentation support (dyslexia) | ReadingCoach, Ortografia and Dictado exist, but no structured sound and syllable practice and no presentation options |
 | [05-course-age-table.md](05-course-age-table.md) | course to age-band table (decision D1) | routing between Jakin-mina courses and Games Hub bands |
+| [06-learning-record.md](06-learning-record.md) | per-user history, mastery and non-repeating practice (all products) | no history of what each user did; random content ignores what was done well |
 
 ## Where things live (answer to "do the games move to Jakin-mina?")
 

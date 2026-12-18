@@ -48,3 +48,6 @@ Interpreter, solver and first 40 levels: L. Debug and trace modes: M. Pseudocode
 
 ## Open decisions
 Whether `b13` uses typed pseudocode or stays with blocks; whether to add a Basque and Spanish keyword set (recommended: only icons and short verbs in the three languages, no English keywords below `b13`).
+
+## Decision 2026-12-19 (Endika): progressive path for kids
+One path, no tool change: arrows and icons (b56), blocks with loops (b78 to b910), blocks with a live text view side by side (b1112, the bridge), then typed text (b13 and adult, a small Python-like subset). Our own minimal language with two views (blocks and text) over the same AST, so the child sees the code behind the blocks and moves to text when ready. Blockly is an option for the block editor only if it saves effort; the interpreter stays ours (no eval). Each level is optional and playable at the child's own pace; a child who likes it can jump ahead within the safe step and depth limits.
