@@ -55,3 +55,10 @@ Teach first, then practise. Each method is a short visual lesson ("help") that s
 Rejected for now: Singapore bar model method.
 Pending: confirm which method the Salesianos school uses (possibly ABN, open algorithms based on numbers). If it is ABN, add it as a lesson aligned with the school, so home practice matches class. Ask the school or the teacher before building.
 Rule: lessons are help, not a gate. A child can skip straight to practice.
+
+## Update 2026-12-19: the school method is Innovamat
+The Salesianos school uses Innovamat (commercial maths programme). Consequences:
+- Do not copy or adapt its materials, activities, texts or images: they are licensed content. All our content is original.
+- We can align with what any school programme teaches in each course (topic order, strategies, manipulatives) so home practice supports class. The list of topics per course is requested from the teacher or taken from the family's own copy of the course plan, never scraped.
+- Do not use the name "Innovamat" in the product or in the app store text (trademark). Say "compatible con lo que se trabaja en clase" at most, after checking with the owner.
+- Practical order: ask the teacher which strategies and manipulatives the course uses this term, then adjust the lesson list (friends of 10, doubles, compensation, area model, rods) and the age-band mapping in `05-course-age-table.md`.
