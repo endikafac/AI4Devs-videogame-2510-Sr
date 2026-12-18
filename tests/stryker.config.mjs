@@ -23,6 +23,8 @@ export default {
     'ordenaFrase-EFC/engine.js',
     'ahorcado-EFC/engine.js',
     'monedas-EFC/engine.js',
+    'giraEncaja-EFC/engine.js',
+    'platform/kit/iso.js',
   ],
   incremental: true,
   incrementalFile: 'tests/reports/stryker-incremental.json',
