@@ -16,6 +16,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [10-privacy-erasure.md](10-privacy-erasure.md) | Privacy notice, analytics, export, erasure | UC-GH-90 .. 94 |
 | [11-games.md](11-games.md) | All 20 games plus cross-cutting cases and known issues | UC-GH-100 .. 130 |
 | [13-jakinmina-sync.md](13-jakinmina-sync.md) | Jakin-mina popup bridge (save study progress) | UC-GH-150 .. 158 |
+| [20-child-login.md](20-child-login.md) | Child sign in with username and PIN or phrase, limit of 3 children (Postgres phase, **not active in production**) | UC-GH-400 .. 408 |
 
 ## How the tests map
 
