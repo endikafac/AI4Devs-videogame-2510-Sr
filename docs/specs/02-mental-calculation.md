@@ -62,3 +62,11 @@ The Salesianos school uses Innovamat (commercial maths programme). Consequences:
 - We can align with what any school programme teaches in each course (topic order, strategies, manipulatives) so home practice supports class. The list of topics per course is requested from the teacher or taken from the family's own copy of the course plan, never scraped.
 - Do not use the name "Innovamat" in the product or in the app store text (trademark). Say "compatible con lo que se trabaja en clase" at most, after checking with the owner.
 - Practical order: ask the teacher which strategies and manipulatives the course uses this term, then adjust the lesson list (friends of 10, doubles, compensation, area model, rods) and the age-band mapping in `05-course-age-table.md`.
+
+### Methodology to imitate (public descriptions of the Innovamat approach, ideas only, no content)
+Sources: Innovamat public pages and ebook "Operaciones basicas" (blog.innovamat.com), course summaries 2 and 3 EGB (about.innovamat.com), middle school page (innovamat.com/en/middle-school/). Not verified against the full white paper (Innovamat 2024, not read).
+- Four phases per concept: manipulate, represent, abstract, systematise (concrete, representation, abstract).
+- Mastering a basic operation means understanding its meaning and knowing strategies, not only applying the algorithm.
+- Strategies seen in course material: jumps on the number line, decomposition that leads to the standard algorithm, estimation next to exact calculation, deriving unknown facts from known ones.
+- How we apply it: each skill has a lesson in three steps (see it with virtual objects, draw or build it on a number line or ten-frame, then do it with numbers), then endless mental practice with the hint always available. Strategy tags in feedback follow the same names.
+- Independent evaluation of the programme is inconclusive on causal effect (Rev. Investigacion Educativa, Murcia), and some academics criticise pure discovery learning: so lessons are guided with worked examples, not only free discovery.
