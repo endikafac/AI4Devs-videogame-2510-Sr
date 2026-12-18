@@ -8,6 +8,7 @@ Status: draft, 2026-12-18. Nothing here is built. Each spec ends with the open d
 | [02-mental-calculation.md](02-mental-calculation.md) | strategies, number sense, estimation, cooperative mode | mathMaster, tableMaster, calcPath, fractions, clock and monedas drill operations; none teaches strategies |
 | [03-programming.md](03-programming.md) | sequences, loops, conditionals, debugging | no game covers it today |
 | [04-reading-support.md](04-reading-support.md) | phonological practice and reading presentation support (dyslexia) | ReadingCoach, Ortografia and Dictado exist, but no structured sound and syllable practice and no presentation options |
+| [05-course-age-table.md](05-course-age-table.md) | course to age-band table (decision D1) | routing between Jakin-mina courses and Games Hub bands |
 
 ## Where things live (answer to "do the games move to Jakin-mina?")
 
