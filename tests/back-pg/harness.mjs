@@ -36,6 +36,7 @@ export async function openDb({ shim = true, permissions = true } = {}) {
       create role authenticated nologin;
       create role anonymous nologin;
       create role gameshub_classlogin nologin;
+      create role gameshub_childlogin nologin;
       create schema auth;
       grant usage on schema auth to authenticated, anonymous;
       create function auth.uid() returns uuid language sql stable as

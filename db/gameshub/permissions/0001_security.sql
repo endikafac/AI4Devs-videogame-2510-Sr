@@ -23,6 +23,8 @@ alter table gameshub.classes            enable row level security;
 alter table gameshub.class_students     enable row level security;
 alter table gameshub.student_game_stats enable row level security;
 alter table gameshub.consents           enable row level security;
+alter table gameshub.child_limits         enable row level security;
+alter table gameshub.child_limit_requests enable row level security;
 alter table gameshub.class_links        enable row level security;
 alter table gameshub.access_requests    enable row level security;
 alter table gameshub.family_codes       enable row level security;

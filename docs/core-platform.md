@@ -35,8 +35,8 @@ Limits to respect: Neon free is 0.5 GB per project and suspends compute when exc
 
 ## Child access
 - The guardian creates the child inside their own session. The server generates a username (or the guardian picks it), the guardian sets PIN or password.
-- Secret: 6-digit PIN or password of 6+ characters (guardian chooses; a password is stronger). Hashed with argon2id or scrypt, never stored in clear.
-- Server-side attempt limit (audit finding O-09 applies): 5 failures then lock with growing delay (1, 5, 15 minutes), per username and per IP, with generic error messages (no username enumeration). A locked child can be unlocked by the guardian.
+- Secret: 6-digit PIN or password of 6+ characters (guardian chooses; a password is stronger). Stored only as a PBKDF2 hash record (same as today, scrypt or argon2id on the server is a later step), never in clear.
+- Server-side attempt limit (audit finding O-09 applies): 5 failures then a 15 minute lock per child (implemented), plus IP limits in the service (not built), with generic error messages (no username enumeration). A locked child can be unlocked by the guardian.
 - Session: short-lived token tied to the profile, httpOnly secure cookie, no access to guardian screens or other profiles. The guardian can end all sessions of a child.
 - Avoid the weakness of today: the PIN check must happen on the server, not in the client.
 
@@ -67,7 +67,7 @@ PWA installable on every product. Attempts are queued locally with a client UUID
 
 ## Phased plan
 0. Decisions and this document (now). Resolve the three paused pilot worktrees (see handover).
-1. Core schema, RLS and security matrix tests on PGlite. Child login endpoint with lockout. No UI yet.
+1. DONE in branch claude/wt5-core (not merged): migration 0005, permissions 0004, reference login service and 26 tests, see docs/use-cases/20-child-login.md. It extends the existing gameshub schema (adults, players, guardians, rate limits, class login pattern) instead of creating a parallel one; attempt log and mastery (spec 06) are the next piece. No UI yet.
 2. Sign-in and family screens (guardian creates a child, switches profile) in Games Hub, replacing the Firebase client-side PIN check.
 3. Attempt log and mastery (spec 06); Games Hub games write to it.
 4. Jakin-mina login, history and guest merge (replaces the popup bridge when the single origin exists).

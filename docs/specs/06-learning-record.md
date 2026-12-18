@@ -1,6 +1,6 @@
 # Spec 06: Learning record, mastery and non-repeating practice
 
-Status: proposal. Applies to every product that shares the common core (Games Hub, Jakin-mina, PolyGo). Ids reserved: UC-GH-370..409.
+Status: proposal. Applies to every product that shares the common core (Games Hub, Jakin-mina, PolyGo). Ids reserved: UC-GH-370..399 (400..429 are used by the common core, see docs/use-cases/20-child-login.md).
 
 ## Goal
 Every user, including a minor, has a history: what they read, played and solved, when, and how it went. Practice adapts to the user: finished-well items do not come back by chance, generated items follow the current level.
