@@ -1,0 +1,126 @@
+/* Gira y encaja - mobile first, uses platform tokens. Touch targets 44px or more (56px for coins and notes). */
+body { background: var(--bg-page); color: var(--text-primary); font-family: var(--font-body); }
+[hidden] { display: none !important; }
+.ge-main { max-width: 720px; margin: 0 auto; padding: calc(var(--header-height) + 16px) 16px 32px; }
+.ge-title { font-family: var(--font-display); font-size: clamp(1.5rem, 5vw, 2rem); margin: 0; }
+.ge-h2 { font-size: 1.2rem; margin: 18px 0 10px; }
+.ge-h3 { font-size: 1.05rem; margin: 16px 0 8px; }
+.ge-sub, .ge-note { color: var(--text-secondary); margin: 6px 0 14px; }
+.ge-note { font-size: .9rem; }
+
+.ge-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; align-items: center; }
+.ge-rowlabel { font-size: .9rem; color: var(--text-secondary); margin-right: 4px; }
+.ge-chip { min-height: 44px; min-width: 44px; padding: 6px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
+.ge-chip[aria-pressed="true"] { background: var(--hub-brand-dark); border-color: var(--hub-brand-dark); color: #fff; font-weight: 700; }
+.ge-chip[aria-pressed="true"]::before { content: "\2713\00a0"; }
+
+.ge-topics { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.ge-topic { display: flex; align-items: center; gap: 12px; text-align: left; padding: 10px 14px; min-height: 64px; width: 100%;
+  border-radius: var(--radius-md); border: 2px solid var(--border-color); background: var(--bg-surface); color: inherit; font: inherit; cursor: pointer; }
+.ge-topic-ico { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 12px; background: var(--bg-raised); font-size: 1.5rem; }
+.ge-topic-name { display: block; font-weight: 700; }
+.ge-topic-meta { display: block; font-size: .85rem; color: var(--text-secondary); }
+@media (min-width: 560px) { .ge-topics { grid-template-columns: 1fr 1fr; } }
+
+.ge-top { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ge-quit { min-height: 48px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: transparent; color: var(--text-primary); font: inherit; cursor: pointer; }
+.ge-bar { flex: 1; height: 10px; border-radius: 5px; background: var(--bg-raised); overflow: hidden; }
+.ge-bar i { display: block; height: 100%; width: 0; background: var(--hub-brand-dark); transition: width .3s; }
+.ge-count { font-size: .9rem; color: var(--text-secondary); min-width: 44px; text-align: right; }
+.ge-tools { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+.ge-streak { flex: 1; min-width: 80px; font-weight: 700; }
+.ge-tool { min-height: 44px; min-width: 44px; padding: 4px 14px; border-radius: 999px; border: 2px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; }
+.ge-helpbox { background: var(--bg-raised); border-left: 6px solid var(--hub-accent); border-radius: var(--radius-sm); padding: 10px 12px; margin: 0 0 12px; }
+
+.ge-card { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg);
+  padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+.ge-kind { align-self: flex-start; font-size: .8rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; border: 2px solid var(--border-color); }
+.ge-q { font-size: 1.15rem; font-weight: 700; margin: 0; }
+.ge-howto { margin: 0; font-size: .9rem; color: var(--text-secondary); }
+.ge-label { font-size: .9rem; font-weight: 700; color: var(--text-secondary); margin: 0 0 4px; display: block; }
+.ge-visual { display: flex; flex-direction: column; gap: 8px; }
+.ge-facts { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.ge-bigprice { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 2rem; }
+
+.ge-pieces, .ge-table, .ge-bank { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ge-piece { display: block; max-width: 100%; }
+.ge-table { min-height: 80px; padding: 10px; border-radius: var(--radius-md); border: 3px dashed var(--border-color); background: var(--bg-page); }
+.ge-empty { color: var(--text-secondary); font-size: .95rem; }
+.ge-total { margin: 0; font-weight: 700; font-size: 1.1rem; }
+.ge-piecebtn { min-height: 56px; min-width: 56px; padding: 2px; border-radius: var(--radius-md); border: 2px solid var(--border-color);
+  background: var(--bg-surface); cursor: pointer; display: grid; place-items: center; }
+.ge-table .ge-piecebtn { border-color: var(--hub-brand-dark); }
+.ge-piecebtn:disabled { cursor: default; opacity: 1; }
+.ge-piecebtn.flash { outline: 4px solid var(--hub-accent); outline-offset: 2px; }
+
+.ge-goods { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ge-goods li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: var(--radius-md); background: var(--bg-raised); }
+.ge-good-ico { font-size: 1.6rem; }
+.ge-good-name { flex: 1; }
+.ge-good-price { font-family: var(--font-display); font-weight: 700; font-size: 1.15rem; }
+
+.ge-inputrow, .ge-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.ge-input { min-height: 52px; width: 9em; max-width: 100%; padding: 6px 14px; border-radius: var(--radius-md); border: 2px solid var(--border-color);
+  background: var(--bg-page); color: var(--text-primary); font: inherit; font-size: 1.3rem; font-family: var(--font-display); font-weight: 700; }
+.ge-input:disabled { opacity: 1; }
+.ge-btn { min-height: 52px; padding: 8px 22px; border-radius: 999px; border: 2px solid var(--hub-brand-dark); background: var(--hub-brand-dark);
+  color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+.ge-btn.ghost { background: transparent; color: var(--text-primary); border-color: var(--border-color); }
+.ge-btn[disabled] { opacity: .6; cursor: default; }
+.ge-fb:not(:empty) { padding: 12px 14px; border-radius: var(--radius-md); border: 2px solid var(--border-color); }
+.ge-fb.ok:not(:empty) { background: rgba(34, 197, 94, .16); border: 2px solid #22c55e; }
+.ge-fb.bad:not(:empty) { background: rgba(239, 68, 68, .12); border: 2px dashed #ef4444; }
+.ge-fb.warn:not(:empty) { background: rgba(245, 158, 11, .14); border: 2px solid #f59e0b; }
+.ge-fb-work { display: block; margin-top: 6px; color: var(--text-secondary); }
+
+.ge-rule { font-size: 1.1rem; line-height: 1.55; background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; }
+.ge-examples { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.ge-examples li { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 10px 14px; display: flex; flex-direction: column; gap: 8px; }
+.ge-examples p { margin: 0; }
+.ge-ex-q { font-weight: 700; }
+.ge-ex-a { font-weight: 700; }
+.ge-ex-work { color: var(--text-secondary); }
+
+.ge-endbox { background: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 22px 16px; text-align: center; }
+.ge-trophy { font-size: 3.4rem; }
+.ge-stars { display: flex; gap: 8px; justify-content: center; font-size: 3rem; line-height: 1; }
+.ge-star { color: var(--border-color); }
+.ge-star.on { color: #f59e0b; }
+.ge-endlist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 8px; text-align: left; }
+.ge-endlist li { background: var(--bg-raised); border-radius: var(--radius-sm); padding: 8px 12px; }
+.ge-endbtns { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 14px; }
+
+:focus-visible { outline: 3px solid var(--hub-accent, #f59e0b); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .ge-bar i { transition: none; } * { animation: none !important; transition: none !important; } }
+
+/* Figures: options are radios of at least 56px, shapes carry a mark as well as a colour */
+.ge-left { justify-content: flex-start; }
+.ge-level { font-size: .85rem; color: var(--text-secondary); font-weight: 700; }
+.ge-stage { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-raised); }
+.ge-fig { display: block; max-width: 100%; height: auto; }
+.ge-stage .ge-fig { max-height: 190px; }
+.ge-viewbtns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.ge-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ge-opt { position: relative; min-height: 112px; min-width: 56px; padding: 22px 6px 6px; border-radius: var(--radius-md); border: 3px solid var(--border-color);
+  background: var(--bg-surface); color: var(--text-primary); font: inherit; cursor: pointer; display: grid; place-items: center; }
+.ge-opt .ge-fig { max-height: 120px; }
+.ge-opt[aria-checked="true"] { border-color: var(--hub-brand-dark); background: var(--bg-raised); box-shadow: 0 0 0 3px var(--hub-brand-dark); }
+.ge-opt-letter { position: absolute; top: 4px; left: 6px; font-weight: 800; font-size: 1rem; }
+.ge-opt[aria-checked="true"] .ge-opt-letter::after { content: " \2713"; }
+.ge-opt.crossed { opacity: .65; border-style: dashed; }
+.ge-opt.crossed::after { content: attr(data-crossed); position: absolute; right: 6px; top: 4px; font-size: .8rem; font-weight: 700; }
+.ge-opt.right { border-color: #16a34a; box-shadow: 0 0 0 3px #16a34a; }
+.ge-opt.wrong { border-color: #dc2626; border-style: dashed; box-shadow: 0 0 0 3px #dc2626; }
+.ge-opt:disabled { cursor: default; color: var(--text-primary); }
+.ge-expl { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: var(--radius-md); border: 2px solid var(--border-color); }
+.ge-expl .ge-fig { max-height: 150px; align-self: center; }
+.ge-ex-opts { display: flex; flex-wrap: wrap; gap: 10px; }
+.ge-ex-opt { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px; border-radius: var(--radius-md); border: 2px solid var(--border-color); }
+.ge-ex-opt.right { border-color: #16a34a; box-shadow: 0 0 0 2px #16a34a; }
+.ge-ex-opt .ge-fig { max-height: 90px; }
+@media (min-width: 560px) { .ge-options { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 560px) { .ge-options.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ge-options.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.ge-target, .ge-slot { display: flex; justify-content: center; max-width: 100%; }

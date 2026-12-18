@@ -161,6 +161,7 @@ const PlatformProgress = (function () {
         vocabmaster: ['Vocabulario', 'Vocabulary', 'Hiztegia', 'Vocabulario', 'Vocabulari', 'Vocabulaire'],
         clock: ['Relojes', 'Clocks', 'Erlojuak', 'Reloxos', 'Rellotges', 'Horloges'],
         monedas: ['Monedas y compras', 'Coins and shopping', 'Dirua eta erosketak', 'Moedas e compras', 'Monedes i compres', 'Pièces et achats'],
+        giraEncaja: ['Gira y encaja', 'Turn and fit', 'Biratu eta doitu', 'Xira e encaixa', 'Gira i encaixa', 'Tourne et assemble'],
         fractions: ['Fracciones', 'Fractions', 'Zatikiak', 'Fraccións', 'Fraccions', 'Fractions'],
         tablemaster: ['Tablas de multiplicar', 'Times tables', 'Biderketa taulak', 'Táboas de multiplicar', 'Taules de multiplicar', 'Tables de multiplication'],
         mathmaster: ['MathMaster', 'MathMaster', 'MathMaster', 'MathMaster', 'MathMaster', 'MathMaster'],
@@ -215,7 +216,7 @@ const PlatformProgress = (function () {
     // Games the panel knows: icon, folder and what to suggest. Ids are those stored in Firestore.
     const GAMES = {
         reading: { icon: '📖', dir: 'readingCoach-EFC' }, mapas: { icon: '🗺️', dir: 'mapas-EFC' }, calcpath: { icon: '🔢', dir: 'calcPath-EFC' },
-        vocabmaster: { icon: '🔤', dir: 'vocabMaster-EFC' }, clock: { icon: '🕒', dir: 'clock-EFC' }, monedas: { icon: '🪙', dir: 'monedas-EFC' }, fractions: { icon: '🍕', dir: 'fractions-EFC' },
+        vocabmaster: { icon: '🔤', dir: 'vocabMaster-EFC' }, clock: { icon: '🕒', dir: 'clock-EFC' }, monedas: { icon: '🪙', dir: 'monedas-EFC' }, giraEncaja: { icon: '🧊', dir: 'giraEncaja-EFC' }, fractions: { icon: '🍕', dir: 'fractions-EFC' },
         tablemaster: { icon: '✖️', dir: 'tableMaster-EFC' }, mathmaster: { icon: '🧮', dir: 'mathMaster-EFC' }, typingMaster: { icon: '⌨️', dir: 'typingMaster-EFC' },
         memory: { icon: '🃏', dir: 'memory-EFC' }, repaso: { icon: '🔁', dir: 'repaso-EFC' }, englishVerbs: { icon: '🇬🇧', dir: 'englishVerbs-EFC' },
         ortografia: { icon: '✍️', dir: 'ortografia-EFC' }, dictado: { icon: '🎧', dir: 'dictado-EFC' }, ahorcado: { icon: '🔤', dir: 'ahorcado-EFC' }, ordenaFrase: { icon: '🧩', dir: 'ordenaFrase-EFC' },

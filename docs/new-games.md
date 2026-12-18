@@ -12,6 +12,7 @@ Effort: S = about 1 day, M = 2 to 3 days, L = 4+ days (including tests and use c
 | Dictado (`dictado-EFC`) | Jakin-mina orthography data, Web Speech API | built, 89.8 % mutation on the engine |
 | Ordena la frase (`ordenaFrase-EFC`, proposal 2) | curated sentences, es/en/eu, several valid orders | built (use cases UC-GH-190 to 197); mutation score in the audit notes; Basque sentences need native review |
 | Ahorcado / Hitzak asmatu (`ahorcado-EFC`) | proposal 1; vocabMaster packs (es, en) and euskera-EFC vocabulary (eu), exported by `scripts/export-ahorcado.mjs` | built, use cases UC-GH-170 .. UC-GH-176 in `docs/use-cases/14-ahorcado.md`; Basque set is small (54 words, 6 topics) and unreviewed |
+| Gira y encaja / Biratu eta doitu (`giraEncaja-EFC`, spec 01 pilot) | figures generated from rules (no data of figures), isometric SVG from `platform/kit/iso.js`, es/en/eu, six age bands | built (use cases UC-GH-210 to 219 in `docs/use-cases/19-spatial.md`); engine unit, property and mutation tested; Basque texts need native review |
 | Monedas y compras (`monedas-EFC`, proposal 3) | rules generated in cents (no data file), es/en/eu, six levels from whole euros to decimals | built (use cases UC-GH-200 to 208); engine unit tested and mutation tested; Basque texts need native review |
 
 Basque content in both is thin (17 words per game) and needs native review and more data.
