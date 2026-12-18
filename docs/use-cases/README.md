@@ -18,6 +18,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [13-jakinmina-sync.md](13-jakinmina-sync.md) | Jakin-mina popup bridge (save study progress) | UC-GH-150 .. 158 |
 | [20-child-login.md](20-child-login.md) | Child sign in with username and PIN or phrase, limit of 3 children (Postgres phase, **not active in production**) | UC-GH-400 .. 408 |
 | [17-reading-comfort.md](17-reading-comfort.md) | Reading comfort (presentation support, syllables, read-aloud) | UC-GH-330 .. 344 |
+| [18-programming.md](18-programming.md) | Programa al robot (blocks, loops, colour tests, functions) | UC-GH-290 .. 304 |
 
 ## How the tests map
 

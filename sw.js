@@ -49,6 +49,13 @@ const PRECACHE_ASSETS = [
     '/monedas-EFC/engine.js',
     '/monedas-EFC/i18n.js',
     '/monedas-EFC/game.js',
+    '/platform/agelevel.js',
+    '/robot-EFC/index.html',
+    '/robot-EFC/styles.css',
+    '/robot-EFC/data.js',
+    '/robot-EFC/engine.js',
+    '/robot-EFC/i18n.js',
+    '/robot-EFC/game.js',
 ];
 
 // HTML pages to cache on first visit (not pre-cached to keep install fast)
