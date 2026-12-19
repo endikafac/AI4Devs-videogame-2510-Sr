@@ -158,7 +158,7 @@ export function buildPlan(data, opts = {}) {
       rows.players.push({
         owner, pid, username: str(pd.username, 40), avatar: pd.avatar || null, nickname_key: pd.nicknameKey || null,
         kind: str(pd.kind, 20) || 'child', xp: num(pd.xp), total_points: num(pd.totalPoints), level: Math.trunc(num(pd.level)),
-        settings: isObj(pd.settings) ? pd.settings : {}, pin, interests: interests && interests.length ? interests : null, created_at: toIso(pd.createdAt)
+        settings: isObj(pd.settings) ? pd.settings : {}, pin, interests: interests && interests.length ? interests : null, reading_support: typeof pd.readingSupport === 'boolean' ? pd.readingSupport : null, created_at: toIso(pd.createdAt)
       });
       if (pd.photoURL) warn(`users/${owner}/players/${pid}: photoURL not migrated (never stored)`);
       for (const game of Object.keys(p.games || {})) {
@@ -264,10 +264,10 @@ export function renderSql(plan, { skipUnmapped = false } = {}) {
   }
   if (r.players.length) {
     add(`-- players: ${r.players.length}`);
-    add('insert into gameshub.players (pid, owner_id, username, avatar, nickname_key, kind, xp, total_points, level, settings, pin, interests, created_at)');
-    add('select v.pid, m.neon_id, v.username, v.avatar, v.nickname_key, v.kind, v.xp, v.total_points, v.level, v.settings, v.pin, v.interests, coalesce(v.created_at, now()) from (values');
-    add(r.players.map(p => `  (${lit(p.owner)}, ${lit(p.pid)}, ${lit(p.username)}, ${lit(p.avatar)}, ${lit(p.nickname_key)}, ${lit(p.kind)}, ${p.xp}::numeric, ${p.total_points}::numeric, ${p.level}::int, ${json(p.settings)}, ${json(p.pin)}, ${arr(p.interests)}, ${tsNull(p.created_at)})`).join(',\n'));
-    add(') as v(owner, pid, username, avatar, nickname_key, kind, xp, total_points, level, settings, pin, interests, created_at) join uid_map m on m.firebase_uid = v.owner and m.neon_id is not null join gameshub.adults a on a.id = m.neon_id on conflict do nothing;');
+    add('insert into gameshub.players (pid, owner_id, username, avatar, nickname_key, kind, xp, total_points, level, settings, pin, interests, reading_support, created_at)');
+    add('select v.pid, m.neon_id, v.username, v.avatar, v.nickname_key, v.kind, v.xp, v.total_points, v.level, v.settings, v.pin, v.interests, v.reading_support, coalesce(v.created_at, now()) from (values');
+    add(r.players.map(p => `  (${lit(p.owner)}, ${lit(p.pid)}, ${lit(p.username)}, ${lit(p.avatar)}, ${lit(p.nickname_key)}, ${lit(p.kind)}, ${p.xp}::numeric, ${p.total_points}::numeric, ${p.level}::int, ${json(p.settings)}, ${json(p.pin)}, ${arr(p.interests)}, ${lit(p.reading_support)}::boolean, ${tsNull(p.created_at)})`).join(',\n'));
+    add(') as v(owner, pid, username, avatar, nickname_key, kind, xp, total_points, level, settings, pin, interests, reading_support, created_at) join uid_map m on m.firebase_uid = v.owner and m.neon_id is not null join gameshub.adults a on a.id = m.neon_id on conflict do nothing;');
   }
   if (r.player_game_stats.length) {
     add(`-- player_game_stats: ${r.player_game_stats.length}`);

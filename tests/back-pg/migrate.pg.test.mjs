@@ -19,7 +19,7 @@ const SAMPLE = () => ({
       data: { username: 'Luna', avatar: 'fox', nicknameKey: 'luna', photoURL: 'https://lh3.googleusercontent.com/a/x', xp: 120, totalPoints: 300, level: 2, createdAt: ts('2026-01-01T10:00:00Z'), lastLogin: '2026-05-30T08:00:00Z', consent: { version: 1, at: '2026-01-01T10:00:00Z', guardian: true }, settings: { soundEnabled: true } },
       games: { mathmaster: { totalGames: 3, byLevel: { level_1: { games: 1, bestTime: null } }, daily: days(70) } },
       players: {
-        kid123abc: { data: { username: 'Pipo', avatar: 'cat', nicknameKey: 'pipo', kind: 'child', xp: 10, totalPoints: 20, level: 1, pin: PIN(), interests: ['space', 'space', 'bad', 'music'], createdAt: ts('2026-02-01T10:00:00Z') }, games: { mathmaster: { totalGames: 1, daily: days(3) }, snake: { totalGames: 2 } } },
+        kid123abc: { data: { username: 'Pipo', avatar: 'cat', nicknameKey: 'pipo', kind: 'child', xp: 10, totalPoints: 20, level: 1, pin: PIN(), interests: ['space', 'space', 'bad', 'music'], readingSupport: true, createdAt: ts('2026-02-01T10:00:00Z') }, games: { mathmaster: { totalGames: 1, daily: days(3) }, snake: { totalGames: 2 } } },
         kid456def: { data: { username: 'Sol', pin: { pin: '1234' } }, games: {} },
         'BAD PID': { data: { username: 'X' }, games: { snake: { totalGames: 1 } } }
       },
@@ -65,6 +65,8 @@ test('MIG-PLAN: no photo, no e-mail of an adult, PIN as a hash record, interests
   const kid = p.rows.players.find(x => x.pid === 'kid123abc');
   assert.deepEqual(kid.interests, ['space', 'music']);
   assert.equal(kid.pin.alg, 'PBKDF2-SHA256');
+  assert.equal(kid.reading_support, true);
+  assert.equal(p.rows.players.find(x => x.pid === 'kid456def').reading_support, null);
   assert.equal(p.rows.players.find(x => x.pid === 'kid456def').pin, null);
   const st = p.rows.adult_game_stats[0];
   assert.equal(Object.keys(st.daily).length, 62);
@@ -129,7 +131,7 @@ test('MIG-APPLY: the SQL runs on the real schema, keeps relations, is idempotent
   assert.equal(await n('players'), 3);
   // data arrived with its shape
   const kid = (await db.query(`select * from gameshub.players where pid = 'kid123abc'`)).rows[0];
-  assert.equal(kid.owner_id, uid('luna')); assert.equal(kid.pin.alg, 'PBKDF2-SHA256'); assert.deepEqual(kid.interests, ['space', 'music']); assert.equal(kid.photo_url, null);
+  assert.equal(kid.owner_id, uid('luna')); assert.equal(kid.pin.alg, 'PBKDF2-SHA256'); assert.deepEqual(kid.interests, ['space', 'music']); assert.equal(kid.reading_support, true); assert.equal(kid.photo_url, null);
   const adult = (await db.query('select * from gameshub.adults where id = $1', [uid('abuela')])).rows[0];
   assert.equal(adult.username, 'Abuela');
   const st = (await db.query(`select daily from gameshub.adult_game_stats where owner_id = $1`, [uid('luna')])).rows[0];
