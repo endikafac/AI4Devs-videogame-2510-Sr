@@ -35,6 +35,8 @@ test('UC-GH-107 tableMaster: pick a table drill, a wrong answer explains, a righ
       await type(await answer());
     } else await page.waitForTimeout(100);
   }
+  // the last question never gets a "next" click, so count it here
+  rightOnce = rightOnce || (await page.evaluate(() => TableMasterGame._drill.correct)) >= 1;
   expect(rightOnce).toBe(true);
   await expect(page.locator('#screen-drill-result.active')).toBeVisible();
   await expect(page.locator('#drill-stars .tm-big-star')).toHaveCount(3);
