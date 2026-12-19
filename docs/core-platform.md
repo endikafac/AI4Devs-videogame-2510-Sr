@@ -69,7 +69,7 @@ PWA installable on every product. Attempts are queued locally with a client UUID
 0. Decisions and this document (now). Resolve the three paused pilot worktrees (see handover).
 1. DONE in branch claude/wt5-core (not merged): migration 0005, permissions 0004, reference login service and 26 tests, see docs/use-cases/20-child-login.md. It extends the existing gameshub schema (adults, players, guardians, rate limits, class login pattern) instead of creating a parallel one; attempt log and mastery (spec 06) are the next piece. No UI yet.
 2. Sign-in and family screens (guardian creates a child, switches profile) in Games Hub, replacing the Firebase client-side PIN check.
-3. Attempt log and mastery (spec 06); Games Hub games write to it.
+3. Attempt log and mastery (spec 06). Backend, pure rules, device queue and history screen DONE in branch claude/wt6-record (not merged): migration 0006, permissions 0005, `platform/kit/{mastery,pool}.js`, `platform/attempts.js`, `historial.html`, see docs/use-cases/21-learning-record.md. Still to do: each Games Hub game writes attempts and reads `?repeat=`; class students as subjects; guardian summary by skill and export.
 4. Jakin-mina login, history and guest merge (replaces the popup bridge when the single origin exists).
 5. PolyGo moves to the common account; single origin; audio storage decision.
 Each phase ends with the full verification run and a report. Deploys are done by the owner.
