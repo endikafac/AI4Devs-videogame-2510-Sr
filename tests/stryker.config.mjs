@@ -28,6 +28,8 @@ export default {
     'robot-EFC/engine.js',
     'giraEncaja-EFC/engine.js',
     'platform/kit/iso.js',
+    'platform/kit/{mastery,pool}.js',
+    'platform/attempts.js',
   ],
   incremental: true,
   incrementalFile: 'tests/reports/stryker-incremental.json',

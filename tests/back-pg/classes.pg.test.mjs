@@ -548,7 +548,7 @@ test('C-GRANTS: nothing of the class side is open to PUBLIC or to the anonymous 
   assert.equal((await db.query(`select count(*) n from information_schema.role_table_grants where table_schema = 'gameshub' and grantee = 'gameshub_classlogin'`)).rows[0].n, 0);
   // the restrictive policies exist on every family table
   const rp = (await db.query(`select distinct tablename from pg_policies where schemaname = 'gameshub' and permissive = 'RESTRICTIVE' order by 1`)).rows.map(r => r.tablename);
-  assert.deepEqual(rp, ['adult_game_stats', 'adults', 'child_limit_requests', 'guardians', 'invites', 'leaderboard', 'nicknames', 'player_game_stats', 'players']);
+  assert.deepEqual(rp, ['adult_game_stats', 'adults', 'attempts', 'child_limit_requests', 'guardians', 'invites', 'leaderboard', 'mastery', 'nicknames', 'player_game_stats', 'players']);
 });
 
 // ---- mutation check: the tests above really bite ------------------------------------------------

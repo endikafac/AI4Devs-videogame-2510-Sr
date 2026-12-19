@@ -1,6 +1,6 @@
 # Spec 06: Learning record, mastery and non-repeating practice
 
-Status: proposal. Applies to every product that shares the common core (Games Hub, Jakin-mina, PolyGo). Ids reserved: UC-GH-370..399 (400..429 are used by the common core, see docs/use-cases/20-child-login.md).
+Status: backend, rules, device queue and history screen implemented (Postgres phase, branch claude/wt6-record, not merged; not active in production while Firestore is the live backend). Games do not write attempts yet, see docs/use-cases/21-learning-record.md for what is left out. Applies to every product that shares the common core (Games Hub, Jakin-mina, PolyGo). Ids reserved: UC-GH-370..399 (400..429 are used by the common core, see docs/use-cases/20-child-login.md).
 
 ## Goal
 Every user, including a minor, has a history: what they read, played and solved, when, and how it went. Practice adapts to the user: finished-well items do not come back by chance, generated items follow the current level.
@@ -36,4 +36,5 @@ Rows carry `user_id` set by the server from the session, never from the payload.
 Unit: mastery function, pool filters, level transitions. Integration (PGlite, RLS included). E2E per use case. Mutation >= 80 % on the mastery and selection modules.
 
 ## Open decisions
-Spaced interval for readings (for example 60 days). Whether the history is kept forever or trimmed after N years. Whether PolyGo exercises share the same log shape (recommended: yes).
+Spaced interval for readings: implemented as 60 days, configurable (`repeatDays`), still to be confirmed. Whether the history is kept forever or trimmed after N years. Whether PolyGo exercises share the same log shape (recommended: yes; the shape is product-agnostic, `product` is a column).
+Age band to level range (`Mastery.BAND_RANGES`) is a proposal that follows spec 05 and needs approval.
