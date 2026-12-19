@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.33.0';
+const CACHE_VERSION = 'v1.34.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -63,6 +63,10 @@ const PRECACHE_ASSETS = [
     '/giraEncaja-EFC/i18n.js',
     '/giraEncaja-EFC/game.js',
     '/platform/kit/iso.js',
+    '/platform/kit/mastery.js',
+    '/platform/kit/pool.js',
+    '/platform/attempts.js',
+    '/historial.html',
 ];
 
 // HTML pages to cache on first visit (not pre-cached to keep install fast)

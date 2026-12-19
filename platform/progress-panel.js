@@ -50,6 +50,7 @@ const PlatformProgress = (function () {
             'Il n\'y a pas encore d\'enfants dans ta famille. Crée un profil enfant depuis "Qui joue ?" ou accepte une invitation.'],
         error: ['No se pudo cargar el progreso. Inténtalo de nuevo.', 'Could not load the progress. Please try again.', 'Ezin izan da aurrerapena kargatu. Saiatu berriro.',
             'Non se puido cargar o progreso. Téntao de novo.', 'No s\'ha pogut carregar el progrés. Torna-ho a provar.', 'Impossible de charger les progrès. Réessaie.'],
+        whatIDid: ['Qué hizo', 'What they did', 'Zer egin duen', 'Que fixo', 'Què ha fet', 'Ce qu\'il a fait'],
         back: ['Volver a jugar', 'Back to the games', 'Jokoetara itzuli', 'Volver a xogar', 'Tornar a jugar', 'Retour aux jeux'],
         familyOf: ['Familia de {name}', 'Family of {name}', '{name}-(r)en familia', 'Familia de {name}', 'Família de {name}', 'Famille de {name}'],
         d7: ['Últimos 7 días', 'Last 7 days', 'Azken 7 egunak', 'Últimos 7 días', 'Darrers 7 dies', '7 derniers jours'],
@@ -588,6 +589,8 @@ const PlatformProgress = (function () {
         if (attrs) Object.keys(attrs).forEach(k => n.setAttribute(k, attrs[k]));
         return n;
     };
+    /** Is the open backend (Postgres) on? Then the learning record exists and the history link is shown. */
+    const historyOn = () => { try { return !!(window.PlatformBackendPg && window.PlatformBackendPg.isActive()); } catch (e) { return false; } };
     const curLang = () => {
         const l = String((window.PlatformI18n && PlatformI18n.currentLanguage) || 'es').slice(0, 2);
         return LANGS.indexOf(l) >= 0 ? l : 'es';
@@ -702,6 +705,8 @@ const PlatformProgress = (function () {
         sum.appendChild(el('h3', null, t.sumTitle));
         sum.appendChild(el('p', 'pg-sum', m.summary));
         if (!teacher) sum.appendChild(el('a', 'pg-go', fmt(t.goPlay, { game: gameName(m.suggestion.gid, lang) }), { href: rootPath + m.suggestion.href }));
+        // learning record (spec 06): only while the open backend is on; the page itself is platform/attempts.js
+        if (!teacher && view && view.history) sum.appendChild(el('a', 'pg-link', t.whatIDid, { href: rootPath + 'historial.html?pid=' + encodeURIComponent(kid.pid) }));
         sec.appendChild(sum);
 
         const win = el('div', 'pg-win');
@@ -804,7 +809,7 @@ const PlatformProgress = (function () {
         const wrap = el('div');
         wrap.appendChild(el('p', 'pg-note', t.devNote));
         const grid = el('div', 'pg-kids');
-        built.forEach(b => grid.appendChild(renderKid(b.k, b.m, lang, t, rootPath, { jm: data.jm[b.k.key] })));
+        built.forEach(b => grid.appendChild(renderKid(b.k, b.m, lang, t, rootPath, { jm: data.jm[b.k.key], history: historyOn() })));
         wrap.appendChild(grid);
         root.replaceChildren(wrap);
     }
