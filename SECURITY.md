@@ -6,7 +6,7 @@ Games Hub is used by children and families. Please report vulnerabilities privat
 
 - Use GitHub private vulnerability reporting: Security tab of this repository, "Report a vulnerability".
 - Do not open a public issue and do not include personal data of real users in the report.
-- TODO (owner): add a monitored email address here and in `security.txt` once decided.
+- Email: endika.fernandezcuesta@gmail.com (temporary personal address; replace with a dedicated security mailbox when one exists, and update `security.txt`).
 
 ## What to expect
 
