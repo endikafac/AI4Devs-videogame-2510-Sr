@@ -17,6 +17,42 @@ const shared = {
   'no-regex-spaces': 'warn', // 1
 };
 
+// SEC-INPUT-03: files that still write HTML strings. The list may only shrink: new code must use
+// textContent or the safe renderer in platform/kit/dom.js. Remove a file here once it is clean.
+const LEGACY_HTML_SINK = [
+  'crossword-EFC/game.js',
+  'englishVerbs-EFC/game.js',
+  'euskera-EFC/game.js',
+  'geoQuiz-EFC/game.js',
+  'giraEncaja-EFC/game.js',
+  'mapas-EFC/game.js',
+  'mathMaster-EFC/achievements.js',
+  'mathMaster-EFC/game.js',
+  'platform/attempts.js',
+  'platform/classes-ui.js',
+  'platform/identity.js',
+  'platform/platform-header.js',
+  'platform/pwa.js',
+  'tablaPeriodica-EFC/assets/js/quiz.js',
+  'tablaPeriodica-EFC/assets/js/site.js',
+  'tableMaster-EFC/game.js',
+  'typingMaster-EFC/game.js',
+  'wordSearch-EFC/game.js',
+];
+
+const securityRules = {
+  'no-eval': 'error',
+  'no-implied-eval': 'error',
+  'no-new-func': 'error',
+  'no-script-url': 'error',
+  'no-restricted-properties': ['error',
+    { property: 'innerHTML', message: 'SEC-INPUT-03: use textContent or platform/kit/dom.js.' },
+    { property: 'outerHTML', message: 'SEC-INPUT-03: use textContent or platform/kit/dom.js.' },
+    { property: 'insertAdjacentHTML', message: 'SEC-INPUT-03: use textContent or platform/kit/dom.js.' },
+    { object: 'document', property: 'write', message: 'SEC-INPUT-03: document.write is forbidden.' },
+  ],
+};
+
 export default [
   {
     ignores: [
@@ -38,7 +74,7 @@ export default [
     // no-undef is off here: classic scripts share globals across <script> tags (Dyn,
     // PlatformI18n, ...), so a per-file check cannot know them. The unit and E2E suites
     // catch undefined names at runtime.
-    rules: { ...shared, 'no-undef': 'off' },
+    rules: { ...shared, ...securityRules, 'no-undef': 'off' },
   },
   {
     files: ['tests/**/*.mjs', 'scripts/**/*.mjs'],
@@ -55,5 +91,9 @@ export default [
     files: ['scripts/**/*.js', 'db/**/*.js'],
     languageOptions: { ecmaVersion: 2023, sourceType: 'commonjs', globals: { ...globals.node } },
     rules: shared,
+  },
+  {
+    files: LEGACY_HTML_SINK,
+    rules: { 'no-restricted-properties': 'off' },
   },
 ];

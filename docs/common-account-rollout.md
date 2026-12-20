@@ -26,11 +26,12 @@ Note: `PolyGo/docs/03-arquitectura-tecnica.md` still describes Supabase; the cod
 - Learning record spec 06: in progress in branch `claude/wt6-record` (migration 0006, mastery and pool modules, attempts client).
 - Jakin-mina popup bridge (temporary).
 
-## Decisions the owner must take before phase 2 (blocking)
-1. Neon: one project for all three apps or one per app. Neon free is 0.5 GB per project; accounts and attempt logs are small, PolyGo content is large. Recommendation: accounts and attempts in one project (schema `core`), PolyGo content in its own project. Verify the free terms at the time.
-2. Single origin: path routes under one host (recommended, free SSO) or a custom domain (about 10 EUR per year). Without one of them the sign-in cannot be shared by cookie and each app needs the token bridge.
-3. Legal: family book process and minors data (GDPR art. 8, parental consent), privacy notice wording. Owner and legal review; the app must not store the family book scan.
-4. Whether PolyGo exercises share the attempt log shape (recommended: yes).
+## Decisions taken by the owner (2026-12-20)
+1. **Neon layout: one project `core` for accounts, children and attempts (schema `core`), one separate project per app for heavy content (PolyGo).** Reasoning: a single identity store gives one sign-in for all apps without syncing users between databases; Neon Free currently lists 100 projects with 1 GB each and a 20 GB combined cap (Neon FAQ, updated Nov 2026; older pages show lower numbers, so verify before launch), so splitting content is free. Supabase free pauses projects after a week without activity, which is bad for a children's app. Risk: when `core` passes 1 GB writes fail, so retention jobs and a 50/80 percent alert are required (security plan S6); attempts carry an `app` column so they can be moved to their own project later.
+2. **No custom domain for now.** Consequence: apps stay on different hosts (Firebase Hosting, GitHub Pages, Vercel), so there is no shared cookie. Sign-in is shared through the token/popup bridge (ADR 0003 pattern, generalised) and each app keeps its own session. Revisit when a domain is bought.
+3. **Children per account:** up to 3 children on the guardian's own declaration. From the 4th, a manual request with family book (or equivalent proof; never stored, only a "verified" flag and date). Allowed above 3 but not unlimited: hard cap 8 (proposal, change in one constant `MAX_CHILDREN_HARD`). Keeps room for a future paid tier. Legal wording still needs the owner/legal review.
+4. **PolyGo shares the attempt log shape:** taken as recommended (yes), not explicitly answered; confirm.
+5. Security contact address and review date: owner agreed to the proposal, but no address was given; `SECURITY.md` carries a placeholder to fill in.
 
 ## Phases, tasks and done criteria
 Every phase ends with lint, unit coverage gate, back-pg, rules or RLS tests, E2E of what was touched, a report, then the owner deploys.

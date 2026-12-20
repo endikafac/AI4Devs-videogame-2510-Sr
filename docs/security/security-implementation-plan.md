@@ -8,9 +8,9 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | Req | State | Evidence or gap |
 | --- | --- | --- |
 | SEC-GOV-01 threat models | GAP | none written. Start with: child login, family and invites, Jakin-mina bridge, learning record |
-| SEC-GOV-03 data classification | GAP | add a table to `docs/legal/` (what is stored per entity, class, retention) |
+| SEC-GOV-03 data classification | PARTIAL | `docs/legal/data-inventory.md` written (2026-12-20); owner and legal review pending |
 | SEC-GOV-04 DPIA-lite | GAP | legal review of minors data and family book is pending (owner) |
-| SEC-GOV-07 SECURITY.md, security.txt | GAP | add both |
+| SEC-GOV-07 SECURITY.md, security.txt | PARTIAL | `SECURITY.md` and `security.txt` (served at `/.well-known/security.txt` by rewrite) done; contact is the GitHub private advisory form, owner must enable it and may add an email |
 | SEC-AUTH-01 adult passwords | N/A | Firebase Auth today (Google); passwords arrive with Neon Auth (phase 2 of `common-account-rollout.md`) |
 | SEC-AUTH-02 MFA for admin and teacher | GAP | needed before classes go live |
 | SEC-AUTH-03 child secret on the server | PARTIAL | server side done and tested in Postgres phase (UC-GH-400..408); production still checks the PIN in the client (Firestore) |
@@ -20,11 +20,11 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-AUTHZ-03 RLS and rules | OK | restrictive policies, key whitelists and size caps (A-02..A-05) |
 | SEC-AUTHZ-04 ids from the session | OK for new SQL | `attempts` rejects `owner_id`, `pid`, `user_id`; check legacy Firestore paths in the review |
 | SEC-AUTHZ-05 server computed points | GAP | audit O-03, points are client reported (bounded by 1e9 and per-write steps) |
-| SEC-INPUT-03 no `innerHTML` with data | PARTIAL | 32 JS files use `innerHTML`; review each, wrap in the safe renderer, add an ESLint rule `no-restricted-properties` for new code |
+| SEC-INPUT-03 no `innerHTML` with data | PARTIAL | ESLint now errors on new `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`; 18 legacy files are allowlisted in `tests/eslint.config.mjs` and the list may only shrink. S3 (clean them) still open |
 | SEC-INPUT-07 postMessage | OK | Jakin-mina bridge checks origin and source (UC-JM-06 tests); add the same test on the Games Hub side |
 | SEC-WEB-01 HSTS | OK | header present |
 | SEC-WEB-02 CSP | PARTIAL | `script-src` still has `'unsafe-inline'` (audit O-04); `style-src` too; no report endpoint |
-| SEC-WEB-03 headers | PARTIAL | present: HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP. Missing: `Cross-Origin-Resource-Policy`, review COOP value against the popup bridge |
+| SEC-WEB-03 headers | OK | HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP and `Cross-Origin-Resource-Policy: same-origin`; asserted by `tests/unit/headers.test.mjs` |
 | SEC-WEB-05 CSRF | N/A | no cookie sessions yet; design it in phase 2 |
 | SEC-WEB-06 third parties | PARTIAL | Google APIs and gstatic are required for sign-in; no ads or analytics on children; document the list |
 | SEC-WEB-07 service worker | PARTIAL | precache is static assets only; add a test that no authenticated response is cached |
@@ -34,7 +34,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-DATA-03 logs without PII | GAP | no server logs yet; define the log policy before phase 2 |
 | SEC-DATA-04 minors | PARTIAL | nickname and avatar only; erasure covers every store (A-06); export screen not built; consent flow under 14 pending legal review |
 | SEC-DATA-05 retention | GAP | no retention job; define for attempts, locks and rate limit rows |
-| SEC-DATA-07 breach runbook | GAP | write `docs/runbooks/incident-response.md` |
+| SEC-DATA-07 breach runbook | PARTIAL | `docs/runbooks/incident-response.md` written; nobody has rehearsed it yet |
 | SEC-SC-01 lockfile | OK | `tests/package-lock.json`; CI uses `npm ci` (verify) |
 | SEC-SC-03 audit and updates | OK | `npm run audit` in CI; Dependabot monthly, grouped, majors ignored |
 | SEC-SC-04 secret scan | OK | gitleaks in CI |
@@ -53,7 +53,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 ## Ordered tasks
 Each task ends with the full verification run and a report; the owner deploys.
 
-**S1: quick wins, no behaviour change (one agent, about half a day)**
+**S1: quick wins, no behaviour change. Items 1, 2, 3, 5 and 6 DONE 2026-12-20; item 4 (CI pinning, gitleaks checksum) still open.**
 1. `SECURITY.md` and `public/.well-known/security.txt` (contact is a decision for the owner, not invented).
 2. `Cross-Origin-Resource-Policy: same-origin` and review COOP against the Jakin-mina popup; header test `tests/unit/headers.test.mjs` that reads `firebase.json` and asserts every SEC-WEB-03 header and that the CSP has no `unsafe-eval`.
 3. ESLint rules for new code: `no-eval`, `no-implied-eval`, `no-new-func`, `no-restricted-properties` on `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` with an allowlist file for the 32 legacy uses (so the count can only go down); `eslint-plugin-security` rules on high-signal checks only.
