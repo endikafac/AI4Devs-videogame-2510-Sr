@@ -95,7 +95,7 @@ test('U-INT local copy: stored per profile, sanitized on read, removed when empt
 });
 
 // ------------------------------------------------------------------ hub mapping
-const hubSrc = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const hubSrc = fs.readFileSync(path.join(root, 'index.init.js'), 'utf8');
 const GAMES = [...hubSrc.matchAll(/\{ id: '(\w+)',\s+href: '([^']+)',\s+cat: '(\w+)',\s+aud: '([^']+)'[^}]*?(?:icon: ([^,]+),)?\s*(?:title: '([^']+)')?/g)]
   .map(m => ({ id: m[1], href: m[2], cat: m[3], aud: m[4], icon: m[5], title: m[6] }));
 

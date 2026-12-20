@@ -32,13 +32,13 @@
 
         <!-- Mode selector -->
         <div class="eu-mode-cards">
-            <button class="eu-mode-card" data-mode="grammar" onclick="EuskeraGame.showMode('grammar')"
+            <button class="eu-mode-card" data-mode="grammar" data-act="showMode" data-arg="grammar"
                 aria-label="Modo Gramática: Aprende el sistema Nor-Nori-Nork">
                 <span class="eu-mode-icon">🧠</span>
                 <h2>Gramática</h2>
                 <p>Aprende el sistema Nor-Nori-Nork</p>
             </button>
-            <button class="eu-mode-card" data-mode="vocabulary" onclick="EuskeraGame.showMode('vocabulary')"
+            <button class="eu-mode-card" data-mode="vocabulary" data-act="showMode" data-arg="vocabulary"
                 aria-label="Modo Vocabulario: Aprende palabras por temas">
                 <span class="eu-mode-icon">📚</span>
                 <h2>Vocabulario</h2>
@@ -176,12 +176,8 @@
 <script src="../platform/juice.js"></script>
 <script src="dyn.js"></script>
 <script src="game.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    PlatformHeader.init({ gameName: 'Nor-Nori-Nork', gameIcon: '🏔️', rootPath: '../' });
-    EuskeraGame.init();
-});
-</script>
+<script src="../platform/kit/actions.js"></script>
+<script src="index.init.js"></script>
     <script src="../platform/register-sw.js"></script>
 </body>
 </html>

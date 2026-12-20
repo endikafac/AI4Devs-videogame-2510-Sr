@@ -20,6 +20,12 @@ const shared = {
 // SEC-INPUT-03: files that still write HTML strings. The list may only shrink: new code must use
 // textContent or the safe renderer in platform/kit/dom.js. Remove a file here once it is clean.
 const LEGACY_HTML_SINK = [
+  'entrar.init.js',
+  'index.init.js',
+  'platform/achievements.init.js',
+  'platform/admin-stats.init.js',
+  'platform/stats.init.js',
+  // moved out of inline <script> blocks on 2026-12-20 (S2); same debt as above
   'crossword-EFC/game.js',
   'englishVerbs-EFC/game.js',
   'euskera-EFC/game.js',

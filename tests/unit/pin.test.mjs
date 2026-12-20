@@ -202,7 +202,7 @@ test('U-PROFILES-FORYOU: the adult row has word search, crosswords, reading, mem
 });
 
 test('U-PROFILES-HUB: the hub catalogue gives every Para ti game an adult audience', () => {
-  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(root, 'index.init.js'), 'utf8');
   const P = pp();
   for (const id of P.FOR_YOU) {
     const m = html.match(new RegExp("id: '" + id + "',[^\\n]*aud: '([^']+)'"));

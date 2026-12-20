@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.34.0';
+const CACHE_VERSION = 'v1.35.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -31,6 +31,7 @@ const PRECACHE_ASSETS = [
     '/platform/identity.js',
     '/platform/pwa.js',
     '/offline.html',
+    '/offline.init.js',
     '/ordenaFrase-EFC/index.html',
     '/ordenaFrase-EFC/styles.css',
     '/ordenaFrase-EFC/data.js',

@@ -144,7 +144,7 @@ const EnglishVerbsGame = (() => {
 
     function ttsBtn(v) {
         const label = t('listen') + ': ' + v.infinitive;
-        return `<button class="ev-tts-row-btn" onclick="EnglishVerbsGame.speakVerb('${v.audio_text.replace(/'/g, "\\'")}')" title="${label}" aria-label="${label}">🔊</button>`;
+        return `<button class="ev-tts-row-btn" data-act="speakVerb" data-arg="${v.audio_text}" title="${label}" aria-label="${label}">🔊</button>`;
     }
 
     function renderVerbTable() {
@@ -215,9 +215,9 @@ const EnglishVerbsGame = (() => {
                 <div class="ev-group-card-actions">
                     <button class="ev-btn ev-btn-secondary ev-btn-sm"
                         id="ev-group-verbs-btn-${groupId}"
-                        onclick="EnglishVerbsGame.toggleGroupVerbs('${group}')">${t('viewVerbs')}</button>
+                        data-act="toggleGroupVerbs" data-arg="${group}">${t('viewVerbs')}</button>
                     <button class="ev-btn ev-btn-primary ev-btn-sm"
-                        onclick="EnglishVerbsGame.startGroupPractice('${group}')">${t('practice')}</button>
+                        data-act="startGroupPractice" data-arg="${group}">${t('practice')}</button>
                 </div>
                 <div class="ev-group-verb-list" id="ev-group-verbs-${groupId}" hidden>
                     <div class="ev-table-scroll">
@@ -275,7 +275,7 @@ const EnglishVerbsGame = (() => {
             return `<div role="listitem">
                 <button class="ev-level-btn${isUnlocked ? ' unlocked' : ''}"
                     ${isUnlocked
-                        ? `onclick="EnglishVerbsGame.startLevel(${lvl.id})"`
+                        ? `data-act="startLevel" data-num data-arg="${lvl.id}"`
                         : 'disabled aria-disabled="true"'}
                     aria-label="${t('levelWord')} ${lvl.id}: ${typeLabels[lvl.type]}${!isUnlocked ? '. ' + t('locked') : ''}">
                     <div class="ev-level-icon">${typeIcons[lvl.type]}</div>
@@ -489,10 +489,10 @@ const EnglishVerbsGame = (() => {
         if (ex.type === 'order' && typeof EVDyn !== 'undefined') { EVDyn.renderOrder(ex, current, total); return; }
 
         const optionsHtml = ex.options.map((opt, i) =>
-            `<button class="ev-option-btn" onclick="EnglishVerbsGame.handleGroupPracticeQ('${encodeURIComponent(opt)}')"><kbd class="ev-key" aria-hidden="true">${i + 1}</kbd><span>${opt}</span></button>`
+            `<button class="ev-option-btn" data-act="handleGroupPracticeQ" data-arg="${encodeURIComponent(opt)}"><kbd class="ev-key" aria-hidden="true">${i + 1}</kbd><span>${opt}</span></button>`
         ).join('');
         const audioBtn = ex.audio
-            ? `<button class="ev-tts-btn ev-tts-big" id="ev-tts-q-btn" onclick="EnglishVerbsGame.speakVerb('${ex.audio}')">${t('listenBtn')}</button>`
+            ? `<button class="ev-tts-btn ev-tts-big" id="ev-tts-q-btn" data-act="speakVerb" data-arg="${ex.audio}">${t('listenBtn')}</button>`
             : '';
 
         $('ev-question-area').innerHTML = `
@@ -616,10 +616,10 @@ const EnglishVerbsGame = (() => {
         const rightShuffled = Rnd.shuffled(round.right);
 
         const leftHtml = round.left.map(w =>
-            `<button class="ev-match-item" id="ev-left-${w}" onclick="EnglishVerbsGame.selectLeft('${w}')">${w}</button>`
+            `<button class="ev-match-item" id="ev-left-${w}" data-act="selectLeft" data-arg="${w}">${w}</button>`
         ).join('');
         const rightHtml = rightShuffled.map(w =>
-            `<button class="ev-match-item" id="ev-right-${w}" onclick="EnglishVerbsGame.selectRight('${w}')">${w}</button>`
+            `<button class="ev-match-item" id="ev-right-${w}" data-act="selectRight" data-arg="${w}">${w}</button>`
         ).join('');
 
         $('ev-question-area').innerHTML = `
@@ -720,7 +720,7 @@ const EnglishVerbsGame = (() => {
                 </div>
                 <p class="ev-translation">${ex.translation}</p>
             </div>
-            <button class="ev-btn ev-btn-primary" id="ev-submit-btn" onclick="EnglishVerbsGame.handleFillBlank()">${t('check')}</button>`;
+            <button class="ev-btn ev-btn-primary" id="ev-submit-btn" data-act="handleFillBlank">${t('check')}</button>`;
 
         const inp = $('ev-fill-input');
         if (inp) {
@@ -779,7 +779,7 @@ const EnglishVerbsGame = (() => {
 
         const isFirstQ = state.questionIndex === 0;
         const optionsHtml = q.options.map((opt, i) =>
-            `<button class="ev-option-btn" onclick="EnglishVerbsGame.handleAudioQ('${encodeURIComponent(opt)}')"><kbd class="ev-key" aria-hidden="true">${i + 1}</kbd><span>${opt}</span></button>`
+            `<button class="ev-option-btn" data-act="handleAudioQ" data-arg="${encodeURIComponent(opt)}"><kbd class="ev-key" aria-hidden="true">${i + 1}</kbd><span>${opt}</span></button>`
         ).join('');
 
         $('ev-question-area').innerHTML = `
@@ -787,7 +787,7 @@ const EnglishVerbsGame = (() => {
             <div class="ev-story-card">
                 <div class="ev-story-header">
                     <h3>${story.title}</h3>
-                    <button class="ev-tts-btn" id="ev-tts-story-btn" onclick="EnglishVerbsGame.listenStory()">
+                    <button class="ev-tts-btn" id="ev-tts-story-btn" data-act="listenStory">
                         ${t('listenBtn')}
                     </button>
                 </div>
@@ -931,7 +931,7 @@ const EnglishVerbsGame = (() => {
                 .map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
             sel.value = prev;
         }
-        grid.innerHTML = MODE_KINDS.map(k => `<button class="ev-mode-card" onclick="EnglishVerbsGame.startMode('${k}')">
+        grid.innerHTML = MODE_KINDS.map(k => `<button class="ev-mode-card" data-act="startMode" data-arg="${k}">
             <span class="ev-mode-ico">${MODE_ICONS[k]}</span><span class="ev-mode-name">${t('mode_' + k)}</span><span class="ev-mode-desc">${t('mode_' + k + '_d')}</span></button>`).join('');
     }
 
@@ -947,7 +947,7 @@ const EnglishVerbsGame = (() => {
                     <input class="ev-fill-input" id="ev-type-2" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="___">
                 </div>
             </div>
-            <button class="ev-btn ev-btn-primary" id="ev-submit-btn" onclick="EnglishVerbsGame.handleGenType()">${t('check')}</button>`;
+            <button class="ev-btn ev-btn-primary" id="ev-submit-btn" data-act="handleGenType">${t('check')}</button>`;
         const i1 = $('ev-type-1'), i2 = $('ev-type-2');
         if (i1) i1.focus();
         i1?.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); i2?.focus(); } });

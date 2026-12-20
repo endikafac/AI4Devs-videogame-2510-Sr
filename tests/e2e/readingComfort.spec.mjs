@@ -166,6 +166,8 @@ test.describe('accessibility and layout with the setting on', () => {
 
   test('UC-GH-331 screenshot of the hub with the setting off and on', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
+    // The hub's daily challenge depends on the date; pin it so the snapshot does not change every day.
+    await page.clock.setFixedTime(new Date('2026-12-19T10:00:00'));
     await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' });
     await page.addInitScript(() => { try { localStorage.setItem('games_hub_theme', 'light'); } catch { /* storage blocked */ } });
     await open(page, 'index.html');

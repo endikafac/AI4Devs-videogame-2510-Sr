@@ -215,7 +215,7 @@ const EuskeraGame = (() => {
             const label = typeLabels[lvl.type] ? typeLabels[lvl.type](lvl.id) : `Nivel ${lvl.id}`;
             return `<div role="listitem">
                 <button class="eu-level-btn${isUnlocked ? ' unlocked' : ''}"
-                    ${isUnlocked ? `onclick="EuskeraGame.startLevel(${lvl.id})"` : 'disabled aria-disabled="true"'}
+                    ${isUnlocked ? `data-act="startLevel" data-num data-arg="${lvl.id}"` : 'disabled aria-disabled="true"'}
                     aria-label="Nivel ${lvl.id}: ${label}${!isUnlocked ? '. Bloqueado' : ''}">
                     <div class="eu-level-num">${lvl.id}</div>
                     <div class="eu-level-type">${label}</div>
@@ -233,13 +233,13 @@ const EuskeraGame = (() => {
 
         const topicsHtml = EUSKERA_MODULE.vocabulary_topics.map(topic => `
             <div class="eu-topic-card">
-                <button class="eu-topic-card-btn" onclick="EuskeraGame.showTopicWords('${topic.id}')"
+                <button class="eu-topic-card-btn" data-act="showTopicWords" data-arg="${topic.id}"
                     aria-label="Ver palabras de ${topic.label}">
                     <span class="eu-topic-label">${topic.label}</span>
                     <span class="eu-topic-count">${topic.words.length} palabras</span>
                 </button>
                 <button class="eu-topic-quiz-btn eu-btn eu-btn-primary"
-                    onclick="EuskeraGame.startVocabQuiz('${topic.id}')"
+                    data-act="startVocabQuiz" data-arg="${topic.id}"
                     aria-label="Quiz de ${topic.label}">
                     Quiz
                 </button>
@@ -260,7 +260,7 @@ const EuskeraGame = (() => {
         if (!wordsPanel) return;
 
         const chipsHtml = topic.words.map(w => `
-            <button class="eu-vocab-chip" onclick="EuskeraGame.speakWord('${w.audio_text}')"
+            <button class="eu-vocab-chip" data-act="speakWord" data-arg="${w.audio_text}"
                 title="${w.es}" aria-label="${w.eu}: ${w.es}">
                 <span class="eu-tts-icon">🔊</span>
                 <span class="eu-vocab-eu">${w.eu}</span>
@@ -271,7 +271,7 @@ const EuskeraGame = (() => {
             <div class="eu-topic-words-header">
                 <span class="eu-topic-words-title">${topic.label}</span>
                 <button class="eu-btn eu-btn-primary eu-topic-practice-btn"
-                    onclick="EuskeraGame.startVocabQuiz('${topic.id}')">
+                    data-act="startVocabQuiz" data-arg="${topic.id}">
                     Practicar
                 </button>
             </div>
@@ -329,14 +329,14 @@ const EuskeraGame = (() => {
         hide($('eu-next-btn'));
 
         const optionsHtml = q.options.map(opt =>
-            `<button class="eu-option-btn" onclick="EuskeraGame.handleVocabMCQ('${encodeURIComponent(opt)}')">${opt}</button>`
+            `<button class="eu-option-btn" data-act="handleVocabMCQ" data-arg="${encodeURIComponent(opt)}">${opt}</button>`
         ).join('');
 
         $('eu-question-area').innerHTML = `
             <div class="eu-question-card">
                 <p class="eu-question-label">¿Qué significa en español?</p>
                 <p class="eu-sentence eu-vocab-word-big">${q.eu}</p>
-                <button class="eu-tts-btn eu-vocab-tts" onclick="EuskeraGame.speakWord('${q.eu}')" style="margin-top:0.5rem">
+                <button class="eu-tts-btn eu-vocab-tts" data-act="speakWord" data-arg="${q.eu}" style="margin-top:0.5rem">
                     🔊 Escuchar
                 </button>
             </div>
@@ -587,7 +587,7 @@ const EuskeraGame = (() => {
             <span class="eu-analysis-tag">NORI: ${ex.analysis.nori}</span>
             <span class="eu-analysis-tag">NORK: ${ex.analysis.nork}</span>`;
         const optionsHtml = ex.options.map(opt =>
-            `<button class="eu-option-btn" onclick="EuskeraGame.handleMCQ('${encodeURIComponent(opt)}')">${opt}</button>`
+            `<button class="eu-option-btn" data-act="handleMCQ" data-arg="${encodeURIComponent(opt)}">${opt}</button>`
         ).join('');
         $('eu-question-area').innerHTML = `
             <div class="eu-question-card">
@@ -634,7 +634,7 @@ const EuskeraGame = (() => {
                 <p class="eu-hint">💡 ${ex.hint}</p>
                 <p class="eu-translation">${ex.translation}</p>
             </div>
-            <button class="eu-btn eu-btn-primary" id="eu-submit-btn" onclick="EuskeraGame.handleFillBlank()">Comprobar</button>`;
+            <button class="eu-btn eu-btn-primary" id="eu-submit-btn" data-act="handleFillBlank">Comprobar</button>`;
         const inp = $('eu-fill-input');
         if (inp) {
             inp.focus();
@@ -676,13 +676,13 @@ const EuskeraGame = (() => {
         }
         const isFirstQ = state.passageQIndex === 0;
         const optionsHtml = q.options.map(opt =>
-            `<button class="eu-option-btn" onclick="EuskeraGame.handleListening('${encodeURIComponent(opt)}')">${opt}</button>`
+            `<button class="eu-option-btn" data-act="handleListening" data-arg="${encodeURIComponent(opt)}">${opt}</button>`
         ).join('');
 
         $('eu-question-area').innerHTML = `
             ${isFirstQ ? `
             <div class="eu-passage-card">
-                <button class="eu-tts-btn" id="eu-tts-passage-btn" onclick="EuskeraGame.listenPassage()">
+                <button class="eu-tts-btn" id="eu-tts-passage-btn" data-act="listenPassage">
                     🔊 Escuchar texto
                 </button>
                 <p id="eu-passage-text">${passage.audio_text}</p>
