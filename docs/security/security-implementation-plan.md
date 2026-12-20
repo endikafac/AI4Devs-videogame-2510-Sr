@@ -20,10 +20,10 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-AUTHZ-03 RLS and rules | OK | restrictive policies, key whitelists and size caps (A-02..A-05) |
 | SEC-AUTHZ-04 ids from the session | OK for new SQL | `attempts` rejects `owner_id`, `pid`, `user_id`; check legacy Firestore paths in the review |
 | SEC-AUTHZ-05 server computed points | GAP | audit O-03, points are client reported (bounded by 1e9 and per-write steps) |
-| SEC-INPUT-03 no `innerHTML` with data | PARTIAL | ESLint now errors on new `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`; 18 legacy files are allowlisted in `tests/eslint.config.mjs` and the list may only shrink. S3 (clean them) still open |
+| SEC-INPUT-03 no `innerHTML` with data | PARTIAL | ESLint now errors on new `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval`, `new Function`; 23 legacy files are allowlisted (18 plus 5 `*.init.js` moved out of inline scripts) in `tests/eslint.config.mjs` and the list may only shrink. S3 (clean them) still open |
 | SEC-INPUT-07 postMessage | OK | Jakin-mina bridge checks origin and source (UC-JM-06 tests); add the same test on the Games Hub side |
 | SEC-WEB-01 HSTS | OK | header present |
-| SEC-WEB-02 CSP | PARTIAL | `script-src` still has `'unsafe-inline'` (audit O-04); `style-src` too; no report endpoint |
+| SEC-WEB-02 CSP | PARTIAL | `script-src` has no `unsafe-inline` since 2026-12-21 (ADR 0006, enforced by `tests/unit/csp-inline.test.mjs` and the E2E server that sends the real headers); `style-src` still has it; no report endpoint |
 | SEC-WEB-03 headers | OK | HSTS, nosniff, X-Frame-Options, Referrer-Policy, Permissions-Policy, COOP and `Cross-Origin-Resource-Policy: same-origin`; asserted by `tests/unit/headers.test.mjs` |
 | SEC-WEB-05 CSRF | N/A | no cookie sessions yet; design it in phase 2 |
 | SEC-WEB-06 third parties | PARTIAL | Google APIs and gstatic are required for sign-in; no ads or analytics on children; document the list |
@@ -61,7 +61,7 @@ Each task ends with the full verification run and a report; the owner deploys.
 5. Data classification table and retention proposal in `docs/legal/data-inventory.md`.
 6. `docs/runbooks/incident-response.md` (SEC-DATA-07, SEC-OPS-04) with the 72 hour rule, who decides, revoke and rotate steps.
 
-**S2: CSP without `unsafe-inline` (audit O-04, one agent, needs an ADR first)**
+**S2: CSP without `unsafe-inline` for scripts. DONE 2026-12-21 (ADR 0006); styles still open.**
 Move the inline scripts of every page to files, then switch to hashes or nonces; start with `Content-Security-Policy-Report-Only` plus a report endpoint for one release; Playwright test asserts zero CSP violations on every page and axe stays green. Styles: move inline styles to classes where feasible, else hash.
 
 **S3: `innerHTML` review (SEC-INPUT-03)**
