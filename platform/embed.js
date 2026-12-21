@@ -23,7 +23,7 @@
         'https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js',
         'https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js',
         P + 'firebase-config.js', P + 'i18n-platform.js', P + 'auth.js', P + 'firestore.js',
-        P + 'identity.js', P + 'platform-header.js', P + 'analytics.js'
+        P + 'kit/dom.js', P + 'identity.js', P + 'platform-header.js', P + 'analytics.js'
     ];
 
     function next(i) {

@@ -41,17 +41,17 @@ async function renderStats(uid) {
             stats = await PlatformFirestore.getGameStats(uid, gid).catch(() => null);
         }
         if (!stats || stats.totalGames === 0) continue;
-        totalGames += stats.totalGames || 0;
+        totalGames += Number(stats.totalGames) || 0;
         totalPoints += 0; // from profile
-        totalTime += stats.totalTime || 0;
+        totalTime += Number(stats.totalTime) || 0;
 
         perGameHtml += `<div class="stats-section">
             <div class="stats-section-title">${label.icon} ${label.name}</div>
             <div class="stats-grid">
-                <div class="stat-card"><div class="stat-card-val">${stats.totalGames}</div><div class="stat-card-lbl">Partidas</div></div>
-                <div class="stat-card"><div class="stat-card-val">${stats.totalCorrect || 0}</div><div class="stat-card-lbl">Correctas</div></div>
-                <div class="stat-card"><div class="stat-card-val">${stats.bestStreak || 0}</div><div class="stat-card-lbl">Mejor racha</div></div>
-                <div class="stat-card"><div class="stat-card-val">${formatTime(stats.totalTime || 0)}</div><div class="stat-card-lbl">Tiempo total</div></div>
+                <div class="stat-card"><div class="stat-card-val">${Number(stats.totalGames) || 0}</div><div class="stat-card-lbl">Partidas</div></div>
+                <div class="stat-card"><div class="stat-card-val">${Number(stats.totalCorrect) || 0}</div><div class="stat-card-lbl">Correctas</div></div>
+                <div class="stat-card"><div class="stat-card-val">${Number(stats.bestStreak) || 0}</div><div class="stat-card-lbl">Mejor racha</div></div>
+                <div class="stat-card"><div class="stat-card-val">${formatTime(Number(stats.totalTime) || 0)}</div><div class="stat-card-lbl">Tiempo total</div></div>
             </div>
         </div>`;
     }

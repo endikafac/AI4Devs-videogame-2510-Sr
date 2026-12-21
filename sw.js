@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.35.0';
+const CACHE_VERSION = 'v1.36.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -26,6 +26,7 @@ const PRECACHE_ASSETS = [
     '/progreso.html',
     '/platform/juice.js',
     '/platform/kit/random.js',
+    '/platform/kit/dom.js',
     '/platform/kit/syllables.js',
     '/platform/reading-comfort.js',
     '/platform/identity.js',

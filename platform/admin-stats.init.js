@@ -1,6 +1,6 @@
 (function () {
     const $ = id => document.getElementById(id);
-    const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const esc = Dom.esc;
     const pad = n => String(n).padStart(2, '0');
     const dkey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
 
@@ -31,7 +31,7 @@
         $('ad-body').innerHTML =
             '<div class="kpis"><div class="kpi"><b>' + a.visits + '</b><span>Entradas</span></div><div class="kpi"><b>' + a.uniq + '</b><span>Visitantes únicos (dispositivo/día)</span></div>' +
             '<div class="kpi"><b>' + a.logged + '</b><span>Con cuenta</span></div><div class="kpi"><b>' + (a.visits - a.logged) + '</b><span>Invitados</span></div></div>' +
-            '<div class="panel"><h2>Entradas por día</h2><div class="bars">' + keys.map(k => '<i title="' + k + ': ' + (a.days[k] || 0) + '" style="height:' + Math.round((a.days[k] || 0) / dmax * 100) + '%"></i>').join('') + '</div>' +
+            '<div class="panel"><h2>Entradas por día</h2><div class="bars">' + keys.map(k => '<i title="' + esc(k) + ': ' + (a.days[k] || 0) + '" style="height:' + Math.round((a.days[k] || 0) / dmax * 100) + '%"></i>').join('') + '</div>' +
             '<div class="bars-x">' + keys.map(k => '<span>' + k.slice(8) + '</span>').join('') + '</div></div>' +
             '<div class="panel"><h2>Horas con más actividad</h2><div class="bars">' + a.hours.map((v, h) => '<i title="' + h + ' h: ' + v + '" style="height:' + Math.round(v / hmax * 100) + '%"></i>').join('') + '</div>' +
             '<div class="bars-x">' + a.hours.map((v, h) => '<span>' + h + '</span>').join('') + '</div></div>' +

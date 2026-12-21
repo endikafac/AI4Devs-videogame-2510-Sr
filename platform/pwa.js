@@ -59,10 +59,21 @@
         var r = document.createElement('div');
         r.className = 'platform-settings-row';
         r.id = 'platform-install-row';
+        var label = document.createElement('span');
         if (deferred) {
-            r.innerHTML = '<span>' + s[0] + '</span><button class="platform-install-btn" id="platform-install-btn" type="button">' + s[1] + '</button>';
+            label.textContent = s[0];
+            var install = document.createElement('button');
+            install.className = 'platform-install-btn';
+            install.id = 'platform-install-btn';
+            install.type = 'button';
+            install.textContent = s[1];
+            r.appendChild(label);
+            r.appendChild(install);
         } else {
-            r.innerHTML = '<span style="font-size:.85rem;line-height:1.35">' + s[2] + '</span>';
+            label.style.fontSize = '.85rem';
+            label.style.lineHeight = '1.35';
+            label.textContent = s[2];
+            r.appendChild(label);
         }
         panel.appendChild(r);
         var b = r.querySelector('button');

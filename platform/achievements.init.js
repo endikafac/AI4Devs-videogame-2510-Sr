@@ -26,7 +26,7 @@ async function renderAchievements(unlockedIds) {
         const count = defs.filter(d => unlockedIds.includes(d.id)).length;
 
         html += `<div class="ach-section">
-            <div class="ach-section-title">${label} (${count}/${defs.length})</div>
+            <div class="ach-section-title">${Dom.esc(label)} (${count}/${defs.length})</div>
             <div class="ach-grid">`;
 
         for (const def of defs) {
@@ -35,12 +35,12 @@ async function renderAchievements(unlockedIds) {
             const rarityColor = PlatformAchievements.RARITY_COLOR[def.rarity];
             const rarityName = PlatformAchievements.RARITY_NAME[def.rarity]?.[lang] || def.rarity;
             html += `
-                <div class="ach-card ${unlocked ? 'unlocked' : 'locked'}" style="--rarity-color:${rarityColor}">
+                <div class="ach-card ${unlocked ? 'unlocked' : 'locked'}" style="--rarity-color:${Dom.esc(rarityColor)}">
                     <div class="ach-icon">${unlocked ? def.icon : '🔒'}</div>
                     <div class="ach-info">
-                        <div class="ach-name">${localized.name}</div>
-                        <div class="ach-desc">${localized.desc}</div>
-                        <div class="ach-rarity" style="color:${rarityColor};border-color:${rarityColor}">${rarityName}</div>
+                        <div class="ach-name">${Dom.esc(localized.name)}</div>
+                        <div class="ach-desc">${Dom.esc(localized.desc)}</div>
+                        <div class="ach-rarity" style="color:${Dom.esc(rarityColor)};border-color:${Dom.esc(rarityColor)}">${Dom.esc(rarityName)}</div>
                         ${unlocked ? `<div class="ach-progress">✓ ${lang === 'en' ? 'Unlocked' : lang === 'eu' ? 'Desblokeatuta' : 'Desbloqueado'}</div>` : ''}
                     </div>
                 </div>`;

@@ -187,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const dailyGame = () => pool()[dayNum(today()) % pool().length];
     const state = { q: '', aud: store.get('games_hub_f_aud') || 'all', cat: store.get('games_hub_f_cat') || 'all', profile: null, mode: 'guest' };
     const sess = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = Dom.esc;
     const $ = id => document.getElementById(id);
 
     // ── Render ──────────────────────────────────────────────────────────────
@@ -249,14 +249,14 @@ document.addEventListener('DOMContentLoaded', () => {
         $('hub-sub').textContent = t.sub;
         $('hub-privacy').textContent = t.privacy;
         if (p && p.username) {
-            const xp = p.xp || 0;
+            const xp = Number(p.xp) || 0;
             const level = PlatformFirestore.levelFromXP(xp);
             const th = PlatformFirestore.XP_THRESHOLDS || [];
             const cur = th[level] ?? 0, next = th[level + 1];
             const pct = next ? Math.max(0, Math.min(100, Math.round(((xp - cur) / (next - cur)) * 100))) : 100;
             $('hub-me').innerHTML = `<div class="hub-me-avatar" aria-hidden="true">${esc(p.avatar || '🙂')}</div>
                 <div class="hub-me-info"><div class="hub-me-name">${esc(p.username)}</div>
-                <div class="hub-me-meta">${esc(t.level)} ${level} · ${xp} ${esc(t.xp)} · ⭐ ${(p.totalPoints || 0).toLocaleString()}</div>
+                <div class="hub-me-meta">${esc(t.level)} ${level} · ${xp} ${esc(t.xp)} · ⭐ ${(Number(p.totalPoints) || 0).toLocaleString()}</div>
                 <div class="hub-xp" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div></div>`;
         } else {
             $('hub-me').innerHTML = `<div class="hub-me-avatar" aria-hidden="true">👋</div>

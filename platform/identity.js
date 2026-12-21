@@ -128,15 +128,14 @@ const PlatformIdentity = {
     showSetup(profile, rootPath = '../') {
         return new Promise(resolve => {
             const t = k => this._t(k);
-            const esc = v => String(v ?? '').replace(/[&<>"']/g,
-                c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const esc = Dom.esc;
             const wrap = document.createElement('div');
             wrap.className = 'pid-overlay';
             wrap.innerHTML = `
               <div class="pid-modal" role="dialog" aria-modal="true" aria-labelledby="pid-title">
                 <h2 id="pid-title">${t('title')}</h2>
                 <label class="pid-check"><input type="checkbox" id="pid-consent">
-                  <span>${t('guardian').replace('{p}', rootPath)}</span></label>
+                  <span>${t('guardian').replace('{p}', esc(rootPath))}</span></label>
                 <label for="pid-nick">${t('nick')}</label>
                 <input id="pid-nick" maxlength="16" autocomplete="off" autocapitalize="off" spellcheck="false"
                        value="${esc(profile && profile.nicknameKey ? profile.username : '')}">
@@ -667,7 +666,7 @@ const PlatformIdentity = {
     /** Who is playing? Lists the adult, the children and the children of the families this user belongs to. Reloads the page on change. */
     async showPlayers(uid, profile) {
         const t = k => this._t(k);
-        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const esc = Dom.esc;
         const P = PlatformFirestore;
         const wrap = document.createElement('div');
         wrap.className = 'pid-overlay';

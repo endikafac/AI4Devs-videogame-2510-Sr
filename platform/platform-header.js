@@ -7,8 +7,7 @@
  */
 
 /** Escape text for safe HTML interpolation (XSS protection). */
-const escHtml = v => String(v ?? '').replace(/[&<>"']/g,
-    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escHtml = Dom.esc; // platform/kit/dom.js must load first
 /** Only allow https avatar URLs. */
 const safeUrl = v => /^https:\/\//i.test(v || '') ? escHtml(v) : '';
 
@@ -66,7 +65,7 @@ const PlatformHeader = {
 
                 <!-- Brand -->
                 <div class="platform-brand">
-                    <a href="${root}index.html" class="platform-logo" aria-label="${t('platformName')} – ${t('home')}">
+                    <a href="${escHtml(root)}index.html" class="platform-logo" aria-label="${t('platformName')} – ${t('home')}">
                         <span class="platform-logo-icon" aria-hidden="true">🎮</span>
                         <span class="platform-logo-text">${t('platformName')}</span>
                     </a>
@@ -74,7 +73,7 @@ const PlatformHeader = {
                     <div class="platform-breadcrumb" aria-hidden="true">
                         <span class="platform-breadcrumb-sep">›</span>
                         <span class="platform-game-name" id="platform-game-name">
-                            ${this._opts.gameIcon ? `${this._opts.gameIcon} ` : ''}${this._opts.gameName}
+                            ${this._opts.gameIcon ? `${escHtml(this._opts.gameIcon)} ` : ''}${escHtml(this._opts.gameName)}
                         </span>
                     </div>` : ''}
                 </div>
@@ -242,13 +241,13 @@ const PlatformHeader = {
 
         if (u) {
             const level    = PlatformFirestore.levelFromXP(u.xp || 0);
-            const lvlName  = PlatformI18n.getLevelName(level);
+            const lvlName  = escHtml(PlatformI18n.getLevelName(level));
             const initials = escHtml(u.avatar || (u.username || '?').charAt(0).toUpperCase());
             const avatar   = safeUrl(u.photoURL)
                 ? `<img src="${safeUrl(u.photoURL)}" referrerpolicy="no-referrer" alt="" aria-hidden="true">`
                 : `<span aria-hidden="true">${initials}</span>`;
 
-            const pts = (u.totalPoints || 0).toLocaleString();
+            const pts = (Number(u.totalPoints) || 0).toLocaleString();
             const switchBtn = window.GamesHubDB ? `
                 <button class="platform-switch-btn" id="platform-switch-btn" type="button"
                         aria-label="${t('pickSwitch')}" title="${t('pickSwitch')}">
@@ -273,7 +272,7 @@ const PlatformHeader = {
             const next = /^[\w\-./]+(\?[\w=&\-]*)?$/.test(here) && !/entrar\.html/.test(here) ? '?next=' + encodeURIComponent(here) : '';
             area.innerHTML = `
                 <a class="platform-signin-btn" id="platform-signin-btn"
-                   href="${this._opts.rootPath}entrar.html${next}"
+                   href="${escHtml(this._opts.rootPath)}entrar.html${escHtml(next)}"
                    aria-label="${t('signInWithGoogle')}">
                     ${this._googleIcon()}
                     <span class="platform-signin-text">${t('enter')}</span>
@@ -293,20 +292,20 @@ const PlatformHeader = {
                 <div class="platform-dropdown-username">${escHtml(u.avatar || '')} ${escHtml(u.username || t('guest'))}</div>
                 <div class="platform-dropdown-email">${escHtml(u.email)}</div>
                 <div class="platform-dropdown-xp">
-                    ${t('level')} ${level}: ${lvlName} · ${u.xp || 0} XP
-                    ${xpNext > 0 ? `<span style="color:var(--text-muted)"> (+${xpNext} → next)</span>` : ''}
+                    ${t('level')} ${level}: ${lvlName} · ${Number(u.xp) || 0} XP
+                    ${xpNext > 0 ? `<span style="color:var(--text-muted)"> (+${Number(xpNext) || 0} → next)</span>` : ''}
                 </div>
             </div>
             ${window.GamesHubDB ? `<button class="platform-dropdown-item" id="pd-players" role="menuitem">
                 <span aria-hidden="true">👨‍👩‍👧</span> ${t('players')}
             </button>` : ''}
-            <a class="platform-dropdown-item" href="${root}platform/stats.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/stats.html" role="menuitem">
                 <span aria-hidden="true">📊</span> Estadísticas
             </a>
-            <a class="platform-dropdown-item" href="${root}platform/achievements.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/achievements.html" role="menuitem">
                 <span aria-hidden="true">🏆</span> ${t('achievements')}
             </a>
-            <a class="platform-dropdown-item" href="${root}platform/privacy.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/privacy.html" role="menuitem">
                 <span aria-hidden="true">🔒</span> ${t('privacy')}
             </a>
             <button class="platform-dropdown-item" id="pd-signout" role="menuitem">
@@ -354,7 +353,7 @@ const PlatformHeader = {
         menu.innerHTML = games.map(g => {
             const isCurrent = currentPath.includes(g.key) ||
                 (g.key === '/index.html' && (currentPath.endsWith('/') || currentPath.endsWith('/index.html')) && !currentPath.includes('-EFC') && !currentPath.includes('-EHS'));
-            return `<a href="${g.href}" class="platform-game-link${isCurrent ? ' current' : ''}" role="menuitem">
+            return `<a href="${escHtml(g.href)}" class="platform-game-link${isCurrent ? ' current' : ''}" role="menuitem">
                 <span class="platform-game-icon" aria-hidden="true">${g.icon}</span>
                 <span>${g.label}</span>
             </a>`;

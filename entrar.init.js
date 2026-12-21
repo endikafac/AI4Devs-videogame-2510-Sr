@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const tr = () => T[PlatformI18n.currentLanguage] || T['es-ES'];
     const $ = id => document.getElementById(id);
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const esc = Dom.esc;
 
     // "next" must be a relative path of this site (no scheme, no //): avoids open redirects.
     const rawNext = new URLSearchParams(location.search).get('next') || '';
@@ -56,10 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
         $('a-priv').textContent = t.priv; $('a-out').textContent = t.out; $('priv-link').textContent = t.privLink;
         $('out').hidden = signedIn; $('in').hidden = !signedIn;
         if (signedIn && profile) {
-            const level = PlatformFirestore.levelFromXP(profile.xp || 0);
+            const level = PlatformFirestore.levelFromXP(Number(profile.xp) || 0);
             $('me').innerHTML = `<div class="hub-me-avatar" aria-hidden="true">${esc(profile.avatar || '🙂')}</div>
                 <div><div class="hub-me-name">${esc(profile.username || '')}</div>
-                <div class="hub-me-meta">${esc(t.level)} ${level} · ⭐ ${(profile.totalPoints || 0).toLocaleString()}</div></div>`;
+                <div class="hub-me-meta">${esc(t.level)} ${level} · ⭐ ${(Number(profile.totalPoints) || 0).toLocaleString()}</div></div>`;
         }
     }
 
