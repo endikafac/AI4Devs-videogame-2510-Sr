@@ -7,7 +7,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 ## Current state by area
 | Req | State | Evidence or gap |
 | --- | --- | --- |
-| SEC-GOV-01 threat models | GAP | none written. Start with: child login, family and invites, Jakin-mina bridge, learning record |
+| SEC-GOV-01 threat models | PARTIAL | `docs/security/threat-models.md` (child login, family and invites, Jakin-mina bridge, learning record) and 50 abuse cases in `docs/use-cases/22-abuse-cases.md` (UC-GH-500..549, 37 with a test, 13 NO TEST YET, see "Tests to add"). Still missing: models for classes and teachers, admin tools, and the Neon and token layer once the login service exists; owner review |
 | SEC-GOV-03 data classification | PARTIAL | `docs/legal/data-inventory.md` written (2026-12-20); owner and legal review pending |
 | SEC-GOV-04 DPIA-lite | GAP | legal review of minors data and family book is pending (owner) |
 | SEC-GOV-07 SECURITY.md, security.txt | PARTIAL | `SECURITY.md` and `security.txt` (served at `/.well-known/security.txt` by rewrite) done; contact is the GitHub private advisory form, owner must enable it and may add an email |
@@ -49,6 +49,20 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-TEST-05 DAST | GAP | ZAP baseline not run |
 | SEC-TEST-06 abuse load tests | PARTIAL | autocannon scripts exist in `tests/load`; add lockout and rate limit scenarios |
 | SEC-TEST-08 human review | GAP | before opening to the public (owner) |
+
+## Tests to add (abuse cases marked NO TEST YET, highest risk first)
+Source: `docs/use-cases/22-abuse-cases.md`. Each becomes a test named with its UC id.
+1. UC-GH-511 and UC-GH-512: PIN hash readable by guardians, 4 digits, client side lock (production today). Rules test that only owner and edit guardians read `pin`; PG E2E that the server lock survives cleared storage. Real fix is the PG login.
+2. UC-GH-509: `child_bump` has no upper bound or rate. Migration plus test with 1e9, 1e30 and a loop.
+3. UC-GH-504 and UC-GH-503: per IP and global limits on child login, and a stranger locking a known child. Service test once the limits exist.
+4. UC-GH-532: loops of bounded point writes to 1e9 (O-03). Test with S5, points only through `record_attempts`.
+5. UC-GH-527: hostile nickname through the 18 legacy `innerHTML` files; property test with a stub DOM, or a charset check on `username` in rules and SQL.
+6. UC-GH-514: `rate_limits` growth from random logins; cleanup function and test (SEC-DATA-05).
+7. UC-GH-513: end all sessions of a child; function not built yet.
+8. UC-GH-502: timing oracle between known and unknown logins; dummy derivation test.
+9. UC-GH-525: nickname enumeration and uid leak (O-07).
+10. UC-GH-549: queue isolation between profiles on a shared device, replay after erasure.
+11. UC-GH-541: framing of `/jakinmina-sync.html` with the COOP override; extend `tests/unit/headers.test.mjs`.
 
 ## Ordered tasks
 Each task ends with the full verification run and a report; the owner deploys.
