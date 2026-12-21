@@ -38,9 +38,9 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-SC-01 lockfile | OK | `tests/package-lock.json`; CI uses `npm ci` (verify) |
 | SEC-SC-03 audit and updates | OK | `npm run audit` in CI; Dependabot monthly, grouped, majors ignored |
 | SEC-SC-04 secret scan | OK | gitleaks in CI |
-| SEC-SC-05 CI hardening | PARTIAL | `permissions: contents: read` set; actions use tags (`@v4`), not commit SHAs; no environment with reviewers for deploy |
+| SEC-SC-05 CI hardening | OK | actions pinned to commit SHAs (23 uses, comment `# v4`; Dependabot keeps them fresh); `permissions: contents: read`; no deploy environment with reviewers yet (deploy is manual by the owner) |
 | SEC-SC-06 branch protection and 2FA | UNKNOWN | check in GitHub settings (owner) |
-| SEC-SC-08 downloaded binaries | PARTIAL | CI downloads the gitleaks tarball without checking a checksum |
+| SEC-SC-08 downloaded binaries | OK | gitleaks tarball checked against its pinned SHA-256 before extraction; `npm audit signatures` added to the audit job |
 | SEC-OPS-01 environments | GAP | no separate dev or preview Firebase project documented |
 | SEC-OPS-03 monitoring | GAP | no alerts defined |
 | SEC-OPS-06 immutable migrations | OK | runner test enforces the list; rule in repo docs |
@@ -53,7 +53,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 ## Ordered tasks
 Each task ends with the full verification run and a report; the owner deploys.
 
-**S1: quick wins, no behaviour change. Items 1, 2, 3, 5 and 6 DONE 2026-12-20; item 4 (CI pinning, gitleaks checksum) still open.**
+**S1: quick wins, no behaviour change. Items 1, 2, 3, 5 and 6 DONE 2026-12-20; item 4 (CI pinning, gitleaks checksum, `npm audit signatures`) done 2026-12-21.**
 1. `SECURITY.md` and `public/.well-known/security.txt` (contact is a decision for the owner, not invented).
 2. `Cross-Origin-Resource-Policy: same-origin` and review COOP against the Jakin-mina popup; header test `tests/unit/headers.test.mjs` that reads `firebase.json` and asserts every SEC-WEB-03 header and that the CSP has no `unsafe-eval`.
 3. ESLint rules for new code: `no-eval`, `no-implied-eval`, `no-new-func`, `no-restricted-properties` on `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`document.write` with an allowlist file for the 32 legacy uses (so the count can only go down); `eslint-plugin-security` rules on high-signal checks only.
