@@ -77,6 +77,8 @@ test.describe('UC-GH-01 hub is responsive', () => {
 
     test(`UC-GH-01 visual snapshot of the hub at ${vp.name}`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
+      // The daily challenge picks a different game each day and changes the height of the masked block; pin the date.
+      await page.clock.setFixedTime(new Date('2026-12-19T10:00:00'));
       await page.addInitScript(() => localStorage.setItem('games_hub_f_cat', 'math'));
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await open(page, 'index.html');
