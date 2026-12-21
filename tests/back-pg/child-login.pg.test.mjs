@@ -201,6 +201,19 @@ test('UC-GH-406 session: child_bump adds progress to its own profile, never nega
   assert.equal(await count(`select count(*) n from gameshub.players where xp > 0 and pid <> 'kid123abc'`), 0);
 });
 
+test('UC-GH-509 session: child_bump refuses a huge increment or a level out of range and keeps counters under 1e9', async () => {
+  await world();
+  await as('kid').fails('select gameshub.child_bump($1, 0)', [20001]);
+  await as('kid').fails('select gameshub.child_bump(0, $1)', [100001]);
+  await as('kid').fails('select gameshub.child_bump(1, 1, $1)', [0]);
+  await as('kid').fails('select gameshub.child_bump(1, 1, $1)', [1001]);
+  const ok = await fn(as('kid'), 'gameshub.child_bump($1, $2, $3)', [20000, 100000, 1000]);
+  assert.deepEqual(ok, { xp: 20000, total_points: 100000, level: 1000 });
+  await as('own').any(`update gameshub.players set xp = 999999000, total_points = 999999000 where pid = 'kid123abc'`);
+  const capped = await fn(as('kid'), 'gameshub.child_bump($1, $2)', [20000, 100000]);
+  assert.deepEqual(capped, { xp: 1000000000, total_points: 1000000000, level: 1000 });
+});
+
 test('UC-GH-407 service role: the login service runs two functions and reads no table', async () => {
   await world();
   const s = svc();
