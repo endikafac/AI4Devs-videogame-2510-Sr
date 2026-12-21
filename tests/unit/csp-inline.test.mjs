@@ -72,6 +72,30 @@ test('should_refuse_inherited_missing_disabled_or_non_function_actions_when_reso
   assert.equal(Actions.resolve(api, null), null);
 });
 
+test('should_only_honour_aria_disabled_true_and_ignore_a_missing_act_when_resolving', () => {
+  const api = { go() {}, undefined() {} };
+  const ariaOnly = (v) => el({ act: 'go' }, { getAttribute: (n) => (n === 'aria-disabled' ? v : 'true') });
+  assert.equal(Actions.resolve(api, ariaOnly('true')), null);
+  assert.deepEqual(Actions.resolve(api, ariaOnly('false')), { name: 'go', args: [] });
+  assert.equal(Actions.resolve(api, el({})), null); // no data-act must not match an api method named "undefined"
+});
+
+test('should_listen_to_click_and_look_up_data_act_and_not_call_when_nothing_resolves', () => {
+  const seen = {};
+  let called = 0;
+  const api = { boom() { called++; } };
+  const target = { addEventListener: (t, h) => { seen.type = t; seen.h = h; }, contains: () => true };
+  Actions.bind(target, api);
+  assert.equal(seen.type, 'click');
+  let selector;
+  seen.h({ target: { closest: (sel) => { selector = sel; return { dataset: { act: 'nope' }, disabled: false, getAttribute: () => null }; } } });
+  assert.equal(selector, '[data-act]');
+  seen.h({ target: { closest: () => ({ dataset: { act: 'boom' }, disabled: true, getAttribute: () => null }) } });
+  assert.equal(called, 0);
+  seen.h({ target: { closest: () => ({ dataset: { act: 'boom' }, disabled: false, getAttribute: () => null }) } });
+  assert.equal(called, 1);
+});
+
 test('should_dispatch_only_inside_the_target_when_binding_a_click', () => {
   const calls = [];
   const api = { go(a) { calls.push(a); } };

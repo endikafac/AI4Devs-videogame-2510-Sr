@@ -29,6 +29,7 @@ export default {
     'giraEncaja-EFC/engine.js',
     'platform/kit/iso.js',
     'platform/kit/{mastery,pool}.js',
+    'platform/kit/{dom,actions}.js',
     'platform/attempts.js',
   ],
   incremental: true,
