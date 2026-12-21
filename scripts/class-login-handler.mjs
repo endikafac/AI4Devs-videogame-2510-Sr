@@ -13,6 +13,7 @@
 // before the PIN is checked) and the one time binding of the student to its auth identity.
 // What lives here: the PBKDF2 check (the same parameters as PlatformFirestore.hashPin) and the token.
 import { webcrypto } from 'node:crypto';
+import { checkLoginRate } from './rate-limiter.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CODE6 = /^[ABCDEFGHJKLMNPQRSTUVWXYZ2-9]{6}$/;
@@ -38,6 +39,12 @@ export async function verifyPinRecord(pin, rec) {
   } catch { return false; }
 }
 
+/** Fixed record (same iteration count as real ones) verified when the student is unknown or has no PIN: equal timing. */
+export const DUMMY_RECORD = Object.freeze({ v: 1, alg: 'PBKDF2-SHA256', iter: 100000, salt: 'ZHVtbXktc2FsdC1mb3ItdGltaW5n', hash: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' });
+
+/** One PBKDF2 run against DUMMY_RECORD; the result is always discarded. */
+export async function verifyDummy(pin) { await verifyPinRecord(pin, DUMMY_RECORD); }
+
 /** GET /roster?code=ABCDEF -> 200 { class_name, students: [{ id, alias, avatar }] } | 404 (unknown or closed code: one answer) | 400. */
 export async function handleRoster(query, { db }) {
   const code = normCode(query && query.code);
@@ -52,19 +59,24 @@ export async function handleRoster(query, { db }) {
  *   200 { token, expires_in, student: { id, alias, avatar, class_id, class_name } }
  *   401 { error: 'invalid' }   wrong code, wrong student, wrong PIN, no PIN: the same answer for all
  *   429 { error: 'locked', retry_after }
+ *   429 { error: 'rate_limited', retry_after }   per IP or global limit, answered before the database is touched
  *   400 malformed input
  * The PIN is never logged and never echoed.
  */
-export async function handleLogin(body, { db, auth, ttl = TOKEN_TTL_SECONDS }) {
+export async function handleLogin(body, { db, auth, ttl = TOKEN_TTL_SECONDS, limiter, globalLimiter, ip, dummyVerify = verifyDummy }) {
   const code = normCode(body && body.code);
   const student = String((body && body.student) || '');
   const pin = body && body.pin;
   if (!CODE6.test(code) || !UUID.test(student) || typeof pin !== 'string' || !/^[0-9]{4}$/.test(pin)) return { status: 400, body: { error: 'bad_request' } };
+  const wait = checkLoginRate({ limiter, globalLimiter, ip });   // before the database: a blocked request counts nothing
+  if (wait !== null) return { status: 429, body: { error: 'rate_limited', retry_after: wait } };
   const b = await db.begin(code, student);                      // counts the attempt before anything else
   if (!b || b.ok !== true) {
     if (b && b.reason === 'locked') return { status: 429, body: { error: 'locked', retry_after: Number(b.retry_after) || 900 } };
+    await dummyVerify(pin);                                     // same work as a real check: equal timing
     return { status: 401, body: { error: 'invalid' } };
   }
+  if (!b.pin) await dummyVerify(pin);                            // no PIN set: still one verification
   if (!(await verifyPinRecord(pin, b.pin))) return { status: 401, body: { error: 'invalid' } };
   const authId = b.auth_id || await auth.ensureUser(student);   // a Neon Auth user with no e-mail, created once
   await db.ok(student, authId);                                  // clears the counter, binds the identity (once)

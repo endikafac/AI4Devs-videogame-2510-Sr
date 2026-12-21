@@ -14,6 +14,7 @@
 // The secret is a PIN (6 digits; a legacy 4 digit PIN keeps working) or a short phrase of 6 to 64 characters,
 // as recorded in `pin_kind`. The same PBKDF2 record the browser writes (PlatformFirestore.hashPin) is verified.
 import { webcrypto } from 'node:crypto';
+import { checkLoginRate } from './rate-limiter.mjs';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const TOKEN_TTL_SECONDS = 4 * 60 * 60;          // a family session: four hours, then the secret again
@@ -48,22 +49,39 @@ export async function verifySecretRecord(secret, rec, kind) {
 }
 
 /**
+ * Fixed record with the same iteration count as real records (PlatformFirestore.PIN_ITER). It is verified when the
+ * login is unknown or has no secret, so the response time does not tell an existing login from an unknown one.
+ * The hash is not derived from any real secret.
+ */
+export const DUMMY_RECORD = Object.freeze({ v: 1, alg: 'PBKDF2-SHA256', iter: 100000, salt: 'ZHVtbXktc2FsdC1mb3ItdGltaW5n', hash: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=' });
+
+/** One PBKDF2 run against DUMMY_RECORD; the result is always discarded. */
+export async function verifyDummy(secret) {
+  await verifySecretRecord(secret, DUMMY_RECORD, /^[0-9]{4,6}$/.test(secret) ? 'pin' : 'phrase');
+}
+
+/**
  * POST /login { login, secret }
  *   200 { token, expires_in, child: { pid, username, avatar } }
  *   401 { error: 'invalid' }   unknown login, no secret set, wrong secret: the same answer for all
  *   429 { error: 'locked', retry_after }
+ *   429 { error: 'rate_limited', retry_after }   per IP or global limit, answered before the database is touched
  *   400 malformed input (nothing reaches the database)
  * The secret is never logged and never echoed.
  */
-export async function handleLogin(body, { db, auth, ttl = TOKEN_TTL_SECONDS }) {
+export async function handleLogin(body, { db, auth, ttl = TOKEN_TTL_SECONDS, limiter, globalLimiter, ip, dummyVerify = verifyDummy }) {
   const login = loginKey(body && body.login);
   const secret = body && body.secret;
   if (!login || login.length > 60 || typeof secret !== 'string' || secret.length < 4 || secret.length > 64) return { status: 400, body: { error: 'bad_request' } };
+  const wait = checkLoginRate({ limiter, globalLimiter, ip });   // before the database: a blocked request counts nothing
+  if (wait !== null) return { status: 429, body: { error: 'rate_limited', retry_after: wait } };
   const b = await db.begin(login);                              // counts the attempt before anything else
   if (!b || b.ok !== true) {
     if (b && b.reason === 'locked') return { status: 429, body: { error: 'locked', retry_after: Number(b.retry_after) || 900 } };
+    await dummyVerify(secret);                                  // same work as a real check: equal timing
     return { status: 401, body: { error: 'invalid' } };
   }
+  if (!b.pin) await dummyVerify(secret);                          // no secret set: still one verification
   if (!(await verifySecretRecord(secret, b.pin, b.pin_kind))) return { status: 401, body: { error: 'invalid' } };
   const authId = b.auth_id || await auth.ensureUser(b.pid);     // a Neon Auth user with no e-mail, created once
   if (!UUID.test(String(authId))) throw new Error('auth service returned a bad id');

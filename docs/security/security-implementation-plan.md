@@ -14,7 +14,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-AUTH-01 adult passwords | N/A | Firebase Auth today (Google); passwords arrive with Neon Auth (phase 2 of `common-account-rollout.md`) |
 | SEC-AUTH-02 MFA for admin and teacher | GAP | needed before classes go live |
 | SEC-AUTH-03 child secret on the server | PARTIAL | server side done and tested in Postgres phase (UC-GH-400..408); production still checks the PIN in the client (Firestore) |
-| SEC-AUTH-04 brute force limits | PARTIAL | per child lock done (5 failures, 15 min); per IP and global limits not built (audit O-09) |
+| SEC-AUTH-04 brute force limits | PARTIAL | per child lock done (5 failures, 15 min, SQL). Reference logic and tests done (O-09): `scripts/rate-limiter.mjs` sliding window, per IP 20 per 15 min and global 600 per min in both login handlers, 429 `rate_limited` before the database, equal 401 body and a dummy PBKDF2 verification for unknown logins. Pending: deploy with a shared store (Upstash/Redis or table `gameshub.rate_limits`), the in-memory Map only limits per instance |
 | SEC-AUTH-05 sessions | N/A | Firebase tokens today; httpOnly cookie sessions come with phase 2 |
 | SEC-AUTHZ-02 matrix tests | OK | IDOR matrix in `docs/security/rules-hardening.md`, rules tests 57, back-pg RLS tests 123 |
 | SEC-AUTHZ-03 RLS and rules | OK | restrictive policies, key whitelists and size caps (A-02..A-05) |
@@ -28,7 +28,7 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 | SEC-WEB-05 CSRF | N/A | no cookie sessions yet; design it in phase 2 |
 | SEC-WEB-06 third parties | PARTIAL | Google APIs and gstatic are required for sign-in; no ads or analytics on children; document the list |
 | SEC-WEB-07 service worker | PARTIAL | precache is static assets only; add a test that no authenticated response is cached |
-| SEC-API-01 rate limits | PARTIAL | class login and attempts have limits in SQL; invites use fixed slots; nothing at the edge |
+| SEC-API-01 rate limits | PARTIAL | class login and attempts have limits in SQL; invites use fixed slots; per IP and global limits of both login services implemented and tested as reference logic (`scripts/rate-limiter.mjs`); pending: shared store in the deployed function and edge rules (Vercel Firewall) |
 | SEC-API-03 denial of wallet | GAP | no Firebase budget alert or quota check documented; Firestore reads per screen were reduced (A-08) |
 | SEC-DATA-02 secrets | OK | `.gitignore` for env and Neon files; gitleaks in CI; no credentials in argv rule |
 | SEC-DATA-03 logs without PII | GAP | no server logs yet; define the log policy before phase 2 |
