@@ -125,7 +125,7 @@ const childBody = { login: 'pipo', secret: '123456' };
 const classBody = { code: 'ABCDEF', student: SID, pin: '4821' };
 
 for (const [name, H, good, body] of [['child', child, goodChild, childBody], ['class', klass, goodClass, classBody]]) {
-  test(`should_answer_429_before_touching_db_when_ip_limit_is_hit (${name})`, async () => {
+  test(`UC-GH-503 UC-GH-504 should_answer_429_before_touching_db_when_ip_limit_is_hit (${name})`, async () => {
     const limiter = createRateLimiter({ max: 2, windowMs: 1000, now: clock().now });
     const { calls, d } = mk(good, { limiter, globalLimiter: createRateLimiter({ max: 99, windowMs: 1000, now: clock().now }), ip: '9.9.9.9' });
     assert.equal((await H.handleLogin(body, d)).status, 200);
@@ -137,7 +137,7 @@ for (const [name, H, good, body] of [['child', child, goodChild, childBody], ['c
     assert.equal((await H.handleLogin(body, { ...d, ip: '8.8.8.8' })).status, 200);   // another IP is fine
   });
 
-  test(`should_answer_429_when_global_limit_is_hit (${name})`, async () => {
+  test(`UC-GH-504 should_answer_429_when_global_limit_is_hit (${name})`, async () => {
     const c = clock();
     const limiter = createRateLimiter({ max: 100, windowMs: 1000, now: c.now });
     const globalLimiter = createRateLimiter({ max: 2, windowMs: 60000, now: c.now });
@@ -165,7 +165,7 @@ for (const [name, H, good, body] of [['child', child, goodChild, childBody], ['c
     assert.deepEqual(b, a); assert.deepEqual(n, a);
   });
 
-  test(`should_run_the_dummy_verification_when_login_is_unknown_or_has_no_secret (${name})`, async () => {
+  test(`UC-GH-502 should_run_the_dummy_verification_when_login_is_unknown_or_has_no_secret (${name})`, async () => {
     const unknown = mk(async () => ({ ok: false, reason: 'unknown' }));
     await H.handleLogin(body, unknown.d);
     assert.equal(unknown.calls.dummy.length, 1);
