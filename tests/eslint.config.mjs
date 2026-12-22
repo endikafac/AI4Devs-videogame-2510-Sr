@@ -29,7 +29,6 @@ const LEGACY_HTML_SINK = [
   'crossword-EFC/game.js',
   'englishVerbs-EFC/game.js',
   'euskera-EFC/game.js',
-  'geoQuiz-EFC/game.js',
   'giraEncaja-EFC/game.js',
   'mapas-EFC/game.js',
   'mathMaster-EFC/achievements.js',

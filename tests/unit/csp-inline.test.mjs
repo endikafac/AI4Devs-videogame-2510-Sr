@@ -36,11 +36,8 @@ test('should_have_no_inline_script_or_event_attribute_when_reading_any_html_page
 });
 
 test('should_generate_no_inline_handlers_when_scanning_game_scripts', () => {
-  // geoQuiz-EFC/game.js is dead code: its page only redirects to mapas-EFC.
-  const ALLOWED = new Set(['geoQuiz-EFC/game.js']);
   const bad = [];
   for (const f of walk(root, '.js')) {
-    if (ALLOWED.has(rel(f))) continue;
     if (/\bon(click|change|input|submit|keydown|keyup|load|error)=\\?["']/.test(readFileSync(f, 'utf8'))) bad.push(rel(f));
   }
   assert.deepEqual(bad, []);
