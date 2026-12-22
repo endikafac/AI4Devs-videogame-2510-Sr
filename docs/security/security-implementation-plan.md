@@ -53,12 +53,12 @@ Legend: OK = verified in code or tests today. PARTIAL = something exists, a gap 
 ## Tests to add (abuse cases marked NO TEST YET, highest risk first)
 Source: `docs/use-cases/22-abuse-cases.md`. Each becomes a test named with its UC id.
 1. UC-GH-511 and UC-GH-512: PIN hash readable by guardians, 4 digits, client side lock (production today). Rules test that only owner and edit guardians read `pin`; PG E2E that the server lock survives cleared storage. Real fix is the PG login.
-2. UC-GH-509: per-call ceilings done (migration 0007, tested). A per-minute budget per child is still open and belongs with server computed points (S5).
+2. UC-GH-509: per-call ceilings done (migration 0007, tested). Per-minute budget per child done (migration 0009, tested). Server computed points stays open (S5).
 3. UC-GH-504 and UC-GH-503: per IP and global limits on child login, and a stranger locking a known child. Service test once the limits exist.
 4. UC-GH-532: loops of bounded point writes to 1e9 (O-03). Test with S5, points only through `record_attempts`.
 5. UC-GH-527: hostile nickname through the 18 legacy `innerHTML` files; property test with a stub DOM, or a charset check on `username` in rules and SQL.
 6. UC-GH-514: `rate_limits` growth from random logins; cleanup function and test (SEC-DATA-05).
-7. UC-GH-513: end all sessions of a child; function not built yet.
+7. UC-GH-513: done (migration 0009: `end_child_sessions` and a new secret ends the session, tested).
 8. UC-GH-502: timing oracle between known and unknown logins; dummy derivation test.
 9. UC-GH-525: nickname enumeration and uid leak (O-07).
 10. UC-GH-549: queue isolation between profiles on a shared device, replay after erasure.

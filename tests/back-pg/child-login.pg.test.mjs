@@ -27,7 +27,8 @@ async function world() {
   await db.query(`insert into gameshub.adults (id, username) values ($1, 'Abuela'), ($2, 'Vecina'), ($3, 'Admin')`, [uid('gran'), uid('str'), uid('adm')]);
   await db.query(`insert into gameshub.admins (user_id) values ($1)`, [uid('adm')]);
   await db.query(`insert into gameshub.players (pid, owner_id, username, nickname_key) values ('kid456def', $1, 'Hermanita', 'hermanita')`, [uid('own')]);
-  await db.query(`update gameshub.players set nickname_key = 'pipo', pin = $2::jsonb, auth_id = $3 where pid = 'kid123abc' and owner_id = $1`, [uid('own'), JSON.stringify(PIN()), uid('kid')]);
+  await db.query(`update gameshub.players set nickname_key = 'pipo', pin = $2::jsonb where pid = 'kid123abc' and owner_id = $1`, [uid('own'), JSON.stringify(PIN())]);
+  await db.query(`update gameshub.players set auth_id = $2 where pid = 'kid123abc' and owner_id = $1`, [uid('own'), uid('kid')]);   // after the secret: a new secret ends sessions (0009)
   await db.query(`update gameshub.players set pin = $2::jsonb where pid = 'kid456def' and owner_id = $1`, [uid('own'), JSON.stringify(PIN())]);
   await db.query(`insert into gameshub.players (pid, owner_id, username, nickname_key) values ('strkid001', $1, 'Ajeno', 'ajeno')`, [uid('str')]);
   await db.query(`insert into gameshub.player_game_stats (owner_id, pid, game, stats) values ($1, 'kid456def', 'mathmaster', '{"totalGames":8}')`, [uid('own')]);
@@ -209,9 +210,67 @@ test('UC-GH-509 session: child_bump refuses a huge increment or a level out of r
   await as('kid').fails('select gameshub.child_bump(1, 1, $1)', [1001]);
   const ok = await fn(as('kid'), 'gameshub.child_bump($1, $2, $3)', [20000, 100000, 1000]);
   assert.deepEqual(ok, { xp: 20000, total_points: 100000, level: 1000 });
+  await db.query(`delete from gameshub.child_bump_budget`);                       // the per minute budget has its own tests
   await as('own').any(`update gameshub.players set xp = 999999000, total_points = 999999000 where pid = 'kid123abc'`);
   const capped = await fn(as('kid'), 'gameshub.child_bump($1, $2)', [20000, 100000]);
   assert.deepEqual(capped, { xp: 1000000000, total_points: 1000000000, level: 1000 });
+});
+
+test('UC-GH-509 budget: a child session cannot add more than the budget in one minute, a refused call costs nothing', async () => {
+  await world();
+  await fn(as('kid'), 'gameshub.child_bump($1, $2)', [15000, 60000]);
+  await as('kid').fails('select gameshub.child_bump($1, 0)', [6000]);           // 21000 xp in the minute
+  await as('kid').fails('select gameshub.child_bump(0, $1)', [50000]);          // 110000 points in the minute
+  const r = await fn(as('kid'), 'gameshub.child_bump($1, $2)', [5000, 40000]);   // the refused calls were rolled back
+  assert.deepEqual(r, { xp: 20000, total_points: 100000, level: 0 });
+  await as('kid').fails('select gameshub.child_bump(1, 0)');                     // budget is full
+  assert.equal(await count('select count(*) n from gameshub.child_bump_budget'), 1);
+});
+
+test('UC-GH-509 budget: a new minute starts a new budget, and the budget table is closed to everybody', async () => {
+  await world();
+  await fn(as('kid'), 'gameshub.child_bump($1, $2)', [20000, 100000]);
+  await db.query(`update gameshub.child_bump_budget set bucket = bucket - interval '1 minute'`);
+  const r = await fn(as('kid'), 'gameshub.child_bump($1, $2)', [7, 3]);
+  assert.deepEqual(r, { xp: 20007, total_points: 100003, level: 0 });
+  for (const who of ['kid', 'own', 'str']) await as(who).none('select * from gameshub.child_bump_budget');
+  await as('own').fails(`update gameshub.child_bump_budget set xp = 0`);
+});
+
+test('UC-GH-509 budget: the budget row goes away with the child', async () => {
+  await world();
+  await fn(as('kid'), 'gameshub.child_bump($1, $2)', [1, 1]);
+  await as('own').any(`delete from gameshub.players where pid = 'kid123abc'`);
+  assert.equal(await count('select count(*) n from gameshub.child_bump_budget'), 0);
+});
+
+test('UC-GH-513 sessions: a guardian ends the sessions of a child, the old identity is refused, the child can sign in again', async () => {
+  await world();
+  assert.equal(await fn(as('own'), 'gameshub.end_child_sessions($1)', ['kid123abc']), true);
+  assert.equal(await fn(as('own'), 'gameshub.end_child_sessions($1)', ['kid123abc']), false);   // nothing left to end
+  await as('kid').fails('select gameshub.child_bump(1, 1)');
+  assert.equal(await fn(as('kid'), 'gameshub.is_child()'), false);
+  await svc().any('select gameshub.child_login_ok($1, $2::uuid)', ['kid123abc', uid('kid2')]);   // signs in again with its secret
+  assert.deepEqual(await fn(as('kid2'), 'gameshub.child_bump($1, $2)', [1, 1]), { xp: 1, total_points: 1, level: 0 });
+});
+
+test('UC-GH-513 sessions: only a guardian who can edit ends them; a view guardian, a stranger, a child and the service cannot', async () => {
+  await world();
+  await fn(as('gran'), 'gameshub.end_child_sessions($1)', ['kid123abc']).then(v => assert.equal(v, true));
+  await svc().any('select gameshub.child_login_ok($1, $2::uuid)', ['kid123abc', uid('kid')]);
+  for (const who of ['teacher', 'str', 'kid']) await as(who).fails('select gameshub.end_child_sessions($1)', ['kid123abc']);
+  await svc().fails('select gameshub.end_child_sessions($1)', ['kid123abc']);
+  await as('own').fails('select gameshub.end_child_sessions($1)', ['nope']);
+  assert.equal(await fn(as('kid'), 'gameshub.is_child()'), true);                                // untouched by the refusals
+});
+
+test('UC-GH-513 sessions: changing the secret ends the open session, the other children keep theirs', async () => {
+  await world();
+  await db.query(`update gameshub.players set auth_id = $1 where pid = 'kid456def'`, [uid('sis')]);
+  await as('own').any(`update gameshub.players set pin = $1::jsonb where pid = 'kid123abc'`, [JSON.stringify(PIN({ salt: 'bm9ld3NhbHRub2V3c2FsdA==' }))]);
+  await as('kid').fails('select gameshub.child_bump(1, 1)');
+  assert.equal(await fn(as('sis'), 'gameshub.is_child()'), true);
+  assert.equal(await count(`select count(*) n from gameshub.players where pid = 'kid123abc' and auth_id is null`), 1);
 });
 
 test('UC-GH-407 service role: the login service runs two functions and reads no table', async () => {

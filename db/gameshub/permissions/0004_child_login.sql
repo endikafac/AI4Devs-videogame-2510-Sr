@@ -17,6 +17,7 @@ begin
     return;
   end if;
 
+  drop policy if exists child_bump_budget_closed    on gameshub.child_bump_budget;
   drop policy if exists players_child_read          on gameshub.players;
   drop policy if exists player_stats_child_read     on gameshub.player_game_stats;
   drop policy if exists player_stats_child_insert   on gameshub.player_game_stats;
@@ -73,13 +74,17 @@ begin
   execute $sql$ create policy no_children_limit_requests on gameshub.child_limit_requests as restrictive for all to authenticated
     using (not gameshub.is_child()) $sql$;
 
+  -- child_bump_budget: no grant at all, only child_bump (security definer) touches it; the policy keeps the M-RLS rule honest
+  execute $sql$ create policy child_bump_budget_closed on gameshub.child_bump_budget for select to authenticated using (false) $sql$;
+  execute 'revoke all on gameshub.child_bump_budget from authenticated';
+
   execute 'revoke all on gameshub.child_limits, gameshub.child_limit_requests from authenticated';
   execute 'grant select on gameshub.child_limits, gameshub.child_limit_requests to authenticated';
 
   execute 'grant execute on function gameshub.request_more_children(integer, text), '
        || 'gameshub.answer_limit_request(uuid, boolean), gameshub.my_child_limit(), gameshub.my_child_pid(), '
        || 'gameshub.my_child_owner(), gameshub.is_child(), gameshub.child_bump(numeric, numeric, integer), '
-       || 'gameshub.unlock_child(text) to authenticated';
+       || 'gameshub.unlock_child(text), gameshub.end_child_sessions(text) to authenticated';
 
   -- ------------------------------------------------------- the login service role
   -- Created by the owner in the Neon console (a LOGIN role with a password that never enters this

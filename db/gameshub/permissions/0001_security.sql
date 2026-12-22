@@ -30,3 +30,4 @@ alter table gameshub.access_requests    enable row level security;
 alter table gameshub.family_codes       enable row level security;
 alter table gameshub.assignments        enable row level security;
 alter table gameshub.rate_limits        enable row level security;
+alter table gameshub.child_bump_budget  enable row level security;
