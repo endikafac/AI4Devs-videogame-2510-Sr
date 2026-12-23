@@ -1,0 +1,4 @@
+# Firebase web API key of the public client config (platform/firebase-config.js). It identifies the project, it is shipped to every browser
+# by design and is protected by Firestore rules and App Check/referrer restrictions, not by secrecy. Ignored by exact fingerprint
+# (commit:file:rule:line); any other finding still fails the scan. Reviewed 2026-12-23.
+93d6c59fe23254aac84e711f423f6f59fac92a23:platform/firebase-config.js:gcp-api-key:9
