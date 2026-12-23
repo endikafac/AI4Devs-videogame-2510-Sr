@@ -87,6 +87,7 @@ jobs:
         if: failure()
         with:
           name: playwright-report
+          include-hidden-files: true
           path: |
             tests/playwright-report
             tests/test-results
