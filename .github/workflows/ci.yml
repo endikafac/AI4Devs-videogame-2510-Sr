@@ -90,6 +90,7 @@ jobs:
           path: |
             tests/playwright-report
             tests/test-results
+            tests/e2e/.out
           retention-days: 7
 
   lighthouse:
