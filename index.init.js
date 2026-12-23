@@ -353,4 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('platformProfileReady', e => { state.profile = e.detail; renderMe(); applyMode(); });
 
     renderAll();
+    // The hub stays hidden until the first render is done, so filling title, "today" and profile never moves the filters
+    // (CLS regression of the external init script, 2026-12-23). styles.css shows it anyway after 3 s if this never runs.
+    const hub = document.getElementById('main-content'); if (hub) hub.dataset.ready = '1';
 });

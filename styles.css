@@ -166,3 +166,7 @@ body { background-image: radial-gradient(900px 420px at 85% -80px, rgba(236, 72,
 #f-aud .chip[aria-pressed="true"] { background: var(--bg-surface); border-color: #6366f1; color: var(--text-primary); }
 #f-cat .chip { font-weight: 700; }
 .hub-footer { padding: 24px 16px 40px; text-align: center; }
+
+/* No layout shift while index.init.js fills the hub: hidden until data-ready, visible by itself after 3 s if scripts fail. */
+main.hub:not([data-ready]),main.hub:not([data-ready]) ~ .hub-footer{visibility:hidden;animation:hub-failsafe 0s linear 3s forwards}
+@keyframes hub-failsafe{to{visibility:visible}}
