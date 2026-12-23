@@ -12,9 +12,9 @@ export default defineConfig({
   workers: 1,
   retries: 1, // a retry that passes is reported as flaky (see flaky-reporter.mjs), never silently
   timeout: 60_000,
-  // 3 %: the baselines were taken on Windows and CI renders text with Linux fonts (2.1 % of the pixels differ, all of it text antialiasing, see
+  // 5 %: the baselines were taken on Windows and CI renders text with Linux fonts (2 to 4.3 % of the pixels differ, all of it text antialiasing, see
   // the artifact of the e2e job). Layout changes move far more pixels than that.
-  expect: { timeout: 8_000, toHaveScreenshot: { maxDiffPixelRatio: 0.03 } },
+  expect: { timeout: 8_000, toHaveScreenshot: { maxDiffPixelRatio: 0.05 } },
   globalTeardown: './axe-aggregate.mjs',
   reporter: [['list'], ['./flaky-reporter.mjs'], ['json', { outputFile: './.out/results.json' }]],
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
