@@ -830,15 +830,14 @@
         }
         return seen.has(level.goal.y * level.w + level.goal.x) && level.stars.every(s => seen.has(s[1] * level.w + s[0]));
     }
-    /** Proves a drawn maze can be solved with the blocks of its band: { ok, level } | { ok: false, error: 'start'|'goal'|'size'|'code'|'shape'|'unsolvable'|'hard' }. */
+    /** Proves a drawn maze can be solved with the blocks of its band: { ok, level } | { ok: false, error: 'start'|'goal'|'size'|'code'|'shape'|'unsolvable' (no path) |'hard' (needs more blocks than the band allows) }. */
     function checkCustom(code) {
         const d = decodeLevel(code);
         if (!d.ok) return d;
         const level = parseLevel(d.def);
         if (!connected(level)) return { ok: false, error: 'unsolvable' };
         const s = solve(level, { maxCost: level.budget, maxNodes: 200000 });
-        if (s.status === 'unsolvable') return { ok: false, error: 'unsolvable' };
-        if (s.status !== 'solved') return { ok: false, error: 'hard' };
+        if (s.status !== 'solved') return { ok: false, error: 'hard' };   // open path, but more blocks than this age has
         level.min = s.min; level.sol = s.program;
         return { ok: true, level };
     }
