@@ -50,10 +50,13 @@ function oracle(q) {
   }
 }
 const session = (band, sub, seed, extra) => E.createSession(Object.assign({ data: DATA, band, sub, seed }, extra));
-/** Every question of the band and sub level over several seeds. */
-function all(band, sub, count) {
+/** The tricks of the first version have their own oracle in this file; the ones added in v2 are checked in the U-CM2 tests. */
+const NEW_TOPICS = ['missing', 'puzzle', 'order', 'compare', 'word'];
+const NEW_SLIPS = ['wrongInverse', 'forgotLast', 'reversedOrder', 'asGiven', 'leadingZero', 'leftToRight', 'forgotStep', 'wrongOp']; // checked in calculoMental2.test.mjs
+/** Every question of the band and sub level over several seeds (first version tricks only unless `withNew`). */
+function all(band, sub, count, withNew) {
   const out = [];
-  for (const seed of SEEDS) { const s = session(band, sub, seed + sub * 1000); for (let i = 0; i < count; i++) { const q = s.next(); if (q) out.push(q); } }
+  for (const seed of SEEDS) { const s = session(band, sub, seed + sub * 1000); for (let i = 0; i < count; i++) { const q = s.next(); if (q && (withNew || (!NEW_TOPICS.includes(q.topic) && !String(q.ask).startsWith('apx')))) out.push(q); } }
   return out;
 }
 /** Evaluates "a + b + c" or "a × b" (one kind of sign, left to right) with plain digits. */
@@ -73,14 +76,14 @@ const numbersIn = q => (q.expr + ' ' + JSON.stringify(q.vars) + ' ' + (q.options
 test('U-CM-DATA: six bands with the ids of AgeLevel, every topic has three sub levels, bands only list known topics', () => {
   assert.deepEqual(BANDS, AgeLevel.BANDS);
   assert.deepEqual(Object.keys(DATA.LEVELS), [...BANDS.slice(0, 5), 'adult']);
-  assert.equal(DATA.TOPICS.length, 8);
+  assert.equal(DATA.TOPICS.length, 13);
   for (const b of BANDS) {
     const topics = E.topicsOf(DATA, b);
     assert.ok(topics.length >= 3, b);
     for (const id of Object.keys(DATA.LEVELS[b])) assert.ok(DATA.TOPICS.includes(id), `${b}.${id}`);
     for (const id of topics) { assert.equal(DATA.LEVELS[b][id].length, 3, `${b}.${id}`); for (let s = 1; s <= 3; s++) assert.ok(E.paramsOf(DATA, b, id, s), `${b}.${id}.${s}`); }
   }
-  assert.deepEqual(E.topicsOf(DATA, 'b56'), ['make10', 'doubles', 'sense']);
+  assert.deepEqual(E.topicsOf(DATA, 'b56'), ['make10', 'doubles', 'sense', 'missing', 'puzzle', 'compare', 'word']);
   assert.ok(E.topicsOf(DATA, 'b1112').includes('percent') && !E.topicsOf(DATA, 'b910').includes('percent'));
   assert.deepEqual(E.topicsOf(DATA, 'zzz'), []);
   assert.equal(E.paramsOf(DATA, 'b56', 'percent', 1), null);
@@ -273,7 +276,7 @@ test('U-CM-SLIPS: the typical mistakes of a strategy are recognised and named', 
   for (const tag of tags) for (const l of I.LANGS) assert.ok(I.UI[l]['slip_' + tag], `${l} slip_${tag}`);
   for (const must of ['forgotFix', 'wrongWay', 'forgotPart', 'placeValue', 'addInstead', 'fewZeros', 'forgotHalf', 'forgotSub', 'forgotAdd', 'forgotDivide', 'onlyOnce', 'oneHalf', 'tenOnly', 'quarterOnly', 'tenthWrong', 'wrongPlace', 'forgotOne', 'doubledInstead', 'wrongWayTimes', 'fewZerosDown'])
     assert.ok(tags.has(must), 'tag produced: ' + must);
-  for (const l of I.LANGS) for (const k of Object.keys(I.UI[l]).filter(k => k.startsWith('slip_'))) assert.ok(tags.has(k.slice(5)), `${l}.${k} is used`);
+  for (const l of I.LANGS) for (const k of Object.keys(I.UI[l]).filter(k => k.startsWith('slip_') && !NEW_SLIPS.includes(k.slice(5)))) assert.ok(tags.has(k.slice(5)), `${l}.${k} is used`);
 });
 
 // ---- scoring and adaptation ----
@@ -346,6 +349,8 @@ test('U-CM-SESSION-NOREPEAT: questions never repeat in a session; examples leave
 
 test('U-CM-SESSION-ADAPT: the session moves its level from the answers and the next questions follow', () => {
   const s = session('b78', 1, 7, { topic: 'doubles' });
+  assert.equal(s.report(true), 0, 'nothing asked yet: nothing to report');
+  s.next();
   assert.equal(s.report(true), 0); assert.equal(s.report(true), 0); assert.equal(s.report(true), 1);
   assert.equal(s.sub, 2); assert.equal(s.next().sub, 2);
   assert.equal(s.report(false), 0); assert.equal(s.report(false), -1); assert.equal(s.sub, 1);
@@ -715,7 +720,7 @@ test('U-CM-SESSION-EXACT: weak tricks with 0 misses do not change the rotation; 
   let n = 0; while (s.next()) n++;
   assert.equal(n, 6, 'doubles of 1..6 at b56 sub 1');
   assert.equal(s.examples(2, 'doubles').length, 0, 'an empty pool gives no examples');
-  const mix = session('b56', 1, 8);
+  const mix = session('b56', 1, 8, { topics: ['make10', 'doubles', 'sense'] });
   const topics = Array.from({ length: 40 }, () => mix.next().topic), last = topics.slice(25);
   assert.ok(last.every(t => t === 'sense'), 'when two tricks run out the third carries on');
 });
