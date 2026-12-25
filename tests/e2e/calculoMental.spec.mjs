@@ -334,7 +334,7 @@ test('UC-GH-260 calculoMental: axe is clean on every screen at 320, 768 and 1280
   const line = findSeed({ band: 'b78', sub: 2, topic: 'estimate' }, q => q.kind === 'line');
   const choice = findSeed({ band: 'b78', sub: 2, topic: 'sense' }, q => q.kind === 'choice');
   const input = findSeed({ band: 'b78', sub: 2, topic: 'compensation' }, q => q.kind === 'input');
-  const WHITE = { light: 'rgb(248, 250, 252)', dark: 'rgb(15, 23, 42)' };
+  const WHITE = { light: 'rgb(244, 246, 251)', dark: 'rgb(15, 23, 42)' };
   for (const theme of ['light', 'dark']) {
     await page.addInitScript(t => { try { localStorage.setItem('games_hub_theme', t); } catch { /* blocked */ } }, theme);
     const axe = async label => {

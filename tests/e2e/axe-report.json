@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T10:56:51.327Z",
+  "generatedAt": "2026-12-25T12:01:27.133Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
@@ -9,6 +9,7 @@
     "ahorcado-EFC/index.html",
     "arkanoid-CSM/index.html",
     "calcPath-EFC/index.html",
+    "calculoMental-EFC/index.html",
     "clock-EFC/index.html",
     "crossword-EFC/index.html",
     "dictado-EFC/index.html",
