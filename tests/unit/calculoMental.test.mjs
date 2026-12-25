@@ -96,7 +96,7 @@ for (const band of BANDS) {
   test(`U-CM-PROP ${band}: every question has exactly one right answer, equal to the independent oracle, plausible distractors, valid working`, () => {
     for (const sub of [1, 2, 3]) {
       const qs = all(band, sub, 40);
-      assert.ok(qs.length >= 100, `${band} ${sub} produced ${qs.length}`);
+      assert.ok(qs.length >= (FAST ? 60 : 100), `${band} ${sub} produced ${qs.length}`);
       for (const q of qs) {
         const label = `${band}/${sub}/${q.topic}/${q.ask} ${JSON.stringify(q.vars)}`;
         assert.ok(DATA.TOPICS.includes(q.topic) && q.band === band && q.sub === sub, label);
@@ -616,7 +616,7 @@ test('U-CM-OPTIONS-EXACT: the wrong options of a choice are the first typical wr
       if (q.sub >= 1 && String(q.options[0]).length >= 3) assert.equal(new Set(q.options.map(digits)).size, 1, 'same digits in a different order');
     }
   }
-  assert.ok(checked > 400);
+  assert.ok(checked > (FAST ? 80 : 400));
 });
 
 test('U-CM-RANGES: every number of a question respects the parameters of its band, trick and level', () => {

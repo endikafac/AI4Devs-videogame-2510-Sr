@@ -296,3 +296,91 @@ test('U-CM2-I18N: every new string exists in es, en and eu with the same placeho
   }
   assert.match(I.UI.eu.c_p1, /LH/);
 });
+
+// ---- exact behaviour of the helpers (these pin the details a property test would not notice) ----
+
+const fake = (strategy, spec, chain, extra) => Object.assign({ strategy, spec, answer: 0, how: { vars: { chain } } }, extra);
+
+test('U-CM2-EXACT-REVIEW: review lists never mix topics, bands or questions; the boundaries of the calendar', () => {
+  const q = { band: 'b78', topic: 'doubles', sub: 2, qs: 7 };
+  assert.deepEqual(E.reviewAdd(null, q, 10), [{ band: 'b78', topic: 'doubles', sub: 2, qs: 7, box: 0, due: 11 }]);
+  const two = E.reviewAdd(E.reviewAdd([], q, 10), { band: 'b78', topic: 'sense', sub: 1, qs: 7 }, 10);
+  assert.equal(two.length, 2, 'same seed in another topic is another question');
+  assert.equal(E.reviewAdd(two, { band: 'b910', topic: 'doubles', sub: 1, qs: 7 }, 10).length, 3, 'same seed in another band too');
+  assert.equal(E.reviewAdd(two, q, 12).length, 2); assert.equal(E.reviewAdd(two, q, 12).find(x => x.topic === 'doubles').due, 13, 'a repeated miss restarts the clock');
+  const item = two[0];
+  assert.deepEqual(E.reviewUpdate(null, item, false, 20), [{ ...item, box: 0, due: 21 }]);
+  assert.deepEqual(E.reviewUpdate(two, item, false, 20).map(x => [x.topic, x.band]).sort(), [['doubles', 'b78'], ['sense', 'b78']]);
+  const other = [{ band: 'b910', topic: 'doubles', sub: 1, qs: 7, box: 0, due: 5 }, { band: 'b78', topic: 'sense', sub: 1, qs: 7, box: 2, due: 5 }, { ...item, box: 1 }];
+  const kept = E.reviewUpdate(other, { ...item, box: 1 }, true, 30);
+  assert.equal(kept.length, 3, 'only the question answered changes'); assert.deepEqual(kept.find(x => x.topic === 'doubles' && x.band === 'b78'), { ...item, box: 2, due: 30 + E.INTERVALS[2] });
+  assert.deepEqual(E.reviewUpdate(other, { band: 'b78', topic: 'zzz', qs: 7, box: 4 }, true, 30).length, 3, 'a graduated item that is not in the list changes nothing');
+  assert.deepEqual(E.reviewDue(null, 5), []); assert.deepEqual(E.reviewDue(undefined, 5, 'b78'), []);
+  const l = [{ band: 'b78', due: 5, box: 2, id: 'c' }, { band: 'b78', due: 5, box: 0, id: 'b' }, { band: 'b78', due: 4, box: 3, id: 'a' }, { band: 'b78', due: 6, box: 0, id: 'x' }, { band: 'b910', due: 1, box: 0, id: 'y' }];
+  assert.deepEqual(E.reviewDue(l, 5, 'b78').map(x => x.id), ['a', 'b', 'c'], 'due today counts, tomorrow does not, oldest first, then lowest box');
+  assert.deepEqual(E.reviewDue(l, 5).map(x => x.id), ['y', 'a', 'b', 'c']);
+  assert.deepEqual(E.INTERVALS, [1, 2, 4, 8, 16]);
+});
+
+test('U-CM2-EXACT-DAY: day numbers and the daily seed are pinned', () => {
+  assert.equal(E.dayOf(20000 * 86400000 + 5, 0), 20000); assert.equal(E.dayOf(20000 * 86400000 - 1, 0), 19999);
+  assert.equal(E.dayOf(20000 * 86400000, -60), 20000); assert.equal(E.dayOf(20000 * 86400000 + 23 * 3600000, -60), 20001); assert.equal(E.dayOf(20000 * 86400000, 60), 19999);
+  assert.equal(E.dayOf(20000 * 86400000), 20000, 'no offset means UTC');
+  assert.deepEqual([E.dailySeed(20000, 'p3'), E.dailySeed(20001, 'p3'), E.dailySeed(20000, 'p4'), E.dailySeed(1, 'a')], [268658597, 1176810618, 251880978, 874805706]);
+});
+
+test('U-CM2-EXACT-VISUAL: the picture of every strategy, with its limits', () => {
+  assert.deepEqual(E.visual(fake('double', { a: 10, b: 10 }, '10 + 10 = 20')), { type: 'dots', rows: [10, 10], steps: ['10 + 10 = 20'] });
+  assert.equal(E.visual(fake('double', { a: 11, b: 11 }, '11 + 11 = 22')).type, 'jumps', 'too many counters: a number line instead');
+  assert.deepEqual(E.visual(fake('near', { a: 7, b: 8 }, '7 + 7 = 14; 14 + 1 = 15')).rows, [7, 8]);
+  assert.equal(E.visual(fake('near', { a: 11, b: 10 }, '10 + 10 = 20; 20 + 1 = 21')).type, 'dots');
+  assert.notEqual(E.visual(fake('near', { a: 12, b: 11 }, 'x')).type, 'dots'); assert.notEqual(E.visual(fake('near', { a: 11, b: 12 }, 'x')).type, 'dots');
+  assert.deepEqual(E.visual(fake('half', { a: 20, b: 2 }, '20 ÷ 2 = 10')).rows, [10, 10]); assert.notEqual(E.visual(fake('half', { a: 22, b: 2 }, 'x')).type, 'dots');
+  assert.notEqual(E.visual(fake('other', { a: 22, b: 2 }, 'x')).type, 'dots');
+  for (const [st, shift] of [['x10', 1], ['x100', 2], ['d10', -1], ['d100', -2]]) assert.deepEqual(E.visual(fake(st, { a: 340 }, 'x')), { type: 'places', digits: '340', shift, steps: ['x'] }, st);
+  const pct = { 10: [10, 1], 20: [10, 2], 30: [10, 3], 40: [10, 4], 50: [2, 1], 60: [10, 6], 70: [10, 7], 80: [10, 8], 90: [10, 9], 25: [4, 1], 75: [4, 3], 5: [20, 1], 15: [20, 3] };
+  for (const [p, [parts, shaded]] of Object.entries(pct)) assert.deepEqual(E.visual(fake('pct', { p: Number(p), base: 200 }, 'x')), { type: 'bar', parts, shaded, base: 200, steps: ['x'] }, 'p' + p);
+  assert.equal(E.visual(fake('pct', { p: 1, base: 200 }, '200 ÷ 100 = 2')).type, 'steps', '100 cells are not drawn'); assert.equal(E.visual(fake('pct', { p: 33, base: 200 }, 'x')).type, 'steps');
+  assert.deepEqual(E.visual(fake('cardsMax', { digits: [1, 2] }, 'x', { answer: 213 })).digits, [2, 1, 3]); assert.equal(E.visual(fake('cardsMin', {}, 'x', { answer: 5 })).type, 'cards'); assert.equal(E.visual(fake('cardsNear', {}, 'x', { answer: 5 })).type, 'cards');
+  assert.deepEqual(E.visual(fake('next', { a: 4, s: 3 }, 'x')), { type: 'jumps', points: [4, 7, 10, 13], hops: [3, 3, 3], steps: ['x'] });
+  assert.deepEqual(E.visual(fake('next', { a: 20, s: -5 }, 'x')).points, [20, 15, 10, 5]);
+  assert.deepEqual(E.visual(fake('splitMul', { a: 47, b: 6 }, '40 × 6 = 240; 7 × 6 = 42; 240 + 42 = 282')), { type: 'area', parts: [40, 7], rows: 6, products: [240, 42], steps: ['40 × 6 = 240', '7 × 6 = 42', '240 + 42 = 282'] });
+  assert.deepEqual(E.visual(fake('round', {}, '340 < 347 < 350', { how: { vars: { chain: '340 < 347 < 350', n: 347, lo: 340, hi: 350 } } })), { type: 'rounding', n: 347, lo: 340, hi: 350, steps: ['340 < 347 < 350'] });
+  assert.deepEqual(E.visual(fake('bond', { t: 20, a: 13 }, '13 + 7 = 20')), { type: 'frame', a: 13, t: 20, steps: ['13 + 7 = 20'] });
+  assert.equal(E.visual(fake('bond', { t: 100, a: 63 }, '63 + 7 = 70; 70 + 30 = 100')).type, 'jumps');
+  // hops: chained + and - steps only, each starting where the last ended, written exactly as "a + b = c"
+  assert.deepEqual(E.visual(fake('compAdd', {}, '27 + 20 = 47; 47 - 1 = 46')), { type: 'jumps', points: [27, 47, 46], hops: [20, -1], steps: ['27 + 20 = 47', '47 - 1 = 46'] });
+  assert.equal(E.visual(fake('compAdd', {}, '27 + 20 = 47; 50 - 1 = 49')).type, 'steps', 'not chained');
+  assert.equal(E.visual(fake('compAdd', {}, 'x 27 + 20 = 47')).type, 'steps', 'text before the step'); assert.equal(E.visual(fake('compAdd', {}, '27 + 20 = 47 ok')).type, 'steps', 'text after the step');
+  assert.equal(E.visual(fake('compAdd', {}, '27 × 20 = 540')).type, 'steps'); assert.equal(E.visual(fake('compAdd', {}, '27 + 20 = 47; 47 ÷ 2 = 23')).type, 'steps');
+});
+
+test('U-CM2-EXACT-SESSION: reviews take the third and sixth slot, duplicates and used questions are skipped, a seedless session is random, examples do not break the level', () => {
+  const mk = (qs, topic) => ({ band: 'b78', topic: topic || 'doubles', sub: 1, qs, box: 0, due: 1 });
+  const s = E.createSession({ data: DATA, band: 'b78', sub: 1, seed: 3, review: [mk(101), mk(202, 'sense')] });
+  const pos = Array.from({ length: 9 }, () => s.next()).map((q, i) => (q.review ? i : -1)).filter(i => i >= 0);
+  assert.deepEqual(pos, [2, 5], 'never the first two, then every third');
+  const dup = E.createSession({ data: DATA, band: 'b78', sub: 1, seed: 3, review: [mk(101), mk(101)] });
+  assert.equal(Array.from({ length: 9 }, () => dup.next()).filter(q => q.review).length, 1, 'the same question is not asked twice');
+  const none = E.createSession({ data: DATA, band: 'b78', sub: 1, seed: 3, review: [mk(101, 'sense')].map(x => ({ ...x, band: 'b910' })) });
+  assert.ok(Array.from({ length: 9 }, () => none.next()).every(q => !q.review));
+  const oldNow = Date.now; let n = 0;
+  try {
+    Date.now = () => 1000 + 7777 * (n++);
+    const a = E.createSession({ data: DATA, band: 'b78', sub: 1 }), b = E.createSession({ data: DATA, band: 'b78', sub: 1 });
+    assert.notDeepEqual(Array.from({ length: 6 }, () => a.next().sig), Array.from({ length: 6 }, () => b.next().sig), 'no seed: the clock decides');
+    Date.now = () => 5; const c = E.createSession({ data: DATA, band: 'b78', sub: 1 }), d = E.createSession({ data: DATA, band: 'b78', sub: 1 });
+    assert.deepEqual(Array.from({ length: 6 }, () => c.next().sig), Array.from({ length: 6 }, () => d.next().sig), 'the same moment gives the same session');
+    assert.notDeepEqual(Array.from({ length: 6 }, () => E.createSession({ data: DATA, band: 'b78', sub: 1, seed: 0 }).next().sig), Array.from({ length: 6 }, () => c.next().sig).slice(0, 6), 'seed 0 is a seed, not "no seed"');
+  } finally { Date.now = oldNow; }
+  // examples take the pool but do not move the level of the last question
+  const t = E.createSession({ data: DATA, band: 'b78', sub: 1, seed: 9, topic: 'doubles' });
+  t.next(); assert.equal(t.examples(2, 'doubles').length, 2);
+  assert.equal(t.report(true), 0); assert.equal(t.report(true), 0); assert.equal(t.report(true), 0); assert.equal(t.subOf('doubles'), 1, 'after examples there is no last question');
+  const u = E.createSession({ data: DATA, band: 'b56', sub: 1, seed: 9, topic: 'doubles' });
+  while (u.next()); assert.equal(u.examples(2, 'doubles').length, 0);
+  assert.equal(u.report(true), 0); assert.equal(u.report(true), 0); assert.equal(u.report(true), 1, 'an empty examples call keeps the last question');
+  // when the shuffled rotation finds nothing, the topics are tried one by one
+  const small = E.createSession({ data: DATA, band: 'b56', sub: 1, seed: 4, topics: ['doubles', 'make10'], weak: { doubles: 3 } });
+  let count = 0; while (small.next()) count++; assert.equal(count, 6 + 9, 'doubles 1..6 and the nine friends of 10');
+});
