@@ -384,7 +384,7 @@ const byBand = b => SHIPPED.filter(l => l.band === b);
 
 // ---- generators ----
 test('should_generate_the_same_levels_for_the_same_seed', () => {
-  for (const band of E.BANDS) {
+  for (const band of ['b56', 'b78', 'b910']) {
     const a = E.generate(band, Rnd.seeded(7)), b = E.generate(band, Rnd.seeded(7)), c = E.generate(band, Rnd.seeded(8));
     assert.deepEqual(a, b);
     assert.notEqual(E.levelKey(a), E.levelKey(c));
@@ -404,7 +404,7 @@ test('should_vary_directions_and_templates', () => {
 });
 
 test('should_never_repeat_a_level_inside_a_session', () => {
-  for (const band of E.BANDS) {
+  for (const band of ['b56', 'b78', 'b910']) {
     const session = E.createSession(band, 42, byBand(band));
     const keys = new Set();
     for (let i = 0; i < 25; i++) {

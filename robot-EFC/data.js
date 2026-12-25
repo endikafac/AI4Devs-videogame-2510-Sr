@@ -2,7 +2,7 @@
  * Programa al robot: the hand-designed levels (about 40), three age bands.
  * Rows: '.' floor, '#' wall, 'G' goal, '*' star, 'r' 'b' 'y' coloured floor, '^' '>' 'v' '<' robot start and direction.
  * `min` is the minimum number of blocks proven by the breadth-first solver (tests/unit/robot.test.mjs checks it again for every
- * level), `budget` the blocks the child may use. Concepts: seq, collect (b56); repeat (b78); if, nest, fn (b910).
+ * level), `budget` the blocks the child may use. Concepts: seq, collect (b56); repeat (b78); if, nest, fn (b910); while, sense (b1112).
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -134,6 +134,42 @@
         { id: 'b910-13', band: 'b910', concept: 'fn', min: 7, budget: 12, allow: ['fwd', 'left', 'right', 'call'],
           rows: ['###G', '##..', '#..#', '>.##'],
           sol: {"main":[{"t":"call"},{"t":"call"},{"t":"call"}],"fn":[{"t":"fwd"},{"t":"left"},{"t":"fwd"},{"t":"right"}]} },
+        { id: 'b1112-01', band: 'b1112', concept: 'while', min: 2, budget: 6, allow: ['fwd', 'left', 'right', 'while'],
+          rows: ['>.....G'],
+          sol: {"main":[{"t":"while","c":"f","body":[{"t":"fwd"}]}],"fn":[]} },
+        { id: 'b1112-02', band: 'b1112', concept: 'while', min: 2, budget: 6, allow: ['fwd', 'while'],
+          rows: ['>..G..'],
+          sol: {"main":[{"t":"while","c":"n","body":[{"t":"fwd"}]}],"fn":[]} },
+        { id: 'b1112-03', band: 'b1112', concept: 'while', min: 4, budget: 10, allow: ['fwd', 'left', 'right', 'while'],
+          rows: ['>....', '####.', '####G'],
+          sol: {"main":[{"t":"while","c":"n","body":[{"t":"right"},{"t":"while","c":"f","body":[{"t":"fwd"}]}]}],"fn":[]} },
+        { id: 'b1112-04', band: 'b1112', concept: 'while', min: 2, budget: 6, allow: ['fwd', 'left', 'right', 'while'],
+          rows: ['>.*.*G'],
+          sol: {"main":[{"t":"while","c":"f","body":[{"t":"fwd"}]}],"fn":[]} },
+        { id: 'b1112-05', band: 'b1112', concept: 'sense', min: 5, budget: 12, allow: ['fwd', 'left', 'right', 'repeat', 'if', 'sense'],
+          rows: ['>.....', '####.#', 'G.....'],
+          sol: {"main":[{"t":"repeat","n":6,"body":[{"t":"right"},{"t":"repeat","n":4,"body":[{"t":"if","c":"w","then":[],"else":[{"t":"fwd"}]}]}]}],"fn":[]} },
+        { id: 'b1112-06', band: 'b1112', concept: 'sense', min: 5, budget: 12, allow: ['fwd', 'left', 'right', 'repeat', 'if', 'sense'],
+          rows: ['>.....', '#####.', 'G.....'],
+          sol: {"main":[{"t":"repeat","n":6,"body":[{"t":"fwd"},{"t":"if","c":"w","then":[{"t":"right"}],"else":[]},{"t":"fwd"}]}],"fn":[]} },
+        { id: 'b1112-07', band: 'b1112', concept: 'sense', min: 5, budget: 12, allow: ['fwd', 'left', 'right', 'repeat', 'if', 'sense'],
+          rows: ['>.##', '#..#', '##.G'],
+          sol: {"main":[{"t":"repeat","n":7,"body":[{"t":"if","c":"w","then":[{"t":"left"}],"else":[{"t":"fwd"}]},{"t":"left"}]}],"fn":[]} },
+        { id: 'b1112-08', band: 'b1112', concept: 'sense', min: 4, budget: 10, allow: ['fwd', 'left', 'right', 'repeat', 'while', 'if', 'sense'],
+          rows: ['>....', '####.', '.G...'],
+          sol: {"main":[{"t":"repeat","n":9,"body":[{"t":"fwd"},{"t":"if","c":"w","then":[{"t":"right"}],"else":[]}]}],"fn":[]} },
+        { id: 'b1112-09', band: 'b1112', concept: 'while', min: 4, budget: 10, allow: ['fwd', 'left', 'right', 'repeat', 'while', 'if', 'sense'],
+          rows: ['>.....', '#####.', 'G*...*'],
+          sol: {"main":[{"t":"repeat","n":6,"body":[{"t":"right"},{"t":"while","c":"f","body":[{"t":"fwd"}]}]}],"fn":[]} },
+        { id: 'b1112-10', band: 'b1112', concept: 'while', min: 5, budget: 12, allow: ['fwd', 'left', 'right', 'repeat', 'while', 'if', 'sense'],
+          rows: ['>.###', '#..##', '##..#', '###.G'],
+          sol: {"main":[{"t":"repeat","n":7,"body":[{"t":"while","c":"f","body":[{"t":"fwd"},{"t":"left"}]},{"t":"right"}]}],"fn":[]} },
+        { id: 'b1112-11', band: 'b1112', concept: 'while', min: 4, budget: 10, allow: ['fwd', 'left', 'right', 'repeat', 'while', 'if', 'sense'],
+          rows: ['>....', '####.', '..G#.', '.#...'],
+          sol: {"main":[{"t":"repeat","n":7,"body":[{"t":"right"},{"t":"while","c":"f","body":[{"t":"fwd"}]}]}],"fn":[]} },
+        { id: 'b1112-12', band: 'b1112', concept: 'while', min: 5, budget: 12, allow: ['fwd', 'left', 'right', 'repeat', 'while', 'if', 'sense'],
+          rows: ['>.#####', '#.#...#', '#.#.#.#', '#...#.G'],
+          sol: {"main":[{"t":"while","c":"n","body":[{"t":"left"},{"t":"while","c":"f","body":[{"t":"fwd"},{"t":"right"}]}]}],"fn":[]} },
     ];
 
     return { LEVELS };
