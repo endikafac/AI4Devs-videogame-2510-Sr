@@ -39,6 +39,77 @@
     const distinct = (list, avoid) => { const seen = new Set(avoid || []); return list.filter(v => Number.isFinite(v) && v >= 0 && !seen.has(v) && seen.add(v)); };
     const shuffled = (list, rng) => Rnd.shuffled(list, rng);
 
+    // ---- tiny helpers for the expression based topics ----
+
+    /** Value of a token list with the usual precedence and parentheses: [3, '+', 4, '×', 2] gives 11. */
+    function evalTokens(tk) {
+        let i = 0;
+        const atom = () => { if (tk[i] === '(') { i++; const v = expr(); i++; return v; } return Number(tk[i++]); };
+        const term = () => { let v = atom(); while (tk[i] === '×' || tk[i] === '÷') { const o = tk[i++], r = atom(); v = o === '×' ? v * r : v / r; } return v; };
+        const expr = () => { let v = term(); while (tk[i] === '+' || tk[i] === '-') { const o = tk[i++], r = term(); v = o === '+' ? v + r : v - r; } return v; };
+        return expr();
+    }
+    /** The same tokens read from left to right, parentheses ignored: the typical mistake of the order of operations. */
+    function leftToRight(tk) {
+        const t = tk.filter(x => x !== '(' && x !== ')');
+        let acc = Number(t[0]);
+        for (let i = 1; i < t.length; i += 2) { const n = Number(t[i + 1]), o = t[i]; acc = o === '+' ? acc + n : o === '-' ? acc - n : o === '×' ? acc * n : acc / n; }
+        return acc;
+    }
+    /** One step of the working: the innermost bracket first, then × and ÷, then + and -. Returns { arr, text } or null when only a number is left. */
+    function stepOnce(arr) {
+        if (arr.length === 1) return null;
+        const close = arr.indexOf(')');
+        if (close >= 0) {
+            const open = arr.lastIndexOf('(', close), inner = arr.slice(open + 1, close);
+            if (inner.length === 1) return { arr: arr.slice(0, open).concat(inner, arr.slice(close + 1)), text: '' };
+            const st = stepOnce(inner);
+            return { arr: arr.slice(0, open + 1).concat(st.arr, arr.slice(close)), text: st.text };
+        }
+        let k = arr.findIndex(x => x === '×' || x === '÷');
+        if (k < 0) k = arr.findIndex(x => x === '+' || x === '-');
+        const a = Number(arr[k - 1]), b = Number(arr[k + 1]), o = arr[k], r = o === '+' ? a + b : o === '-' ? a - b : o === '×' ? a * b : a / b;
+        return { arr: arr.slice(0, k - 1).concat([r], arr.slice(k + 2)), text: `${a} ${o} ${b} = ${r}` };
+    }
+    function orderChain(tk) {
+        let arr = tk.slice(); const out = [];
+        for (let guard = 0; guard < 20; guard++) { const st = stepOnce(arr); if (!st) break; arr = st.arr; if (st.text) out.push(st.text); }
+        return out.join('; ');
+    }
+    function permutations(list) {
+        if (list.length <= 1) return [list.slice()];
+        const out = [];
+        list.forEach((x, i) => permutations(list.slice(0, i).concat(list.slice(i + 1))).forEach(r => out.push([x].concat(r))));
+        return out;
+    }
+    /** Numbers made with every digit once (no leading zero): max, min, or the one closest to t (the smaller on a tie). */
+    function arrange(digits, mode, t) {
+        const nums = permutations(digits).filter(p => p[0] !== 0 || p.length === 1).map(p => Number(p.join('')));
+        if (mode === 'max') return Math.max.apply(null, nums);
+        if (mode === 'min') return Math.min.apply(null, nums);
+        return nums.reduce((best, n) => (Math.abs(n - t) < Math.abs(best - t) || (Math.abs(n - t) === Math.abs(best - t) && n < best) ? n : best), nums[0]);
+    }
+    function missingValue(s) {
+        switch (s.form) {
+            case 'add': return s.c - s.a;
+            case 'subL': return s.c + s.a;
+            case 'subR': return s.a - s.c;
+            case 'mul': return s.c / s.a;
+            case 'div': return s.c * s.a;
+            default: return (s.c - s.b) / s.a;
+        }
+    }
+    function wordValue(s) {
+        switch (s.form) {
+            case 'gain': return s.a + s.b - s.c;
+            case 'groups': return s.a * s.b + s.c;
+            case 'groupsLess': return s.a * s.b - s.c;
+            default: return s.a / s.b + s.c;
+        }
+    }
+    /** Value of "a ? b ? c" with the signs of an option such as "+ ×". */
+    const exprValue = (nums, signs) => { const o = signs.split(' '), tk = [nums[0], o[0], nums[1]]; if (nums.length > 2) tk.push(o[1], nums[2]); return evalTokens(tk); };
+
     // ---- the independent evaluator ----
 
     /** Value of a spec. Choice questions compare their options with it; `between` has no single value (see correctOptions). */
@@ -59,6 +130,13 @@
             case 'ext': return s.mode === 'min' ? Math.min.apply(null, s.vals) : Math.max.apply(null, s.vals);
             case 'next': return s.a + 3 * s.s;
             case 'line': return s.target;
+            case 'missing': return missingValue(s);
+            case 'arrange': return arrange(s.digits, s.mode, s.t);
+            case 'order': return evalTokens(s.tokens);
+            case 'expr': return s.target;
+            case 'cmp': { const l = evalTokens(s.l), r = evalTokens(s.r); return l > r ? 0 : l === r ? 1 : 2; }
+            case 'tf': return evalTokens(s.tokens) === s.claim ? 1 : 0;
+            case 'word': return wordValue(s);
             default: return NaN;
         }
     }
@@ -66,6 +144,7 @@
     /** Indexes of the options that answer a choice question. A valid question has exactly one. */
     function correctOptions(q) {
         if (q.spec.op === 'between') return q.options.map((v, i) => (v > q.spec.lo && v < q.spec.hi ? i : -1)).filter(i => i >= 0);
+        if (q.spec.op === 'expr') return q.options.map((v, i) => (exprValue(q.spec.nums, v) === q.spec.target ? i : -1)).filter(i => i >= 0);
         const want = evaluate(q.spec);
         return q.options.map((v, i) => (v === want ? i : -1)).filter(i => i >= 0);
     }
@@ -86,7 +165,7 @@
             how: { strategy, vars: Object.assign({ ans: answer }, o.how || {}) } };
         if (kind === 'choice') {
             q.options = o.options;
-            if (o.spec.op === 'between') { q.answer = o.options.find(v => v > o.spec.lo && v < o.spec.hi); q.how.vars.ans = q.answer; }
+            if (o.spec.op === 'between' || o.spec.op === 'expr') { q.answer = q.options[correctOptions(q)[0]]; q.how.vars.ans = q.answer; }
         }
         return q;
     }
@@ -260,15 +339,19 @@
             if (!options) return null;
             return make('estimate', 'estimate', 'choice', { spec: { op: 'estMul', a, b }, ask: 'estMul', vars: { a, b }, expr: `${a} × ${b}`, options, how: { chain: `${ra} × ${rb} = ${est}` } });
         }
-        const a = ri(rng, aLo, p.eHi), b = ri(rng, aLo, p.eHi), sub = type === 'estSub';
+        const apx = type === 'apxAdd' || type === 'apxSub';
+        const a = ri(rng, aLo, p.eHi), b = ri(rng, aLo, p.eHi), sub = type === 'estSub' || type === 'apxSub';
         const big = sub ? Math.max(a, b) : a, small = sub ? Math.min(a, b) : b;
         if (a % u === 0 || b % u === 0 || (sub && big - small < 2 * u)) return null;
         const ra = roundTo(big, u), rb = roundTo(small, u), est = sub ? ra - rb : ra + rb, exact = sub ? big - small : big + small;
         const cands = sub ? [floorTo(big, u) - floorTo(small, u), ceilTo(big, u) - ceilTo(small, u), exact, est + u, est - u, est + 2 * u]
             : [floorTo(big, u) + floorTo(small, u), ceilTo(big, u) + ceilTo(small, u), exact, est + u, est - u, est + 2 * u];
-        const options = withOptions(est, cands, rng);
+        const options = withOptions(est, apx ? cands.filter(v => v !== exact) : cands, rng);
         if (!options) return null;
-        return make('estimate', 'estimate', 'choice', { spec: { op: sub ? 'estSub' : 'estAdd', a: big, b: small, u }, ask: sub ? 'estSub' : 'estAdd', vars: { a: big, b: small, u }, expr: `${big} ${sub ? '-' : '+'} ${small}`,
+        // "about how much": the answer must be the option nearest to the exact value, so a child who just feels the size can find it
+        if (apx && options.some(v => v !== est && Math.abs(v - exact) <= Math.abs(est - exact))) return null;
+        const ask = (apx ? 'apx' : 'est') + (sub ? 'Sub' : 'Add');
+        return make('estimate', 'estimate', 'choice', { spec: { op: sub ? 'estSub' : 'estAdd', a: big, b: small, u }, ask, vars: { a: big, b: small, u }, expr: `${big} ${sub ? '-' : '+'} ${small}`,
             options, how: { u, chain: `${big} ≈ ${ra}; ${small} ≈ ${rb}; ${ra} ${sub ? '-' : '+'} ${rb} = ${est}` } });
     }
 
@@ -323,7 +406,117 @@
         return make('sense', 'next', 'input', { spec: { op: 'next', a, s: st }, ask: 'next', vars: { s }, expr: `${a}, ${a + st}, ${a + 2 * st}, ?`, how: { s, chain: `${a + 2 * st} ${dir > 0 ? '+' : '-'} ${s} = ${a + 3 * st}` } });
     }
 
-    const BUILDERS = { make10: buildMake10, doubles: buildDoubles, compensation: buildCompensation, split: buildSplit, times: buildTimes, percent: buildPercent, estimate: buildEstimate, sense: buildSense };
+    // ---- topics added in v2: hidden numbers, digit cards, expressions, comparing, word problems ----
+
+    function buildMissing(rng, p) {
+        const form = pick(rng, p.forms), M = p.max, mm = p.mulMax || 5, flip = rng() < 0.5;
+        let a, b = 0, c, x, expr, ask = 'missing', strategy = 'miss', chain, slips;
+        switch (form) {
+            case 'add': a = ri(rng, 1, Math.max(1, M - 1)); x = ri(rng, 1, Math.max(1, M - a)); c = a + x; expr = flip ? `? + ${a} = ${c}` : `${a} + ? = ${c}`; chain = `${c} - ${a} = ${x}`; slips = [{ value: c + a, tag: 'wrongInverse' }]; break;
+            case 'subL': a = ri(rng, 1, Math.max(1, M - 2)); c = ri(rng, 1, Math.max(1, M - a)); x = c + a; expr = `? - ${a} = ${c}`; chain = `${c} + ${a} = ${x}`; slips = [{ value: c - a, tag: 'wrongInverse' }]; break;
+            case 'subR': a = ri(rng, 2, M); c = ri(rng, 1, a - 1); x = a - c; expr = `${a} - ? = ${c}`; chain = `${a} - ${c} = ${x}`; slips = [{ value: a + c, tag: 'wrongInverse' }]; break;
+            case 'mul': a = ri(rng, 2, mm); x = ri(rng, 2, mm); c = a * x; expr = flip ? `? × ${a} = ${c}` : `${a} × ? = ${c}`; strategy = 'missMul'; chain = `${c} ÷ ${a} = ${x}`; slips = [{ value: c * a, tag: 'wrongInverse' }]; break;
+            case 'div': a = ri(rng, 2, mm); c = ri(rng, 2, mm); x = a * c; expr = `? ÷ ${a} = ${c}`; strategy = 'missMul'; chain = `${c} × ${a} = ${x}`; slips = [{ value: c / a, tag: 'wrongInverse' }]; break;
+            default: a = ri(rng, 2, mm); x = ri(rng, 1, mm); b = ri(rng, 1, M); c = a * x + b; expr = `${a} × ? + ${b} = ${c}`; ask = 'hidden'; strategy = 'missTwo'; chain = `${c} - ${b} = ${c - b}; ${c - b} ÷ ${a} = ${x}`; slips = [{ value: c - b, tag: 'forgotLast' }];
+        }
+        return make('missing', strategy, 'input', { spec: { op: 'missing', form, a, b, c }, ask, vars: {}, expr, how: { chain }, slips });
+    }
+
+    function buildPuzzle(rng, p) {
+        const mode = pick(rng, p.modes), len = p.len;
+        for (let i = 0; i < 25; i++) {
+            const ds = randomDigits(rng, len), lo = POW(10, len - 1);
+            let t = 0;
+            if (mode === 'near') {
+                t = ri(rng, lo + 1, lo * 10 - 2);
+                const dist = permutations(ds).filter(x => x[0] !== 0).map(x => Math.abs(Number(x.join('')) - t)).sort((x, y) => x - y);
+                if (dist[0] === dist[1]) continue;
+            }
+            const spec = { op: 'arrange', digits: ds, mode, t }, n = evaluate(spec), sortedDesc = ds.slice().sort((x, y) => y - x), sortedAsc = ds.slice().sort((x, y) => x - y);
+            const given = Number(ds.join(''));
+            const chain = mode === 'max' ? `${sortedDesc.join(' > ')}; ${n}` : mode === 'min' ? `${sortedAsc.join(' < ')}; ${n}` : `${Math.max(n, t)} - ${Math.min(n, t)} = ${Math.abs(n - t)}`;
+            const slips = mode === 'max' ? [{ value: arrange(ds, 'min', 0), tag: 'reversedOrder' }, { value: given, tag: 'asGiven' }]
+                : mode === 'min' ? [{ value: arrange(ds, 'max', 0), tag: 'reversedOrder' }, { value: given, tag: 'asGiven' }, { value: Number(sortedAsc.join('')), tag: 'leadingZero' }] : [{ value: given, tag: 'asGiven' }];
+            const ask = mode === 'max' ? 'maxNum' : mode === 'min' ? 'minNum' : 'nearNum';
+            return make('puzzle', 'cards' + mode[0].toUpperCase() + mode.slice(1), 'input', { spec, ask, vars: { cards: ds.join(', '), t }, expr: ds.join(' '), how: { chain, t }, slips });
+        }
+        return null;
+    }
+
+    const OPSIGN = { '+': (a, b) => a + b, '-': (a, b) => a - b, '×': (a, b) => a * b };
+    const PATTERNS = {
+        'a+b*c': ['a', '+', 'b', '×', 'c'], 'a*b+c': ['a', '×', 'b', '+', 'c'], 'a-b*c': ['a', '-', 'b', '×', 'c'], 'a+b*c-d': ['a', '+', 'b', '×', 'c', '-', 'd'],
+        '(a+b)*c': ['(', 'a', '+', 'b', ')', '×', 'c'], 'a*(b-c)': ['a', '×', '(', 'b', '-', 'c', ')'], 'a*b-c*d': ['a', '×', 'b', '-', 'c', '×', 'd'], 'a+b*c+d*e': ['a', '+', 'b', '×', 'c', '+', 'd', '×', 'e'],
+    };
+    function buildOrder(rng, p) {
+        const type = pick(rng, p.types);
+        if (type === 'build') {
+            for (let i = 0; i < 40; i++) {
+                const nums = [ri(rng, 2, p.max), ri(rng, 2, p.max), ri(rng, 2, p.max)], combos = [];
+                p.ops.forEach(o1 => p.ops.forEach(o2 => combos.push(o1 + ' ' + o2)));
+                const vals = combos.map(c => exprValue(nums, c)), right = pick(rng, combos), target = exprValue(nums, right);
+                if (!(target >= 0) || vals.filter(v => v === target).length !== 1 || vals.filter(v => v !== target).length < 3) continue;
+                const tk = [nums[0], right.split(' ')[0], nums[1], right.split(' ')[1], nums[2]];
+                if (stepChainHasNegative(tk)) continue;
+                const options = shuffled([right].concat(shuffled(combos.filter(c => exprValue(nums, c) !== target), rng).slice(0, 3)), rng);
+                return make('order', 'build', 'choice', { spec: { op: 'expr', nums, target }, ask: 'build', vars: { t: target }, expr: `${nums[0]} ? ${nums[1]} ? ${nums[2]} = ${target}`, options, how: { chain: orderChain(tk) } });
+            }
+            return null;
+        }
+        for (let i = 0; i < 40; i++) {
+            const pat = PATTERNS[pick(rng, p.patterns)], tk = pat.map(x => (/^[a-e]$/.test(x) ? ri(rng, 2, x === 'a' && pat[1] === '-' ? p.max : Math.min(p.max, 9)) : x));
+            const v = evalTokens(tk);
+            if (!Number.isInteger(v) || v < 0 || stepChainHasNegative(tk)) continue;
+            const ltr = leftToRight(tk);
+            if (ltr === v) continue;
+            const expr = tk.join(' ').replace(/\( /g, '(').replace(/ \)/g, ')');
+            return make('order', 'order', 'input', { spec: { op: 'order', tokens: tk }, ask: 'order', vars: {}, expr: expr + ' = ?', how: { chain: orderChain(tk) }, slips: [{ value: ltr, tag: 'leftToRight' }] });
+        }
+        return null;
+    }
+    function stepChainHasNegative(tk) {
+        let arr = tk.slice();
+        for (let g = 0; g < 20; g++) { const st = stepOnce(arr); if (!st) return false; const m = /= (-?[\d.]+)$/.exec(st.text); if (m && (Number(m[1]) < 0 || !Number.isInteger(Number(m[1])))) return true; arr = st.arr; }
+        return false;
+    }
+
+    function buildCompare(rng, p) {
+        const type = pick(rng, p.types), M = p.max;
+        if (type === 'tf') {
+            const o = pick(rng, p.ops), big = o === '×' ? (p.mulMax || 9) : M;
+            const a = ri(rng, o === '×' ? 2 : 1, big), b = ri(rng, o === '×' ? 2 : 1, o === '-' ? a : big);
+            if (o === '-' && b >= a) return null;
+            const real = OPSIGN[o](a, b), claim = rng() < 0.5 ? real : real + pick(rng, [-10, -2, -1, 1, 2, 10]);
+            if (claim < 0) return null;
+            return make('compare', 'tf', 'choice', { spec: { op: 'tf', tokens: [a, o, b], claim }, ask: 'tf', vars: {}, expr: `${a} ${o} ${b} = ${claim}`, options: shuffled([1, 0], rng), how: { chain: `${a} ${o} ${b} = ${real}` } });
+        }
+        const useMul = p.ops.includes('×') && rng() < 0.45;
+        let l, r;
+        if (useMul) {
+            const a = ri(rng, 2, p.mulMax || 9), b = ri(rng, 2, p.mulMax || 9);
+            if (rng() < 0.3 && b % 2 === 0) { l = [a, '×', b]; r = [a * 2, '×', b / 2]; } else { l = [a, '×', b]; r = [a + pick(rng, [-1, 1]), '×', b + pick(rng, [-1, 0, 1])]; }
+        } else {
+            const sub = p.ops.includes('-') && rng() < 0.4, a = ri(rng, sub ? 5 : 2, M), b = ri(rng, 1, sub ? a - 1 : M), k = ri(rng, 1, 9), e = pick(rng, [0, 0, 1, -1, 2]);
+            if (sub) { l = [a, '-', b]; r = [a + k, '-', b + k + e]; } else { l = [a, '+', b]; r = [a + k, '+', b - k + e]; }
+        }
+        if (r.some(x => typeof x === 'number' && x < 1) || l.join(' ') === r.join(' ')) return null;
+        const lv = evalTokens(l), rv = evalTokens(r);
+        if (lv < 0 || rv < 0) return null;
+        return make('compare', 'cmp', 'choice', { spec: { op: 'cmp', l, r }, ask: 'cmp', vars: {}, expr: `${l.join(' ')}  ?  ${r.join(' ')}`, options: [0, 1, 2], how: { chain: `${l.join(' ')} = ${lv}; ${r.join(' ')} = ${rv}` } });
+    }
+
+    function buildWord(rng, p) {
+        const form = pick(rng, p.forms), M = p.max, mm = p.mulMax || 5;
+        let a, b, c, chain, slips, mid;
+        if (form === 'gain') { a = ri(rng, 3, M); b = ri(rng, 2, M); c = ri(rng, 1, Math.min(M, a + b - 1)); mid = a + b; chain = `${a} + ${b} = ${mid}; ${mid} - ${c} = ${mid - c}`; slips = [{ value: mid, tag: 'forgotStep' }]; }
+        else if (form === 'groups') { a = ri(rng, 2, mm); b = ri(rng, 2, mm); c = ri(rng, 1, M); mid = a * b; chain = `${a} × ${b} = ${mid}; ${mid} + ${c} = ${mid + c}`; slips = [{ value: mid, tag: 'forgotStep' }, { value: a + b + c, tag: 'wrongOp' }]; }
+        else if (form === 'groupsLess') { a = ri(rng, 2, mm); b = ri(rng, 2, mm); mid = a * b; c = ri(rng, 1, mid - 1); chain = `${a} × ${b} = ${mid}; ${mid} - ${c} = ${mid - c}`; slips = [{ value: mid, tag: 'forgotStep' }, { value: mid + c, tag: 'wrongOp' }]; }
+        else { b = ri(rng, 2, mm); mid = ri(rng, 2, mm); a = b * mid; c = ri(rng, 1, M); chain = `${a} ÷ ${b} = ${mid}; ${mid} + ${c} = ${mid + c}`; slips = [{ value: a, tag: 'forgotStep' }, { value: mid, tag: 'forgotStep' }]; }
+        const ask = { gain: 'wGain', groups: 'wGroups', groupsLess: 'wGroupsLess', share: 'wShare' }[form];
+        return make('word', 'word', 'input', { spec: { op: 'word', form, a, b, c }, ask, vars: { a, b, c }, how: { chain }, slips });
+    }
+
+    const BUILDERS = { make10: buildMake10, doubles: buildDoubles, compensation: buildCompensation, split: buildSplit, times: buildTimes, percent: buildPercent, estimate: buildEstimate, sense: buildSense, missing: buildMissing, puzzle: buildPuzzle, order: buildOrder, compare: buildCompare, word: buildWord };
 
     // ---- questions ----
 
@@ -347,7 +540,7 @@
     function check(q, given) {
         if (q.kind === 'choice') {
             const right = correctOptions(q), idx = typeof given === 'number' || /^\d+$/.test(String(given)) ? Number(given) : NaN;
-            if (!Number.isInteger(idx) || !q.options[idx]) return { ok: false, partial: false, invalid: true, answer: q.answer, slip: null };
+            if (!Number.isInteger(idx) || idx < 0 || idx >= q.options.length) return { ok: false, partial: false, invalid: true, answer: q.answer, slip: null };
             return { ok: right.includes(idx), partial: false, invalid: false, answer: q.answer, slip: null };
         }
         const text = String(given == null ? '' : given).trim();
@@ -401,45 +594,115 @@
         return { sub, right, wrong, moved };
     }
 
+    // ---- spaced review of missed questions (Leitner boxes, in days) ----
+
+    const INTERVALS = [1, 2, 4, 8, 16];
+    const REVIEW_MAX = 30;
+    /** Day number of a moment (local time): the unit of the review calendar. */
+    const dayOf = (ms, tzMinutes) => Math.floor((ms - (tzMinutes || 0) * 60000) / 86400000);
+    /** A missed question enters box 0 and is due the next day. The list keeps the newest REVIEW_MAX and never the same question twice. */
+    function reviewAdd(list, q, today) {
+        const out = (list || []).filter(it => !(it.topic === q.topic && it.qs === q.qs && it.band === q.band));
+        if (!q.qs) return out;
+        out.push({ band: q.band, topic: q.topic, sub: q.sub, qs: q.qs, box: 0, due: today + INTERVALS[0] });
+        return out.slice(-REVIEW_MAX);
+    }
+    /** After a review question is answered: right moves up one box (the gap grows); after the last box it graduates; wrong goes back to box 0. */
+    function reviewUpdate(list, item, ok, today) {
+        const rest = (list || []).filter(it => !(it.topic === item.topic && it.qs === item.qs && it.band === item.band));
+        if (!ok) return rest.concat([Object.assign({}, item, { box: 0, due: today + INTERVALS[0] })]);
+        const box = item.box + 1;
+        if (box >= INTERVALS.length) return rest;
+        return rest.concat([Object.assign({}, item, { box, due: today + INTERVALS[box] })]);
+    }
+    const reviewDue = (list, today, band) => (list || []).filter(it => it.due <= today && (!band || it.band === band)).sort((x, y) => x.due - y.due || x.box - y.box);
+    /** The same questions for everybody on the same day and course: the seed of the daily set. */
+    function dailySeed(day, course) { let h = 2166136261; const s = day + ':' + course; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return (h % 2147483000) + 1; }
+
+    // ---- the idea made visible: data for the pictures shown after a miss (the game draws them) ----
+
+    const parseHop = step => { const m = /^(\d+) ([+-]) (\d+) = (\d+)$/.exec(step); return m ? { from: Number(m[1]), by: (m[2] === '-' ? -1 : 1) * Number(m[3]), to: Number(m[4]) } : null; };
     /**
-     * A session: opts = { data, band, sub, seed, topic ('mix' or a topic id), weak: { topic: misses } }. Topics rotate in a shuffled
-     * order; the ones the child missed before come twice per rotation.
+     * What to draw for the working of a question: { type, steps, ... }. Types: frame (ten frames), dots (two rows of counters), jumps (hops on a
+     * number line), area (a rectangle split in parts), places (digits moving on the place value chart), bar (a bar cut in equal parts),
+     * rounding (a number between two round numbers), cards (the digit cards in the order of the answer), steps (the working as a list).
+     */
+    function visual(q) {
+        const steps = String(q.how.vars.chain).split('; '), s = q.spec, st = q.strategy, v = q.how.vars;
+        if (st === 'bond' && s.t <= 20) return { type: 'frame', a: s.a, t: s.t, steps };
+        if (st === 'double' && s.a <= 10) return { type: 'dots', rows: [s.a, s.b], steps };
+        if (st === 'near' && s.a <= 11 && s.b <= 11) return { type: 'dots', rows: [s.a, s.b], steps };
+        if (st === 'half' && s.a <= 20) return { type: 'dots', rows: [s.a / 2, s.a / 2], steps };
+        if (st === 'splitMul') { const parts = placeParts(s.a); return { type: 'area', parts, rows: s.b, products: parts.map(x => x * s.b), steps }; }
+        if (st === 'x10' || st === 'x100') return { type: 'places', digits: String(s.a), shift: st === 'x10' ? 1 : 2, steps };
+        if (st === 'd10' || st === 'd100') return { type: 'places', digits: String(s.a), shift: st === 'd10' ? -1 : -2, steps };
+        if (st === 'pct') {
+            const table = { 10: [10, 1], 20: [10, 2], 30: [10, 3], 40: [10, 4], 50: [2, 1], 60: [10, 6], 70: [10, 7], 80: [10, 8], 90: [10, 9], 25: [4, 1], 75: [4, 3], 5: [20, 1], 15: [20, 3], 1: [100, 1] }[s.p];
+            if (table && table[0] <= 20) return { type: 'bar', parts: table[0], shaded: table[1], base: s.base, steps };
+        }
+        if (st === 'round') return { type: 'rounding', n: v.n, lo: v.lo, hi: v.hi, steps };
+        if (st === 'cardsMax' || st === 'cardsMin' || st === 'cardsNear') return { type: 'cards', digits: String(q.answer).split('').map(Number), steps };
+        if (st === 'next') { const pts = [s.a, s.a + s.s, s.a + 2 * s.s, s.a + 3 * s.s]; return { type: 'jumps', points: pts, hops: [s.s, s.s, s.s], steps }; }
+        const hops = steps.map(parseHop);
+        if (hops.length && hops.every(Boolean) && hops.every((h, i) => i === 0 || h.from === hops[i - 1].to)) return { type: 'jumps', points: [hops[0].from].concat(hops.map(h => h.to)), hops: hops.map(h => h.by), steps };
+        return { type: 'steps', steps };
+    }
+
+    /**
+     * A session: opts = { data, band, sub, subs, seed, topic ('mix' or a topic id), topics (a course: the tricks to rotate), weak: { topic: misses },
+     * review: [due items] }. Every topic has its own level inside the band (up after three right in a row, down after two wrong). Topics rotate
+     * in a shuffled order; the ones the child missed before come twice per rotation; every third question is a due review when there is one.
      */
     function createSession(opts) {
         const data = opts.data, band = data.BANDS.includes(opts.band) ? opts.band : 'b78';
-        const all = topicsOf(data, band), one = all.includes(opts.topic) ? opts.topic : null, topics = one ? [one] : all;
+        const all = topicsOf(data, band), course = Array.isArray(opts.topics) ? all.filter(t => opts.topics.includes(t)) : all;
+        const one = all.includes(opts.topic) ? opts.topic : null, topics = one ? [one] : (course.length ? course : all);
         const rnd = Rnd.seeded(opts.seed == null ? Date.now() : opts.seed), weak = opts.weak || {};
-        const seen = new Set();
-        let st = { sub: clampSub(opts.sub || 1), right: 0, wrong: 0 }, counter = 0, queue = [];
+        const seen = new Set(), subs = {}, review = (opts.review || []).filter(it => it.band === band && topics.includes(it.topic));
+        topics.forEach(t => { const o = (opts.subs && opts.subs[t]) || {}; subs[t] = { sub: clampSub(o.sub || opts.sub || 1), right: 0, wrong: 0 }; });
+        let counter = 0, queue = [], last = null;
 
         const refill = () => { const bag = []; topics.forEach(t => { bag.push(t); if (weak[t] > 0 && topics.length > 1) bag.push(t); }); queue = shuffled(bag, rnd); };
         function fresh(topic, sub) {
             for (let i = 0; i < TRIES; i++) {
-                const q = makeQuestion(data, band, topic, sub, rnd);
-                if (q && !seen.has(q.sig)) return q;
+                const qs = ri(rnd, 1, 2147483646), q = makeQuestion(data, band, topic, sub, Rnd.seeded(qs));
+                if (q && !seen.has(q.sig)) { q.qs = qs; return q; }
             }
             return null;
         }
-        function finish(q) { seen.add(q.sig); q.id = ++counter; q.level = q.sub; return q; }
+        function finish(q) { seen.add(q.sig); q.id = ++counter; q.level = q.sub; last = q.topic; return q; }
+        function fromReview() {
+            if (counter < 2 || counter % 3 !== 2) return null;
+            while (review.length) {
+                const item = review.shift(), q = makeQuestion(data, band, item.topic, item.sub, Rnd.seeded(item.qs));
+                if (q && !seen.has(q.sig)) { q.qs = item.qs; q.review = item; return finish(q); }
+            }
+            return null;
+        }
 
         return {
-            band, topics, get sub() { return st.sub; },
+            band, topics, get sub() { return subs[last || topics[0]].sub; },
+            subOf: t => (subs[t] ? subs[t].sub : 1),
+            /** The level of every topic, to store: { topic: { sub } }. */
+            levels() { const out = {}; topics.forEach(t => { out[t] = { sub: subs[t].sub }; }); return out; },
             /** Next fresh question, or null when nothing new is left. */
             next() {
+                const rv = fromReview(); if (rv) return rv;
                 for (let k = 0; k < topics.length * 2; k++) {
                     if (!queue.length) refill();
-                    const q = fresh(queue.shift(), st.sub);
+                    const t = queue.shift(), q = fresh(t, subs[t].sub);
                     if (q) return finish(q);
                 }
-                for (const t of topics) { const q = fresh(t, st.sub); if (q) return finish(q); }
+                for (const t of topics) { const q = fresh(t, subs[t].sub); if (q) return finish(q); }
                 return null;
             },
-            /** Tells the session how the last question went; moves the sub level. Returns +1, -1 or 0. */
-            report(ok) { st = adapt(st, ok); return st.moved; },
+            /** Tells the session how the last question went; moves the level of its topic. Returns +1, -1 or 0. */
+            report(ok) { if (!last) return 0; const r = adapt(subs[last], ok); subs[last] = { sub: r.sub, right: r.right, wrong: r.wrong }; return r.moved; },
             /** n lesson examples of a topic (level 1); they leave the pool, so they never come back as questions. */
             examples(n, topic) {
                 const out = [], t = topics.includes(topic) ? topic : topics[0];
                 for (let i = 0; i < n; i++) { const q = fresh(t, 1); if (!q) break; out.push(finish(q)); }
+                if (out.length) last = null;
                 return out;
             },
             reset() { seen.clear(); queue = []; },
@@ -447,5 +710,6 @@
         };
     }
 
-    return { MAX_SUB, roundTo, placeParts, evaluate, correctOptions, solve, makeQuestion, signature, topicsOf, paramsOf, check, explain, hint, points, stars, adapt, createSession };
+    return { MAX_SUB, INTERVALS, roundTo, placeParts, evaluate, evalTokens, orderChain, correctOptions, solve, makeQuestion, signature, topicsOf, paramsOf, check, explain, hint, points, stars, adapt, createSession,
+        visual, reviewAdd, reviewUpdate, reviewDue, dayOf, dailySeed };
 }));
