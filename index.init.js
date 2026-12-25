@@ -75,7 +75,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 dictado: 'Escucha, escribe y mira tus errores palabra por palabra.',
                 ordenafrase: 'Pon las palabras en orden para formar frases en español, inglés y euskera.',
                 ahorcado: 'Adivina palabras en español, inglés y euskera letra a letra, sin fin.',
-                robot: 'Programa al robot con bloques: secuencias, bucles, colores y funciones para llegar a la meta.',
+                robot: 'Programa al robot con bloques: bucles y mientras. Predice, arregla, completa y crea tus propios laberintos.',
                 sudokukids: 'Sudoku con cuadrícula pequeña para entrenar la lógica sin prisa.',
                 nonogram: 'Descubre el dibujo oculto con las pistas de cada fila y columna.',
                 arkanoid: 'Rompe todos los ladrillos con la pala y no dejes caer la bola.'
@@ -118,7 +118,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 dictado: 'Listen, type and see your mistakes word by word.',
                 ordenafrase: 'Put the words in order to make sentences in Spanish, English and Basque.',
                 ahorcado: 'Guess words in Spanish, English and Basque letter by letter, endlessly.',
-                robot: 'Program the robot with blocks: sequences, loops, colours and functions to reach the goal.',
+                robot: 'Program the robot with blocks: loops and while. Predict, fix, complete and build your own mazes.',
                 sudokukids: 'Sudoku with a small grid to train logic without any rush.',
                 nonogram: 'Reveal the hidden picture using the clues for each row and column.',
                 arkanoid: 'Break every brick with the paddle and do not let the ball fall.'
@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 dictado: 'Entzun, idatzi eta ikusi akatsak hitzez hitz.',
                 ordenafrase: 'Jarri hitzak ordenan esaldiak egiteko gaztelaniaz, ingelesez eta euskaraz.',
                 ahorcado: 'Asmatu hitzak gazteleraz, ingelesez eta euskaraz letraz letra, amaigabe.',
-                robot: 'Programatu robota blokeekin: sekuentziak, begiztak, koloreak eta funtzioak helburura iristeko.',
+                robot: 'Programatu robota blokeekin: begiztak eta bitartean. Asmatu, konpondu, osatu eta sortu zure labirintoak.',
                 sudokukids: 'Sudoku koadro txikiekin, logika lasai entrenatzeko.',
                 nonogram: 'Aurkitu ezkutuko irudia lerro eta zutabe bakoitzaren aztarnekin.',
                 arkanoid: 'Hautsi adreilu guztiak palarekin eta ez utzi pilota erortzen.'
