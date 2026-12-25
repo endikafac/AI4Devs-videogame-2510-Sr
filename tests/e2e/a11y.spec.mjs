@@ -30,6 +30,7 @@ for (const url of PAGES) {
 
 // UC-GH-05 touch targets: reported for every game, enforced only for the hub (see hub.spec.mjs).
 test('UC-GH-05 report primary button sizes in every game at 320px', async ({ page }, info) => {
+  test.setTimeout(300_000); // it visits every game, so it grows with the catalogue
   await page.setViewportSize({ width: 320, height: 640 });
   const report = {};
   for (const dir of gameDirs()) {

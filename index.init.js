@@ -9,16 +9,16 @@ document.addEventListener('DOMContentLoaded', () => {
     const GAMES = [
         { id: 'periodic',    href: 'tablaPeriodica-EFC/', cat: 'science', aud: 'kids teens adults', age: '6+', lab: true },
         { id: 'repaso',      href: 'repaso-EFC/index.html',         cat: 'lang',    aud: 'kids teens adults', age: '6+',    icon: '🧠', title: 'Repaso Diario' },
-        { id: 'calcpath',    href: 'calcPath-EFC/index.html',       cat: 'math',    aud: 'kids teens',        age: '5-9',   icon: '🧮', title: 'Camino del Cálculo' },
-        { id: 'clock',       href: 'clock-EFC/index.html',          cat: 'math',    aud: 'kids',              age: '5-9',   icon: '🕒', title: 'Aprende la Hora' },
-        { id: 'monedas',     href: 'monedas-EFC/index.html',        cat: 'math',    aud: 'kids teens',        age: '7+',    icon: '🪙', title: 'Monedas y compras' },
-        { id: 'giraencaja',  href: 'giraEncaja-EFC/index.html',     cat: 'math',    aud: 'kids teens adults', age: '5+',    icon: '🧊', title: 'Gira y encaja' },
-        { id: 'calculomental', href: 'calculoMental-EFC/index.html', cat: 'math',  aud: 'kids teens adults', age: '5+',    icon: '🧠', title: 'Cálculo mental' },
+        { id: 'calcpath',    href: 'calcPath-EFC/index.html',       cat: 'calc',    aud: 'kids teens',        age: '5-9',   icon: '🧮', title: 'Camino del Cálculo' },
+        { id: 'clock',       href: 'clock-EFC/index.html',          cat: 'calc',    aud: 'kids',              age: '5-9',   icon: '🕒', title: 'Aprende la Hora' },
+        { id: 'monedas',     href: 'monedas-EFC/index.html',        cat: 'calc',    aud: 'kids teens',        age: '7+',    icon: '🪙', title: 'Monedas y compras' },
+        { fresh: true, id: 'giraencaja',  href: 'giraEncaja-EFC/index.html',     cat: 'space',    aud: 'kids teens adults', age: '5+',    icon: '🧊', title: 'Gira y encaja' },
+        { fresh: true, id: 'calculomental', href: 'calculoMental-EFC/index.html', cat: 'calc',  aud: 'kids teens adults', age: '5+',    icon: '🧠', title: 'Cálculo mental' },
         { id: 'reading',    href: 'readingCoach-EFC/index.html', cat: 'lang',    aud: 'kids teens adults', age: '5+',    icon: '📖', title: 'Lectura Guiada' },
-        { id: 'fractions',   href: 'fractions-EFC/index.html',      cat: 'math',    aud: 'kids teens',        age: '7-11',  icon: '🍕', title: 'Fracciones con Pizza' },
+        { id: 'fractions',   href: 'fractions-EFC/index.html',      cat: 'calc',    aud: 'kids teens',        age: '7-11',  icon: '🍕', title: 'Fracciones con Pizza' },
         { id: 'memory',      href: 'memory-EFC/index.html',         cat: 'arcade',  aud: 'kids adults',       age: '4+',    icon: '🃏', title: 'Memoria de Parejas' },
-        { id: 'mathmaster',  href: 'mathMaster-EFC/index.html',     cat: 'math',    aud: 'kids teens adults', age: '6-14',  icon: '🧮', title: 'MathMaster' },
-        { id: 'tablemaster', href: 'tableMaster-EFC/index.html',    cat: 'math',    aud: 'kids teens adults', age: '7-14',  icon: '✖️', title: 'TableMaster' },
+        { id: 'mathmaster',  href: 'mathMaster-EFC/index.html',     cat: 'calc',    aud: 'kids teens adults', age: '6-14',  icon: '🧮', title: 'MathMaster' },
+        { id: 'tablemaster', href: 'tableMaster-EFC/index.html',    cat: 'calc',    aud: 'kids teens adults', age: '7-14',  icon: '✖️', title: 'TableMaster' },
         { id: 'wordsearch',  href: 'wordSearch-EFC/index.html',     cat: 'lang',    aud: 'kids teens adults', age: '8-14',  icon: '🔍', title: 'WordSearch' },
         { id: 'crossword',   href: 'crossword-EFC/index.html',      cat: 'lang',    aud: 'teens adults',      age: '9-16',  icon: '✏️', title: 'Crucigrama' },
         { id: 'typemaster',  href: 'typingMaster-EFC/index.html',   cat: 'lang',    aud: 'kids teens adults', age: '8-16',  icon: '⌨️', title: 'TypeMaster' },
@@ -31,9 +31,9 @@ document.addEventListener('DOMContentLoaded', () => {
         { id: 'dictado',     href: 'dictado-EFC/index.html',        cat: 'lang',    aud: 'kids teens adults', age: '8+',    icon: '🎧', title: 'Dictado' },
         { id: 'ordenafrase', href: 'ordenaFrase-EFC/index.html',    cat: 'lang',    aud: 'kids teens adults', age: '7+',    icon: '🧩', title: 'Ordena la frase' },
         { id: 'ahorcado',    href: 'ahorcado-EFC/index.html',       cat: 'lang',    aud: 'kids teens adults', age: '6+',    icon: '🔤', title: 'Ahorcado' },
-        { id: 'robot',       href: 'robot-EFC/index.html',          cat: 'math',    aud: 'kids teens',        age: '5-10',  icon: '🤖', title: 'Programa al robot' },
-        { id: 'sudokukids',  href: 'sudokuKids-EFC/index.html',     cat: 'math',    aud: 'kids teens',        age: '6-12',  icon: '🔢', title: 'Sudoku Infantil' },
-        { id: 'nonogram',    href: 'nonogram-EFC/index.html',       cat: 'math',    aud: 'kids teens adults', age: '6+',    icon: '🕵️', title: 'Pixel Detective' },
+        { fresh: true, id: 'robot',       href: 'robot-EFC/index.html',          cat: 'logic',    aud: 'kids teens',        age: '5-10',  icon: '🤖', title: 'Programa al robot' },
+        { id: 'sudokukids',  href: 'sudokuKids-EFC/index.html',     cat: 'logic',    aud: 'kids teens',        age: '6-12',  icon: '🔢', title: 'Sudoku Infantil' },
+        { id: 'nonogram',    href: 'nonogram-EFC/index.html',       cat: 'logic',    aud: 'kids teens adults', age: '6+',    icon: '🕵️', title: 'Pixel Detective' },
         { id: 'arkanoid',    href: 'arkanoid-CSM/index.html',       cat: 'arcade',  aud: 'kids teens adults', age: '6+',    icon: '🧱', title: 'Arkanoid' },
     ];
 
@@ -43,7 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
             guest: 'Jugando como invitado', guestSub: 'Tu progreso se guarda solo en este dispositivo.', enter: 'Entrar',
             level: 'Nivel', xp: 'XP', aud: 'Para quién', cat: 'Tema', all: 'Todos',
             kids: 'Peques (6-9)', teens: 'Jóvenes (10-16)', adults: 'Mayores y adultos',
-            math: 'Matemáticas', lang: 'Lengua e idiomas', science: 'Ciencia', geo: 'Geografía', arcade: 'Reflejos',
+            calc: 'Cálculo y números', logic: 'Lógica y programación', space: 'Visión espacial', fresh: 'Nuevo', lang: 'Lengua e idiomas', science: 'Ciencia', geo: 'Geografía', arcade: 'Reflejos',
             age: a => (a.endsWith('+') ? `${a.replace('+', '')}+ años` : `${a} años`),
             none: 'No hay juegos con ese filtro. Prueba con otro.', privacy: 'Privacidad y mis datos', play: 'Jugar', cont: 'Seguir jugando a',
             search: 'Buscar un juego...', fav: '⭐ Favoritos', favAdd: 'Añadir a favoritos', favDel: 'Quitar de favoritos',
@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
             guest: 'Playing as a guest', guestSub: 'Your progress is only saved on this device.', enter: 'Sign in',
             level: 'Level', xp: 'XP', aud: 'For whom', cat: 'Topic', all: 'All',
             kids: 'Little ones (6-9)', teens: 'Teens (10-16)', adults: 'Seniors and adults',
-            math: 'Maths', lang: 'Language', science: 'Science', geo: 'Geography', arcade: 'Reflexes',
+            calc: 'Maths and numbers', logic: 'Logic and coding', space: 'Spatial skills', fresh: 'New', lang: 'Language', science: 'Science', geo: 'Geography', arcade: 'Reflexes',
             age: a => (a.endsWith('+') ? `ages ${a}` : `ages ${a}`),
             none: 'No games match this filter. Try another one.', privacy: 'Privacy and my data', play: 'Play', cont: 'Keep playing',
             search: 'Search a game...', fav: '⭐ Favourites', favAdd: 'Add to favourites', favDel: 'Remove from favourites',
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             guest: 'Gonbidatu gisa jokatzen', guestSub: 'Zure aurrerapena gailu honetan bakarrik gordetzen da.', enter: 'Sartu',
             level: 'Maila', xp: 'XP', aud: 'Norentzat', cat: 'Gaia', all: 'Guztiak',
             kids: 'Txikiak (6-9)', teens: 'Gazteak (10-16)', adults: 'Nagusiak eta helduak',
-            math: 'Matematika', lang: 'Hizkuntzak', science: 'Zientzia', geo: 'Geografia', arcade: 'Erreflexuak',
+            calc: 'Kalkulua eta zenbakiak', logic: 'Logika eta programazioa', space: 'Espazio-ikusmena', fresh: 'Berria', lang: 'Hizkuntzak', science: 'Zientzia', geo: 'Geografia', arcade: 'Erreflexuak',
             age: a => `${a} urte`,
             none: 'Ez dago iragazki horrekin bat datorren jokorik. Probatu beste bat.', privacy: 'Pribatutasuna eta nire datuak', play: 'Jokatu', cont: 'Jarraitu jolasten:',
             search: 'Bilatu joko bat...', fav: '⭐ Gogokoenak', favAdd: 'Gehitu gogokoetara', favDel: 'Kendu gogokoetatik',
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const fitsMode = g => { const a = PP ? PP.audienceFor(PP.modeOf(state.profile)) : 'all'; return a === 'all' || g.aud.split(' ').includes(a); };
     const pool = () => GAMES.filter(g => !g.lab && fitsMode(g));
     const dailyGame = () => pool()[dayNum(today()) % pool().length];
-    const state = { q: '', aud: store.get('games_hub_f_aud') || 'all', cat: store.get('games_hub_f_cat') || 'all', profile: null, mode: 'guest' };
+    const state = { q: '', aud: store.get('games_hub_f_aud') || 'all', cat: (c => ['fav','calc','logic','space','lang','science','geo','arcade'].includes(c) ? c : 'all')(store.get('games_hub_f_cat')), profile: null, mode: 'guest' };
     const sess = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} } };
     const esc = Dom.esc;
     const $ = id => document.getElementById(id);
@@ -202,7 +202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('f-aud').setAttribute('aria-label', t.aud);
         $('f-cat').setAttribute('aria-label', t.cat);
         $('f-aud').innerHTML = chips('aud', ['all', 'kids', 'teens', 'adults']);
-        $('f-cat').innerHTML = chips('cat', ['all', 'fav', 'math', 'lang', 'science', 'geo', 'arcade']);
+        $('f-cat').innerHTML = chips('cat', ['all', 'fav', 'calc', 'logic', 'space', 'lang', 'science', 'geo', 'arcade']);
     }
 
     function renderGrid() {
@@ -212,6 +212,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const list = GAMES.filter(g => (state.cat === 'all' || (state.cat === 'fav' ? favs.has(g.id) : g.cat === state.cat)) &&
                                        (!q || (g.lab ? t.labTitle : g.title + ' ' + (t.d[g.id] || '')).toLowerCase().includes(q)) &&
                                        (state.aud === 'all' || g.aud.split(' ').includes(state.aud)));
+        list.sort((a, b) => (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0));
         $('hub-grid').innerHTML = list.map(g => {
             if (g.lab) {
                 const base = `tablaPeriodica-EFC/${lang}/`;
@@ -239,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <div class="tile-icon" aria-hidden="true">${g.icon}</div>
                 <h2 class="tile-title">${esc(g.title)}</h2>
                 <p class="tile-desc">${esc(t.d[g.id])}</p>
-                <div class="tile-meta"><span class="tag">${esc(t[g.cat])}</span><span class="tag">${esc(t.age(g.age))}</span></div>
+                <div class="tile-meta">${g.fresh ? `<span class="tag tag-new">${esc(t.fresh)}</span>` : ''}<span class="tag">${esc(t[g.cat])}</span><span class="tag">${esc(t.age(g.age))}</span></div>
             </a></div>`;
         }).join('');
         $('hub-none').hidden = list.length > 0;

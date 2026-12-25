@@ -10,6 +10,9 @@ body { background: var(--bg-page); color: var(--text-primary); font-family: var(
 
 /* Category colours */
 .c-math    { --tc: #6366f1; }
+.c-calc    { --tc: #6366f1; }
+.c-logic   { --tc: #8b5cf6; }
+.c-space   { --tc: #0891b2; }
 .c-lang    { --tc: #ec4899; }
 .c-science { --tc: #10b981; }
 .c-geo     { --tc: #0ea5e9; }
@@ -206,15 +209,35 @@ body { background-image: linear-gradient(180deg, color-mix(in srgb, var(--hub-br
 .tag { background: color-mix(in srgb, var(--tc) 12%, var(--bg-surface)); border: 1px solid color-mix(in srgb, var(--tc) 22%, var(--border-color)); }
 
 @media (max-width: 639px) {
-  .hub-grid { grid-template-columns: 1fr; gap: 10px; }
-  .tile:not(.lab) { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; row-gap: 2px; align-items: start; min-height: 0; padding: 12px 12px 12px 12px; border-radius: 18px; }
-  .tile:not(.lab) .tile-icon { grid-row: 1 / span 3; width: 56px; height: 56px; font-size: 1.9rem; }
-  .tile:not(.lab) .tile-title { margin: 0; padding-right: 44px; font-size: 1rem; }
-  .tile:not(.lab) .tile-desc { -webkit-line-clamp: 2; font-size: .82rem; }
-  .tile:not(.lab) .tile-meta { margin-top: 6px; padding-right: 40px; }
-  .tile:not(.lab)::after { bottom: 10px; right: 10px; width: 28px; height: 28px; }
+  /* Two compact cards per row: icon, title and tag. The description stays for desktop and screen readers (sr-only). */
+  .hub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .tile:not(.lab) { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-height: 0; padding: 12px; border-radius: 18px; }
+  .tile:not(.lab) .tile-icon { width: 48px; height: 48px; font-size: 1.7rem; }
+  .tile:not(.lab) .tile-title { margin: 0; padding-right: 0; font-size: .95rem; line-height: 1.2; }
+  .tile:not(.lab) .tile-desc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .tile:not(.lab) .tile-meta { margin-top: 0; padding-right: 0; flex-wrap: wrap; gap: 4px; }
+  .tile:not(.lab) .tag:not(.tag-new):last-child { display: none; }
+  .tile:not(.lab)::after { display: none; }
+  .tile.lab { grid-column: 1 / -1; order: 99; }
+  .tile.lab .lab-cells { display: none; }
+  /* Games first: shrink the welcome block so that the first games are visible without scrolling. */
+  .hub { padding-top: calc(var(--header-height) + 8px); }
+  .hub-welcome { gap: 8px; }
+  .hub-sub, .hub-me-meta { display: none; }
+  .hub-me { padding: 8px 12px; }
+  .today-card { padding: 10px 12px; gap: 10px; }
+  .today-ico { width: 44px; height: 44px; font-size: 1.5rem; }
+  .today-txt > span:last-child { display: none; }
+  .today-txt strong { font-size: 1.05rem; }
+  .today-go { padding: 6px 10px; font-size: .85rem; }
+  .streak { padding: 6px 12px; font-size: .85rem; }
+  .streak-n, .streak-fire { font-size: 1.1rem; }
   .hub-welcome { margin-bottom: 14px; }
+  .chip-row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .chip-row .chip { flex: 0 0 auto; }
 }
+.tile.lab { order: 99; }
+.tag-new { background: #dc2626; color: #fff; border-color: #dc2626; font-weight: 700; }
 @media (min-width: 640px) { .tile { min-height: 180px; } }
 .lab-actions .hub-btn { background: color-mix(in srgb, var(--tc) 68%, #000); }
 .today-card.done { background: linear-gradient(120deg, #065f46, #059669); }
