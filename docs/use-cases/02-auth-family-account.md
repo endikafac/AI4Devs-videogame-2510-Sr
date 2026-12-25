@@ -37,3 +37,13 @@ Backend: Firebase Auth + Firestore in production. An open source stack (Neon Pos
 ## UC-GH-14 Family account (several adults, same children)
 
 - See `04-guardians-invites.md` (roles owner, edit, view) and `03-child-profiles-pin.md`.
+
+## UC-GH-340 Language and theme per profile (2026-12-26)
+
+- Actor: any person with a profile (the adult account or a child profile) and guests.
+- Main flow: the person picks a language (es, eu, en, gl, ca, fr) and light or dark in the settings menu. The choice is saved for the active profile on this device (`games_hub_prefs_<uid>[_<pid>]`) and applied every time that profile becomes active.
+- Defaults: Spanish (Castilian) and the light theme, for guests (browser language no longer decides) and for any profile without saved choices.
+- Alternatives: switching profile in the picker restores that profile's own choices; a guest keeps the device choice (`games_hub_language`, `games_hub_theme`).
+- Errors: unknown saved language or theme falls back to Spanish and light; blocked storage keeps the defaults for the session.
+- Limits: the choice lives on the device. Syncing it to the account (Firestore) needs a rules change and is not built.
+- Tests: `tests/unit/profile-prefs.test.mjs`.

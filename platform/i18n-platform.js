@@ -696,13 +696,8 @@ const PlatformI18n = {
         if (saved && this.translations[saved]) {
             this.currentLanguage = saved;
         } else {
-            const nav = navigator.language || 'es-ES';
-            if (nav.startsWith('eu')) this.currentLanguage = 'eu-ES';
-            else if (nav.startsWith('en')) this.currentLanguage = 'en-US';
-            else if (nav.startsWith('gl')) this.currentLanguage = 'gl-ES';
-            else if (nav.startsWith('ca')) this.currentLanguage = 'ca-ES';
-            else if (nav.startsWith('fr')) this.currentLanguage = 'fr-FR';
-            else this.currentLanguage = 'es-ES';
+            // Castilian Spanish is the default; the person changes it in the settings (kept per profile).
+            this.currentLanguage = 'es-ES';
         }
         this.applyDocumentLang();
     },

@@ -195,6 +195,7 @@ const PlatformHeader = {
         } else {
             this._userProfile = null;
         }
+        this._applyProfilePrefs();
         this._renderUserArea();
         document.dispatchEvent(new CustomEvent('platformProfileReady', { detail: this._userProfile }));
         if (user) this._startPicker(user); // not awaited: the picker never delays the page
@@ -475,11 +476,44 @@ const PlatformHeader = {
         document.documentElement.setAttribute('data-theme', saved);
     },
 
+    // Language and theme are chosen per profile (the adult account and each child). A profile without saved choices
+    // starts in Spanish with the light theme. Guests keep the device-level choice.
+    _prefsKey() {
+        const p = this._userProfile;
+        if (!p || !p.uid) return null;
+        let pid = p.pid || '';
+        try { if (!pid && window.PlatformProfiles && PlatformProfiles._pid) pid = PlatformProfiles._pid(p.uid) || ''; } catch (e) { /* no picker yet */ }
+        return 'games_hub_prefs_' + p.uid + (pid ? '_' + pid : '');
+    },
+    _savePrefs() {
+        const k = this._prefsKey();
+        if (!k) return;
+        try {
+            localStorage.setItem(k, JSON.stringify({
+                lang: PlatformI18n.currentLanguage,
+                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+            }));
+        } catch (e) { /* storage blocked */ }
+    },
+    _applyProfilePrefs() {
+        const k = this._prefsKey();
+        if (!k) return;
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(k)); } catch (e) { saved = null; }
+        const lang = saved && PlatformI18n.translations[saved.lang] ? saved.lang : 'es-ES';
+        const theme = saved && saved.theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('games_hub_theme', theme); } catch (e) { /* storage blocked */ }
+        if (lang !== PlatformI18n.currentLanguage) { PlatformI18n.setLanguage(lang); if (this._syncLanguage) this._syncLanguage(); }
+        if (!saved) this._savePrefs();
+    },
+
     _toggleTheme() {
         const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next    = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem('games_hub_theme', next);
+        this._savePrefs();
         // Sync with game-level setting if available
         if (typeof MathMasterGame !== 'undefined' && MathMasterGame.setTheme) {
             MathMasterGame.setTheme(next);
@@ -564,6 +598,7 @@ const PlatformHeader = {
             const pill = e.target.closest('.lang-pill[data-lang]');
             if (pill && pill.closest('#platform-lang-group')) {
                 PlatformI18n.setLanguage(pill.dataset.lang);
+                this._savePrefs();
                 this._syncLanguage();
             }
         });
