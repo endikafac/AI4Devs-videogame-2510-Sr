@@ -42,40 +42,61 @@ const connectedOracle = cells => {
   while (queue.length) { const c = queue.pop(); for (let i = 0; i < 3; i++) for (const d of [-1, 1]) { const n = c.slice(); n[i] += d; const k = n.join(','); if (set.has(k) && !seen.has(k)) { seen.add(k); queue.push(n); } } }
   return seen.size === cells.length;
 };
-const question = (band, sub, seed) => { const S = E.createSession({ data: DATA, band, sub, seed }); return S.next(); };
+/** A turning question: flat figures up to b910, cubes from b1112 (the skill can be forced). */
+const skillOf = band => (['b1112', 'b13', 'adult'].includes(band) ? 'rot3' : 'rot2');
+const question = (band, sub, seed, skill) => { const S = E.createSession({ data: DATA, band, sub, seed, skill: skill || skillOf(band) }); return S.next(); };
 
 // ---- data ----
 
-test('U-GE-DATA: six bands with the ids of AgeLevel, dim 2 then 3, bigger figures and more options as the band grows', () => {
+test('U-GE-DATA: six bands with the ids of AgeLevel, a learning path of ten skills, every skill has parameters from its first band', () => {
   assert.deepEqual(BANDS, ['b56', 'b78', 'b910', 'b1112', 'b13', 'adult']);
-  assert.deepEqual(Object.keys(DATA.LEVELS), BANDS);
-  let prev = null;
-  for (const b of BANDS) {
-    const L = DATA.LEVELS[b];
-    assert.ok(L.dim === 2 || L.dim === 3);
-    assert.equal(L.cells.length, 3);
-    assert.ok(L.cells[0] <= L.cells[1] && L.cells[1] <= L.cells[2] && L.cells[0] >= 4, b);
-    assert.ok(L.options >= 2 && L.options <= 4);
-    assert.ok(L.bound.length === 3 && L.bound.every(v => v >= 1));
-    if (L.dim === 2) assert.ok(L.rots.length >= 1 && L.rots.every(r => r >= 1 && r <= 3)); else assert.equal(L.rots.length, 0);
-    if (prev) { assert.ok(L.dim >= prev.dim); assert.ok(L.options >= prev.options); assert.ok(L.cells[2] >= prev.cells[2]); }
-    prev = L;
+  assert.deepEqual(DATA.SKILLS.map(s => s.id), ['hands', 'rot2', 'rot3', 'mirror', 'views', 'count', 'fold', 'section', 'nets', 'fit']);
+  assert.deepEqual(Object.keys(DATA.LEVELS), DATA.SKILLS.map(s => s.id));
+  for (const sk of DATA.SKILLS) {
+    assert.ok(BANDS.includes(sk.from));
+    for (const b of BANDS) {
+      const P = DATA.params(sk.id, b);
+      assert.ok(P, sk.id + ' ' + b);
+      if (BANDS.indexOf(b) < BANDS.indexOf(sk.from)) continue;
+      assert.ok(DATA.skillsFor(b).includes(sk.id));
+    }
   }
-  assert.deepEqual(BANDS.filter(b => DATA.LEVELS[b].mirror), ['b910', 'b1112', 'b13', 'adult']);
-  assert.deepEqual(BANDS.filter(b => DATA.LEVELS[b].dim === 3), ['b1112', 'b13', 'adult']);
-  assert.equal(DATA.LEVELS.b56.options, 2); assert.equal(DATA.LEVELS.b13.options, 4);
-  assert.deepEqual(DATA.LEVELS.b56.rots, [2]);
+  assert.deepEqual(DATA.skillsFor('b56'), ['hands', 'rot2', 'mirror', 'count', 'fold', 'fit']);
+  assert.equal(DATA.skillsFor('adult').length, 10);
+  assert.equal(DATA.params('nope', 'b78'), null);
+  assert.equal(DATA.params('rot3', 'b56'), DATA.LEVELS.rot3.b78, 'a band below the first one uses the first');
+  for (const skill of ['rot2', 'rot3', 'mirror']) {
+    let prev = null;
+    for (const b of BANDS) {
+      const L = DATA.LEVELS[skill][b]; if (!L) continue;
+      assert.ok(L.dim === 2 || L.dim === 3);
+      assert.equal(L.cells.length, 3);
+      assert.ok(L.cells[0] <= L.cells[1] && L.cells[1] <= L.cells[2] && L.cells[0] >= 4, skill + b);
+      assert.ok(L.options >= 2 && L.options <= 4);
+      assert.ok(L.bound.length === 3 && L.bound.every(v => v >= 1));
+      if (L.dim === 2) assert.ok(L.rots.length >= 1 && L.rots.every(r => r >= 1 && r <= 3)); else assert.equal(L.rots.length, 0);
+      if (prev) { assert.ok(L.options >= prev.options); assert.ok(L.cells[2] >= prev.cells[2]); }
+      prev = L;
+    }
+  }
+  assert.deepEqual(BANDS.filter(b => DATA.LEVELS.rot2[b].mirror), ['b910', 'b1112', 'b13', 'adult']);
+  assert.deepEqual(BANDS.filter(b => DATA.LEVELS.rot3[b] && DATA.LEVELS.rot3[b].mirror), ['b1112', 'b13', 'adult']);
+  assert.equal(DATA.LEVELS.rot2.b56.options, 2); assert.equal(DATA.LEVELS.rot2.b13.options, 4);
+  assert.deepEqual(DATA.LEVELS.rot2.b56.rots, [2]);
+  for (const sk of ['views', 'count', 'fold', 'section', 'nets', 'fit']) for (const b of BANDS) { const P = DATA.params(sk, b); assert.ok(P.options >= 2 && P.options <= 4, sk + b); }
 });
 
 // ---- the generator against the oracle ----
 
-for (const band of BANDS) {
-  test(`U-GE-PROP ${band}: over many seeds exactly one option is a turned copy, no distractor is congruent to the answer, mirrors only from b910`, () => {
-    const L = DATA.LEVELS[band];
+const TURN_PAIRS = [].concat(BANDS.map(b => ['rot2', b]), BANDS.filter(b => DATA.LEVELS.rot3[b]).map(b => ['rot3', b]));
+for (const [skill, band] of TURN_PAIRS) {
+  test(`U-GE-PROP ${skill} ${band}: over many seeds exactly one option is a turned copy, no distractor is congruent to the answer, mirrors only where allowed`, () => {
+    const L = DATA.LEVELS[skill][band];
     let mirrors = 0, total = 0;
     for (const sub of [1, 2, 3]) for (const seed of SEEDS) {
-      const q = question(band, sub, seed + sub * 1000);
+      const q = question(band, sub, seed + sub * 1000, skill);
       assert.ok(q, `${band} ${sub} ${seed} generated`);
+      assert.equal(q.skill, skill); assert.equal(q.kind, 'choice'); assert.equal(q.stem[0].t, L.dim === 2 ? 'flat' : 'iso');
       total++;
       const dim = L.dim;
       assert.equal(q.dim, dim);
@@ -126,15 +147,15 @@ test('U-GE-PROP-ROTS: the answer of b56 is the target turned half a turn; b78 us
 });
 
 test('U-GE-PERF: a question takes well under 30 ms (best of three batches, about 10 ms on an idle machine), cubes included', { skip: globalThis.__stryker__ ? 'instrumented code is slower' : false }, () => {
-  for (const band of BANDS) {
+  for (const [skill, band] of TURN_PAIRS) {
     let best = Infinity;
     for (let batch = 0; batch < 3; batch++) {
-      const S = E.createSession({ data: DATA, band, sub: 3, seed: 5 + batch });
+      const S = E.createSession({ data: DATA, band, skill, sub: 3, seed: 5 + batch });
       const t0 = process.hrtime.bigint(); let n = 0;
       for (let i = 0; i < 25; i++) { if (S.next()) n++; }
       best = Math.min(best, Number(process.hrtime.bigint() - t0) / 1e6 / Math.max(1, n));
     }
-    assert.ok(best < 30, `${band} ${best.toFixed(1)} ms`);
+    assert.ok(best < 30, `${skill} ${band} ${best.toFixed(1)} ms`);
   }
 });
 
@@ -280,7 +301,9 @@ test('U-GE-SESSION: same seed same questions, different seed different, ids coun
   assert.notDeepEqual(qa.map(q => q.sig), qc.map(q => q.sig));
   assert.deepEqual(qa.map(q => q.id), [1, 2, 3]);
   assert.equal(a.band, 'b78'); assert.equal(a.dim, 2); assert.equal(a.sub, 1); assert.equal(qa[0].level, 1);
-  assert.equal(E.createSession({ data: DATA, band: 'b13', seed: 1 }).dim, 3);
+  assert.equal(E.createSession({ data: DATA, band: 'b13', seed: 1 }).dim, 2);
+  assert.equal(E.createSession({ data: DATA, band: 'b13', seed: 1, skill: 'rot3' }).dim, 3);
+  assert.equal(E.createSession({ data: DATA, band: 'b13', seed: 1, skill: 'nope' }).skill, 'rot2', 'unknown skill falls back');
   assert.equal(E.createSession({ data: DATA, band: 'nope', seed: 1 }).band, 'b78', 'unknown band falls back');
   assert.equal(E.createSession({ data: DATA, band: 'b78', sub: 9, seed: 1 }).sub, 3);
   assert.equal(E.createSession({ data: DATA, band: 'b78', sub: 0, seed: 1 }).sub, 1);
@@ -307,15 +330,16 @@ test('U-GE-SESSION-NOREPEAT: 40 questions never repeat; examples leave the pool;
   const more = Array.from({ length: 30 }, () => S.next().sig);
   ex.forEach(e => assert.ok(!more.includes(e.sig)));
   S.reset(); assert.equal(S.seenCount(), 0);
-  const tiny = { BANDS: ['b56'], LEVELS: { b56: { dim: 2, cells: [4, 4, 4], options: 2, rots: [2], mirror: false, bound: [2, 2, 1] } } };
+  const tiny = { BANDS: ['b56'], params: () => ({ dim: 2, cells: [4, 4, 4], options: 2, rots: [2], mirror: false, bound: [2, 2, 1] }) };
   const T = E.createSession({ data: tiny, band: 'b56', sub: 1, seed: 1 });
   assert.equal(T.next(), null); assert.deepEqual(T.examples(3), []);
 });
 
-test('U-GE-MAKE-FALLBACK: unknown band uses b78, a sub outside 1..3 is clamped', () => {
-  const q = E.makeQuestion(DATA, 'nope', 9, Rnd.seeded(1));
-  assert.equal(q.band, 'nope'); assert.equal(q.sub, 3); assert.equal(q.dim, 2); assert.equal(q.options.length, 3);
-  assert.equal(E.makeQuestion(DATA, 'b78', 0, Rnd.seeded(1)).sub, 1);
+test('U-GE-MAKE-FALLBACK: an unknown band uses the first one, a sub outside 1..3 is clamped, an unknown skill gives nothing', () => {
+  const q = E.makeQuestion(DATA, 'rot2', 'nope', 9, Rnd.seeded(1));
+  assert.equal(q.sub, 3); assert.equal(q.dim, 2); assert.equal(q.options.length, 2);
+  assert.equal(E.makeQuestion(DATA, 'rot2', 'b78', 0, Rnd.seeded(1)).sub, 1);
+  assert.equal(E.makeQuestion(DATA, 'nope', 'b78', 1, Rnd.seeded(1)), null);
 });
 
 // ---- Iso (shared renderer) ----
@@ -392,8 +416,9 @@ test('U-GE-I18N: es, en and eu have the same keys and placeholders, both lessons
     assert.deepEqual(Object.keys(I.UI[l]).sort(), keys, l);
     for (const [k, v] of Object.entries(I.UI[l])) { assert.ok(String(v).length > 0, `${l}.${k}`); assert.ok(!LONG_DASH.test(v), `${l}.${k} long dash`); }
     assert.equal(I.UI[l].bandNames.split(',').length, 6);
-    for (const topic of ['turn2d', 'turn3d']) {
+    for (const topic of DATA.SKILLS.map(x => x.id)) {
       const tp = I.topic(l, topic);
+      assert.ok(I.UI[l]['q_' + topic] || topic === 'views' || topic === 'hands', 'question ' + topic);
       for (const f of ['name', 'ico', 'tip', 'title', 'body']) { assert.ok(tp[f], `${l}.${topic}.${f}`); assert.ok(!LONG_DASH.test(tp[f])); }
     }
   }
@@ -406,7 +431,7 @@ test('U-GE-I18N-FN: lang falls back to Spanish, t fills placeholders, steps and 
   assert.equal(I.t('es', 'count', { n: 2, m: 10 }), 'Ejercicio 2 de 10');
   assert.equal(I.t('fr', 'quit'), 'Salir'); assert.equal(I.t('en', 'quit'), 'Quit');
   assert.equal(I.fmt('a {x} b {y}', { x: 1 }), 'a 1 b {y}'); assert.equal(I.fmt('a {x}', { x: 0 }), 'a 0');
-  assert.equal(I.topic('fr', 'turn2d').name, 'Figuras planas'); assert.equal(I.topic('en', 'zzz'), undefined);
+  assert.equal(I.topic('fr', 'rot2').name, 'Girar 2D'); assert.equal(I.topic('en', 'rot2').name, 'Turn 2D'); assert.equal(I.topic('eu', 'fit').ico, '🧱');
   assert.equal(I.letter(0), 'A'); assert.equal(I.letter(3), 'D');
   assert.equal(I.steps('es', 2, ['z']), 'un cuarto de vuelta como las agujas del reloj');
   assert.equal(I.steps('es', 2, ['z', 'z']), 'media vuelta como las agujas del reloj');
@@ -418,7 +443,7 @@ test('U-GE-I18N-FN: lang falls back to Spanish, t fills placeholders, steps and 
 });
 
 test('U-GE-FILES: no long dash in the game files, the Basque review note is present, the page loads the shared renderer', () => {
-  for (const f of ['data.js', 'engine.js', 'game.js', 'i18n.js', 'index.html', 'styles.css']) {
+  for (const f of ['data.js', 'engine.js', 'skills.js', 'draw.js', 'game.js', 'i18n.js', 'index.html', 'styles.css']) {
     const text = fs.readFileSync(path.join(root, 'giraEncaja-EFC', f), 'utf8');
     assert.ok(!LONG_DASH.test(text), f + ' has a long dash');
   }

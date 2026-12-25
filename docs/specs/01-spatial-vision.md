@@ -49,3 +49,10 @@ Pilot of two games: L (shared renderer is most of the work). Each extra game: M.
 
 ## Open decisions
 Which pilot pair; 3D drawing in SVG isometric only, or canvas with real 3D; include the tangram in the same release.
+
+## Version 2 (built in Gira y encaja)
+The pilot grew into one game with ten skills in a learning path, based on `01-spatial-research.md`: hands-on turning, mental rotation 2D and 3D,
+mirror versus rotation, views, counting cubes with hidden ones, paper folding and punching, cuts of a stack, nets of a cube and fitting a piece.
+Cubos (counting, views, cuts) became skills of the same game instead of a second game; Simetria (axes) and Tangram with triangles are not built.
+Use cases UC-GH-210 to 233 in `docs/use-cases/19-spatial.md`. Mastery per skill with spaced review is in `giraEncaja-EFC/engine.js`
+(`record`, `mastery`, `recommend`). Basque texts pending review: `docs/review-pending-spatial.md`.

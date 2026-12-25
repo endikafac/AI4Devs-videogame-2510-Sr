@@ -1,15 +1,12 @@
 /**
- * GiraEncajaEngine - pure logic of the mental rotation game (no DOM, no globals except the UMD export).
- * A figure is a list of integer cells [x, y, z] (flat figures have z = 0, y grows downwards). The child sees a target figure and
- * picks the option that is the same figure turned. Turning is a proper rotation (4 for flat figures, 24 for cubes); a mirror image is
- * NOT a turned copy, so it is a legal wrong option only from b910 (before that, flipping is the lesson, not a trap).
- * Every random decision goes through a seeded rng (Random.seeded), so a seed reproduces a session.
- * A session never repeats a question: asked ones and lesson examples leave the pool until reset().
+ * GiraEncajaEngine - pure logic of the spatial skills (no DOM, no globals except the UMD export). This file: geometry, the turning
+ * skills (rot2, rot3, mirror, hands), the registry the other skills plug into (skills.js), mastery, spaced review and the session.
+ * A figure is a list of integer cells [x, y, z] (flat figures have z = 0, y grows downwards). Turning is a proper rotation (4 for flat
+ * figures, 24 for cubes); a mirror image is NOT a turned copy. Every random decision goes through a seeded rng, so a seed reproduces a
+ * session. A session never repeats a question. The checkers (solve, check) never read the stored answer: they recompute from the cells.
  *
- * The checker (solve, check) never reads the stored answer: it recomputes congruence from the cells, so it is independent of the generator.
- *
- * Question: { id, band, sub, dim, target: cells, options: [{ cells, mirror }], answer, focus: [cell indexes of the longest straight line
- *   of the target, the same indexes mean the same cells in options[answer]], sig, tipTopic, level }
+ * Question: { skill, kind: 'choice' | 'turn', id, sub, level, band, stem: [picture], options: [picture], answer, tipTopic, sig, ... }
+ * Picture: { t: 'flat' | 'iso' | 'num' | 'board' | 'holes' | 'fold' | 'net', ... } (drawn by draw.js).
  */
 (function (root, factory) {
     if (typeof module === 'object' && module.exports) module.exports = factory(require('../platform/kit/random.js'), require('../platform/kit/iso.js'));
@@ -151,10 +148,14 @@
     /** The picture of a figure as a string (for 3D the isometric picture, so two figures drawn alike are detected). */
     const pictureOf = (cells, dim) => dim === 2 ? keyOf(cells) : Iso.signature(cells);
 
-    // ---- generation ----
 
-    const levelOf = (data, band) => data.LEVELS[band] || data.LEVELS.b78;
+    // ---- skills registry (turning skills here, the others in skills.js) ----
+
+    const REG = {};
+    /** A skill is { make(L, sub, rnd, band) -> question|null, solve(q) -> [right option indexes], check(q, i), explain(q), sig(q), hint(q, step, crossed) }. */
+    const register = (id, def) => { REG[id] = def; };
     const clampSub = s => Math.min(MAX_SUB, Math.max(1, s | 0 || 1));
+    const picOf = (cells, dim, extra) => Object.assign({ t: dim === 2 ? 'flat' : 'iso', cells }, extra || {});
 
     /** Cells of the longest straight row of the figure: { len, idx } (idx are cell indexes). */
     function longestLine(cells) {
@@ -171,28 +172,37 @@
         return best;
     }
 
-    /** One question or null (never in practice: 300 tries). `used` is the list of pictures already in the question. */
-    function makeQuestion(data, band, sub, rnd) {
-        const L = levelOf(data, band), dim = L.dim, n = L.cells[clampSub(sub) - 1];
-        for (let tries = 0; tries < 300; tries++) {
+    /** Is the flat figure told apart from its own three turns (no turning symmetry)? */
+    const noTurnSymmetry = cells => new Set([0, 1, 2, 3].map(k => keyOf(turnTimes(cells, 'z', k)))).size === 4;
+
+    /**
+     * Rotation and mirror questions. mode 'same': pick the turned copy (a mirror image is a trap when L.mirror).
+     * mode 'mirror': pick the mirror image (the turned copy is the trap). Null when nothing fits in 300 tries (never in practice).
+     */
+    function makeTurn(L, sub, rnd, mode, skill) {
+        const dim = L.dim, n = L.cells[clampSub(sub) - 1];
+        for (let tries = 0; tries < 150; tries++) {
             const target = grow(dim, n, L.bound, rnd);
             if (!target || !spans(target, dim)) continue;
-            const wantMirror = L.mirror && isChiral(target, dim);
-            if (L.mirror && !wantMirror && tries < 250) continue;
-            // the turned copy
-            const answerCells = dim === 2 ? turnTimes(target, 'z', Rnd.pick(L.rots, rnd)) : randomTurn(target, dim, rnd);
+            const chiral = isChiral(target, dim);
+            if (mode === 'mirror' && !chiral) continue;
+            const wantMirror = mode === 'same' && L.mirror && chiral;
+            if (mode === 'same' && L.mirror && !chiral && tries < 250) continue;
+            const turned = base => dim === 2 ? turnTimes(base, 'z', Rnd.pick(L.rots, rnd)) : randomTurn(base, dim, rnd);
+            const answerCells = mode === 'mirror' ? turned(normalize(mirror(target))) : turned(target);
             const pics = [pictureOf(target, dim)];
             const first = pictureOf(answerCells, dim);
             if (pics.includes(first)) continue;
             pics.push(first);
-            const opts = [{ cells: answerCells, mirror: false, right: true }];
+            const opts = [{ cells: answerCells, mirror: mode === 'mirror', right: true }];
             const seenShapes = new Set([canon(target, dim, true)]);
             let ok = true;
             for (let k = opts.length; k < L.options && ok; k++) {
                 let cand = null, isMirror = false;
                 if (wantMirror && k === 1) { cand = randomTurn(mirror(target), dim, rnd); isMirror = true; }
+                else if (mode === 'mirror' && k === 1) { cand = turned(target); }
                 else {
-                    for (let t = 0; t < 40 && !cand; t++) {
+                    for (let t = 0; t < 25 && !cand; t++) {
                         const m = modify(target, dim, L.bound, rnd);
                         if (!m) continue;
                         const sh = canon(m, dim, true);
@@ -206,52 +216,135 @@
             }
             if (!ok) continue;
             const order = Rnd.shuffled(opts, rnd);
-            const answer = order.findIndex(o => o.right);
             return {
-                band, sub: clampSub(sub), dim, target, options: order.map(o => ({ cells: o.cells, mirror: o.mirror })), answer,
-                focus: longestLine(target).idx, tipTopic: dim === 2 ? 'turn2d' : 'turn3d',
+                skill, mode, kind: 'choice', sub: clampSub(sub), dim, target, stem: [picOf(target, dim)],
+                options: order.map(o => picOf(o.cells, dim, { mirror: o.mirror })), answer: order.findIndex(o => o.right),
+                focus: longestLine(target).idx, tipTopic: skill,
             };
         }
         return null;
     }
 
-    /** A string that is the same for the same question (used so nothing repeats in a session). */
-    function signature(q) {
-        const wrong = q.options.filter((o, i) => i !== q.answer).map(o => canon(o.cells, q.dim, false)).sort();
-        return canon(q.target, q.dim, false) + '|' + wrong.join('|');
+    /** Same picture set (the figure and the options as drawn) means the same question: a turned figure is a new one. */
+    const turnSig = q => keyOf(q.target) + '|' + q.options.map(o => keyOf(o.cells)).join('|');
+
+    /** Indexes of the options that are right (recomputed from the cells, never read from the stored answer). */
+    function solveTurn(q) {
+        return q.options.map((o, i) => {
+            const turned = congruent(q.target, o.cells, q.dim, false);
+            return (q.mode === 'mirror' ? !turned && congruent(q.target, o.cells, q.dim, true) : turned) ? i : -1;
+        }).filter(i => i >= 0);
     }
-
-    // ---- checking (independent of the stored answer) ----
-
-    /** Indexes of the options that are a turned copy of the target. A valid question has exactly one. */
-    function solve(q) { return q.options.map((o, i) => (congruent(q.target, o.cells, q.dim, false) ? i : -1)).filter(i => i >= 0); }
-
-    /** Right or wrong. `why` of a wrong choice: 'mirror' (a mirror image, turning cannot make it) or 'different' (another figure). */
-    function check(q, index) {
-        const right = solve(q), o = q.options[index];
+    /** why of a wrong choice: same mode 'mirror' | 'different'; mirror mode 'turned' (only turned, not flipped) | 'different'. */
+    function checkTurn(q, index) {
+        const right = solveTurn(q), o = q.options[index];
         if (!o) return { ok: false, invalid: true, answer: right[0], why: null };
         const ok = right.includes(index);
-        const why = ok ? null : congruent(q.target, o.cells, q.dim, true) ? 'mirror' : 'different';
+        let why = null;
+        if (!ok) {
+            if (q.mode === 'mirror') why = congruent(q.target, o.cells, q.dim, false) ? 'turned' : 'different';
+            else why = congruent(q.target, o.cells, q.dim, true) ? 'mirror' : 'different';
+        }
         return { ok, invalid: false, answer: right[0], why };
     }
-
-    /** The turns that take the target to the right option: { turns: ['z', ...], states: [cells after each turn] }. */
-    function explain(q) {
-        const right = solve(q)[0], turns = turnsBetween(q.target, q.options[right].cells, q.dim) || [];
-        const states = []; let c = normalize(q.target);
+    /** Pictures of the shortest turns from a to b: { turns, states: [cells after each turn] } (a is the first picture, not in states). */
+    function pathStates(a, b, dim) {
+        const turns = turnsBetween(a, b, dim) || [], states = []; let c = normalize(a);
         turns.forEach(ax => { c = turn(c, ax); states.push(c); });
-        return { turns, states, answer: right };
+        return { turns, states };
     }
-
+    function explainTurn(q) {
+        const right = solveTurn(q)[0], goal = q.options[right].cells;
+        if (q.mode === 'mirror') {
+            const flipped = normalize(mirror(q.target)), p = pathStates(flipped, goal, q.dim);
+            return { turns: p.turns, states: [flipped].concat(p.states), flip: true, answer: right };
+        }
+        const p = pathStates(q.target, goal, q.dim);
+        return { turns: p.turns, states: p.states, flip: false, answer: right };
+    }
     /**
      * Hints in steps. 1 = the longest straight row of the target (look for it in the options), never the answer.
      * 2 = one wrong option is crossed out (the first one that is not the right one and not yet crossed out).
      */
-    function hint(q, step, crossed) {
-        if (step <= 1) { const l = longestLine(q.target); return { kind: 'line', len: l.len, idx: l.idx }; }
-        const gone = crossed || [], i = q.options.findIndex((o, j) => j !== q.answer && !gone.includes(j));
+    function hintChoice(q, step, crossed) {
+        if (step <= 1 && q.target) { const l = longestLine(q.target); return { kind: 'line', len: l.len, idx: l.idx }; }
+        const gone = crossed || [], right = (REG[q.skill] ? REG[q.skill].solve(q) : [q.answer]), i = q.options.findIndex((o, j) => !right.includes(j) && !gone.includes(j));
         return i < 0 ? { kind: 'none' } : { kind: 'cross', index: i };
     }
+
+    register('rot2', { make: (L, sub, rnd) => makeTurn(L, sub, rnd, 'same', 'rot2'), solve: solveTurn, check: checkTurn, explain: explainTurn, sig: q => 'rot2:' + turnSig(q), hint: hintChoice });
+    register('rot3', { make: (L, sub, rnd) => makeTurn(L, sub, rnd, 'same', 'rot3'), solve: solveTurn, check: checkTurn, explain: explainTurn, sig: q => 'rot3:' + turnSig(q), hint: hintChoice });
+    register('mirror', { make: (L, sub, rnd) => makeTurn(L, sub, rnd, 'mirror', 'mirror'), solve: solveTurn, check: checkTurn, explain: explainTurn, sig: q => 'mirror:' + turnSig(q), hint: hintChoice });
+
+    // ---- hands-on turning (manipulate first, then predict) ----
+
+    /**
+     * The child turns the figure with taps (kind 'turn') until it looks like the model. Flat figures turn clockwise on the page; cubes turn
+     * about three axes. Level 1 asks for 1 turn, 2 for 2, 3 for 3. Flat figures at level 3 ask the child to say how many quarter turns it
+     * takes BEFORE turning (kind 'choice', numbers 1 to 3): the mental step. Aids fade: a counter of turns at level 1, only the model at level 2.
+     */
+    function makeHands(L, sub, rnd) {
+        const dim = L.dim, s = clampSub(sub), n = L.cells[s - 1], want = L.turns[s - 1];
+        for (let tries = 0; tries < 400; tries++) {
+            const goal = grow(dim, n, L.bound, rnd);
+            if (!goal || !spans(goal, dim)) continue;
+            if (dim === 2 && !noTurnSymmetry(goal)) continue;
+            let start, need;
+            if (dim === 2) { need = s === 3 ? Rnd.randInt(1, 3, rnd) : want; start = turnTimes(goal, 'z', 4 - need); }
+            else {
+                start = randomTurn(goal, dim, rnd);
+                const path = turnsBetween(start, goal, dim);
+                if (!path || path.length !== want || keyOf(start) === keyOf(goal) || pictureOf(start, dim) === pictureOf(goal, dim)) continue;
+                need = want;
+            }
+            const base = { skill: 'hands', sub: s, dim, goal, start, need, tipTopic: 'hands', stem: [picOf(goal, dim, { role: 'model' })] };
+            if (dim === 2 && s === 3) {
+                return Object.assign(base, { kind: 'choice', stem: [picOf(start, dim, { role: 'mine' }), picOf(goal, dim, { role: 'model' })], options: [1, 2, 3].map(k => ({ t: 'num', n: k })), answer: need - 1 });
+            }
+            return Object.assign(base, { kind: 'turn', start, options: [], answer: -1 });
+        }
+        return null;
+    }
+    /** Does a figure show the same pose as the goal (same cells once moved to the corner)? */
+    const samePose = (a, b) => keyOf(a) === keyOf(b);
+    /** Result of a hands-on question: ok when the child needed at most one turn more than the minimum. */
+    function turnResult(q, cells, taps) {
+        const solved = samePose(cells, q.goal), min = (turnsBetween(q.start, q.goal, q.dim) || []).length;
+        const points = !solved ? 0 : taps <= min ? 1 : taps <= min + 2 ? 0.5 : 0;
+        return { solved, min, taps, ok: solved && taps <= min + 1, points };
+    }
+    function solveHands(q) {
+        if (q.kind === 'turn') return [];
+        return q.options.map((o, i) => (samePose(turnTimes(q.start, 'z', o.n), q.goal) ? i : -1)).filter(i => i >= 0);
+    }
+    function checkHands(q, index) {
+        const right = solveHands(q), o = q.options[index];
+        if (!o) return { ok: false, invalid: true, answer: right[0], why: null };
+        const ok = right.includes(index);
+        return { ok, invalid: false, answer: right[0], why: ok ? null : 'turns' };
+    }
+    register('hands', {
+        make: makeHands, solve: solveHands, check: checkHands, turnResult,
+        explain: q => { const p = pathStates(q.start, q.goal, q.dim); return { turns: p.turns, states: p.states, answer: q.kind === 'choice' ? solveHands(q)[0] : -1 }; },
+        sig: q => 'hands:' + canon(q.goal, q.dim, false) + '|' + keyOf(q.start) + '|' + q.kind,
+        hint: (q, step, crossed) => {
+            if (q.kind === 'turn') return { kind: 'turns', n: (turnsBetween(q.start, q.goal, q.dim) || []).length };
+            const gone = crossed || [], right = solveHands(q), i = q.options.findIndex((o, j) => !right.includes(j) && !gone.includes(j));
+            return i < 0 ? { kind: 'none' } : { kind: 'cross', index: i };
+        },
+    });
+
+    // ---- generic API over the registry ----
+
+    function makeQuestion(data, skill, band, sub, rnd) {
+        const def = REG[skill], L = data.params(skill, band);
+        return def && L ? def.make(L, sub, rnd, band) : null;
+    }
+    const signature = q => REG[q.skill].sig(q);
+    const solve = q => REG[q.skill].solve(q);
+    const check = (q, index) => REG[q.skill].check(q, index);
+    const explain = q => REG[q.skill].explain(q);
+    const hint = (q, step, crossed) => REG[q.skill].hint(q, step, crossed);
 
     /** Words for a screen reader: flat figures as rows of columns, cubes as layers (bottom first) of rows of columns (all counted from 1). */
     function describe(cells, dim) {
@@ -289,26 +382,72 @@
         return { sub, right, wrong, moved };
     }
 
+    // ---- progress per skill: mastery, spaced review, recommendation (pure; time always comes in) ----
+
+    const DAY = 86400000, REVIEW_DAYS = [1, 3, 7, 14, 30], RECENT = 10;
+    const blankSkill = () => ({ sub: 1, right: 0, wrong: 0, answered: 0, correct: 0, recent: [], box: 0, due: 0, last: 0 });
+    /** State of a skill after one answer; `moved` says if the level changed. */
+    function record(prev, ok, now) {
+        const s = Object.assign(blankSkill(), prev || {}), a = adapt(s, ok), done = ok && s.right + 1 >= STREAK_UP;
+        const box = ok ? (done ? Math.min(REVIEW_DAYS.length - 1, s.box + 1) : s.box) : 0;
+        return {
+            sub: a.sub, right: a.right, wrong: a.wrong, moved: a.moved, answered: s.answered + 1, correct: s.correct + (ok ? 1 : 0),
+            recent: s.recent.concat([ok ? 1 : 0]).slice(-RECENT), box, last: now, due: ok ? now + REVIEW_DAYS[box] * DAY : now,
+        };
+    }
+    const rateOf = recent => (recent && recent.length ? recent.reduce((x, y) => x + y, 0) / recent.length : 0);
+    /** Mastery of a skill: stage 'new' | 'learning' | 'practising' | 'mastered' and pct 0..100 (level and recent accuracy together). */
+    function mastery(st) {
+        const s = Object.assign(blankSkill(), st || {});
+        if (!s.answered) return { stage: 'new', pct: 0, sub: s.sub };
+        const last = s.recent.slice(-8), mastered = s.sub === MAX_SUB && last.length >= 8 && last.reduce((x, y) => x + y, 0) >= 7;
+        const pct = mastered ? 100 : Math.min(99, Math.round(((s.sub - 1) + rateOf(s.recent)) / MAX_SUB * 100));
+        return { stage: mastered ? 'mastered' : s.sub >= 2 ? 'practising' : 'learning', pct, sub: s.sub };
+    }
+    /** A mastered skill whose review time has come. */
+    const reviewDue = (st, now) => mastery(st).stage === 'mastered' && (st.due || 0) <= now;
+    /**
+     * Which skill to open with. prog = { skill: state }, skills = the ones offered to the band in path order, last = the skill played last.
+     * Order: keep going with the last skill while it is not mastered; a skill whose review is due; the first one not mastered yet; the one left
+     * unseen longest. Returns { skill, reason: 'continue' | 'review' | 'next' | 'again' }.
+     */
+    function recommend(prog, skills, now, last) {
+        const p = prog || {}, list = skills || [];
+        if (!list.length) return null;
+        if (last && list.includes(last) && mastery(p[last]).stage !== 'mastered') return { skill: last, reason: 'continue' };
+        const due = list.filter(s => reviewDue(p[s] || {}, now)).sort((a, b) => p[a].due - p[b].due)[0];
+        if (due) return { skill: due, reason: 'review' };
+        const next = list.find(s => mastery(p[s]).stage !== 'mastered');
+        if (next) return { skill: next, reason: 'next' };
+        return { skill: list.slice().sort((a, b) => ((p[a] || {}).last || 0) - ((p[b] || {}).last || 0))[0], reason: 'again' };
+    }
+
     function createSession(opts) {
-        const data = opts.data, band = data.BANDS.includes(opts.band) ? opts.band : 'b78';
+        const data = opts.data, band = data.BANDS.includes(opts.band) ? opts.band : 'b78', skill = REG[opts.skill] && data.params(opts.skill, band) ? opts.skill : 'rot2';
         const rnd = Rnd.seeded(opts.seed == null ? Date.now() : opts.seed);
         const seen = new Set();
         let st = { sub: clampSub(opts.sub || 1), right: 0, wrong: 0 }, counter = 0;
 
         function fresh() {
-            for (let i = 0; i < 80; i++) {
-                const q = makeQuestion(data, band, st.sub, rnd);
-                if (q && !seen.has(signature(q))) { q.sig = signature(q); return q; }
+            let empty = 0;
+            for (let i = 0; i < 80 && empty < 3; i++) {
+                const q = makeQuestion(data, skill, band, st.sub, rnd);
+                if (!q) { empty++; continue; }
+                if (!seen.has(signature(q))) { q.sig = signature(q); q.band = band; return q; }
             }
             return null;
         }
         function finish(q) { seen.add(q.sig); q.id = ++counter; q.level = st.sub; return q; }
 
         return {
-            band, dim: levelOf(data, band).dim,
+            band, skill, dim: (data.params(skill, band) || {}).dim || 0,
             get sub() { return st.sub; },
-            /** Next fresh question, or null when nothing new is left at this level. */
-            next() { const q = fresh(); return q ? finish(q) : null; },
+            /** Next fresh question; when the level has nothing new left it moves up one level; null when nothing new is left at all. */
+            next() {
+                let q = fresh();
+                while (!q && st.sub < MAX_SUB) { st = { sub: st.sub + 1, right: 0, wrong: 0 }; q = fresh(); }
+                return q ? finish(q) : null;
+            },
             /** Tells the session how the last question went; moves the sub level. Returns +1, -1 or 0. */
             report(ok) { st = adapt(st, ok); return st.moved; },
             /** n lesson examples (they leave the pool, so they never come back as questions). */
@@ -318,5 +457,9 @@
         };
     }
 
-    return { MAX_SUB, ROT, normalize, canon, congruent, isChiral, mirror, turn, turnKeep, turnTimes, turnsBetween, grow, modify, connected, longestLine, makeQuestion, signature, solve, check, explain, hint, describe, points, stars, adapt, createSession, IDENTITY };
+    return {
+        MAX_SUB, ROT, REF, IDENTITY, DIRS, REG, register, clampSub, picOf, normalize, canon, congruent, isChiral, mirror, turn, turnKeep, turnTimes, turnsBetween, pathStates,
+        keyOf, applyMat, extent, within, spans, grow, modify, connected, randomTurn, pictureOf, longestLine, noTurnSymmetry, samePose, turnResult,
+        makeTurn, makeQuestion, signature, solve, check, explain, hint, describe, points, stars, adapt, record, mastery, reviewDue, recommend, blankSkill, REVIEW_DAYS, createSession,
+    };
 }));
