@@ -460,3 +460,262 @@ test('U-CM-REGISTRY: the game is registered in the catalog, the service worker, 
   assert.ok(read('tests/package.json').includes('../calculoMental-EFC/engine.js'));
   assert.ok(read('tests/stryker.config.mjs').includes("'calculoMental-EFC/engine.js'"));
 });
+
+// ---- exact shapes (kill mutants in the builders): expressions, working, typical mistakes, options, ranges ----
+
+const parts = n => { const s = String(n); return [...s].map((c, i) => Number(c) * 10 ** (s.length - 1 - i)).filter(x => x > 0); };
+const ALLQ = () => BANDS.flatMap(b => [1, 2, 3].flatMap(s => all(b, s, 40)));
+
+test('U-CM-EXPR: the big expression of every question is exactly the one in the visible numbers', () => {
+  const EXPR = {
+    add: v => `${v.a} + ${v.b} = ?`, sub: v => `${v.a} - ${v.b} = ?`, mul: v => `${v.a} × ${v.b} = ?`, div: v => `${v.a} ÷ ${v.b} = ?`,
+    double: v => `${v.n} + ${v.n} = ?`, near: v => `${v.a} + ${v.b} = ?`, half: v => `${v.n} ÷ 2 = ?`, estAdd: v => `${v.a} + ${v.b}`, estSub: v => `${v.a} - ${v.b}`,
+    estMul: v => `${v.a} × ${v.b}`, place: v => String(v.n),
+  };
+  const EMPTY = new Set(['pct', 'round', 'max', 'min', 'between', 'more', 'less', 'line']);
+  const seen = new Set();
+  for (const q of ALLQ()) {
+    seen.add(q.ask);
+    if (EXPR[q.ask]) assert.equal(q.expr, EXPR[q.ask](q.vars), q.ask);
+    else if (EMPTY.has(q.ask)) assert.equal(q.expr, '', q.ask);
+    else if (q.ask === 'next') { const nums = q.expr.split(', '); assert.equal(nums.length, 4); assert.equal(nums[3], '?'); assert.ok(nums.slice(0, 3).every(x => /^\d+$/.test(x))); }
+    else if (q.ask === 'gap') assert.ok([`${q.vars.a} + ? = ${q.vars.t}`, `? + ${q.vars.a} = ${q.vars.t}`].includes(q.expr));
+    else assert.fail('unknown ask ' + q.ask);
+  }
+  for (const k of [...Object.keys(EXPR), ...EMPTY, 'next', 'gap']) assert.ok(seen.has(k), 'ask produced: ' + k);
+});
+
+test('U-CM-CHAIN: the working of every strategy is exactly the independent one', () => {
+  const chainOf = q => {
+    const v = q.vars, h = q.how.vars, n = v.n;
+    switch (q.strategy) {
+      case 'bond': {
+        const t = q.spec.t, a = q.spec.a, steps = []; let cur = a;
+        for (const u of [10, 100, 1000, 10000]) { const nx = Math.min(t, Math.ceil(cur / u) * u); if (cur < t && nx > cur) { steps.push(`${cur} + ${nx - cur} = ${nx}`); cur = nx; } }
+        return steps.join('; ') || `${a} + ${t - a} = ${t}`;
+      }
+      case 'double': return n < 20 ? `${n} + ${n} = ${2 * n}` : parts(n).map(x => `2 × ${x} = ${2 * x}`).concat(parts(n).length > 1 ? [parts(n).map(x => 2 * x).join(' + ') + ' = ' + 2 * n] : []).join('; ');
+      case 'near': { const m = Math.min(v.a, v.b); return `${m} + ${m} = ${2 * m}; ${2 * m} + 1 = ${2 * m + 1}`; }
+      case 'half': return n < 20 ? `${n} ÷ 2 = ${n / 2}` : parts(n).map(x => `${x} ÷ 2 = ${x / 2}`).concat(parts(n).length > 1 ? [parts(n).map(x => x / 2).join(' + ') + ' = ' + n / 2] : []).join('; ');
+      case 'compAdd': return `${v.a} + ${h.r} = ${v.a + h.r}; ${v.a + h.r} - ${h.d} = ${v.a + v.b}`;
+      case 'compSub': return `${v.a} - ${h.r} = ${v.a - h.r}; ${v.a - h.r} + ${h.d} = ${v.a - v.b}`;
+      case 'splitAdd': case 'splitSub': {
+        const sub = q.strategy === 'splitSub'; let cur = v.a; const steps = [];
+        for (const x of parts(v.b)) { const nx = sub ? cur - x : cur + x; steps.push(`${cur} ${sub ? '-' : '+'} ${x} = ${nx}`); cur = nx; }
+        return steps.join('; ');
+      }
+      case 'splitMul': return parts(v.a).map(x => `${x} × ${v.b} = ${x * v.b}`).concat([parts(v.a).map(x => x * v.b).join(' + ') + ' = ' + v.a * v.b]).join('; ');
+      case 'x10': return `${v.a} × 10 = ${v.a * 10}`;
+      case 'x100': return `${v.a} × 100 = ${v.a * 100}`;
+      case 'd10': return `${v.a} ÷ 10 = ${v.a / 10}`;
+      case 'd100': return `${v.a} ÷ 100 = ${v.a / 100}`;
+      case 'x5': return `${v.a} × 10 = ${v.a * 10}; ${v.a * 10} ÷ 2 = ${v.a * 5}`;
+      case 'x9': return `${v.a} × 10 = ${v.a * 10}; ${v.a * 10} - ${v.a} = ${v.a * 9}`;
+      case 'x11': return `${v.a} × 10 = ${v.a * 10}; ${v.a * 10} + ${v.a} = ${v.a * 11}`;
+      case 'x25': return `${v.a} × 100 = ${v.a * 100}; ${v.a * 100} ÷ 4 = ${v.a * 25}`;
+      case 'x4': return `${v.a} + ${v.a} = ${2 * v.a}; ${2 * v.a} + ${2 * v.a} = ${4 * v.a}`;
+      case 'pct': {
+        const p = v.p, b = v.n, x = b / 10, ans = b * p / 100;
+        if (p === 10) return `${b} ÷ 10 = ${ans}`; if (p === 50) return `${b} ÷ 2 = ${ans}`; if (p === 1) return `${b} ÷ 100 = ${ans}`;
+        if (p === 25) return `${b} ÷ 2 = ${b / 2}; ${b / 2} ÷ 2 = ${ans}`;
+        if (p === 75) return `${b} ÷ 2 = ${b / 2}; ${b / 2} ÷ 2 = ${b / 4}; ${b / 4} × 3 = ${ans}`;
+        if (p === 5) return `${b} ÷ 10 = ${x}; ${x} ÷ 2 = ${ans}`;
+        if (p === 15) return `${b} ÷ 10 = ${x}; ${x} ÷ 2 = ${x / 2}; ${x} + ${x / 2} = ${ans}`;
+        return `${b} ÷ 10 = ${x}; ${x} × ${p / 10} = ${ans}`;
+      }
+      case 'round': return `${Math.floor(v.n / v.u) * v.u} < ${v.n} < ${Math.floor(v.n / v.u) * v.u + v.u}`;
+      case 'estimate': { const u = v.u, op = q.ask === 'estSub' ? '-' : '+'; if (q.ask === 'estMul') { const ra = rnd(v.a, 10), rb = rndFactor(v.b); return `${ra} × ${rb} = ${ra * rb}`; } return `${v.a} ≈ ${rnd(v.a, u)}; ${v.b} ≈ ${rnd(v.b, u)}; ${rnd(v.a, u)} ${op} ${rnd(v.b, u)} = ${q.answer}`; }
+      case 'line': return `0 < ${v.v} < ${v.max}`;
+      case 'more': return `${v.n} ${q.ask === 'more' ? '+' : '-'} ${v.d} = ${q.answer}`;
+      case 'compare': return [...q.options].sort((x, y) => x - y).join(' < ');
+      case 'between': return `${v.lo} < ${q.answer} < ${v.hi}`;
+      case 'next': { const nums = q.expr.split(', ').slice(0, 3).map(Number), s = nums[1] - nums[0]; return `${nums[2]} ${s > 0 ? '+' : '-'} ${Math.abs(s)} = ${q.answer}`; }
+      case 'place': { const s = String(v.n), pos = s.length - 1 - s.indexOf(String(v.d)); return `${v.d} × ${10 ** pos} = ${q.answer}`; }
+      default: return 'no such strategy ' + q.strategy;
+    }
+  };
+  const done = new Set();
+  for (const q of ALLQ()) { assert.equal(q.how.vars.chain, chainOf(q), `${q.strategy} ${JSON.stringify(q.vars)}`); done.add(q.strategy); assert.equal(q.how.strategy, q.strategy); }
+  assert.equal(done.size, 27);
+  // the pieces the explanation texts name
+  for (const q of ALLQ()) {
+    const h = q.how.vars;
+    if (q.strategy === 'near') assert.equal(h.m, Math.min(q.vars.a, q.vars.b));
+    if (q.strategy === 'compAdd' || q.strategy === 'compSub') { assert.equal(h.r - h.d, q.vars.b); assert.ok(h.d >= 1); }
+    if (q.strategy.startsWith('split')) assert.equal(h.parts, parts(q.strategy === 'splitMul' ? q.vars.a : q.vars.b).join(' + '));
+    if (q.strategy === 'round') { assert.equal(h.hi - h.lo, q.vars.u); assert.ok(h.lo < q.vars.n && q.vars.n < h.hi); }
+    if (q.strategy === 'place') assert.equal(h.d, q.vars.d);
+  }
+});
+
+test('U-CM-SLIPS-EXACT: the typical mistakes of each strategy are exactly the independent ones, in order, without repeats', () => {
+  const slipsOf = q => {
+    const v = q.vars, h = q.how.vars, n = v.n || 0, out = [];
+    switch (q.strategy) {
+      case 'near': out.push([2 * Math.min(v.a, v.b), 'forgotOne']); break;
+      case 'half': out.push([2 * n, 'doubledInstead']); break;
+      case 'compAdd': out.push([v.a + h.r, 'forgotFix'], [v.a + h.r + h.d, 'wrongWay']); break;
+      case 'compSub': out.push([v.a - h.r, 'forgotFix'], [v.a - h.r - h.d, 'wrongWay']); break;
+      case 'splitAdd': out.push([v.a + parts(v.b).slice(0, -1).reduce((s, x) => s + x, 0), 'forgotPart']); break;
+      case 'splitSub': out.push([v.a - parts(v.b).slice(0, -1).reduce((s, x) => s + x, 0), 'forgotPart']); break;
+      case 'splitMul': out.push([parts(v.a)[0] * v.b, 'forgotPart'], [Number(String(v.a)[0]) * v.b + (v.a % 10) * v.b, 'placeValue']); break;
+      case 'x10': out.push([v.a + 10, 'addInstead']); break;
+      case 'x100': out.push([v.a * 10, 'fewZeros']); break;
+      case 'd10': out.push([v.a * 10, 'wrongWayTimes']); break;
+      case 'd100': out.push([v.a / 100 * 10, 'fewZerosDown']); break;
+      case 'x5': case 'x9': case 'x11': out.push([v.a * 10, { x5: 'forgotHalf', x9: 'forgotSub', x11: 'forgotAdd' }[q.strategy]]); break;
+      case 'x25': out.push([v.a * 100, 'forgotDivide']); break;
+      case 'x4': out.push([2 * v.a, 'onlyOnce']); break;
+      case 'pct': { const b = v.n; if (v.p === 25) out.push([b / 2, 'oneHalf']); if (v.p === 20) out.push([b / 10, 'tenOnly']); if (v.p === 75) out.push([b / 4, 'quarterOnly']); if (v.p === 10) out.push([b / 100, 'tenthWrong']); break; }
+      case 'more': { const sign = q.ask === 'more' ? 1 : -1; [v.d * 10, v.d / 10].filter(x => Number.isInteger(x) && x >= 1).forEach(x => out.push([v.n + sign * x, 'wrongPlace'])); break; }
+      default: break;
+    }
+    const seen = new Set();
+    return out.filter(([value]) => Number.isInteger(value) && value >= 0 && value !== q.answer && !seen.has(value) && seen.add(value)).map(([value, tag]) => ({ value, tag }));
+  };
+  for (const q of ALLQ()) assert.deepEqual(q.slips, slipsOf(q), `${q.strategy} ${JSON.stringify(q.vars)}`);
+  const withSlips = ALLQ().filter(q => q.slips.length);
+  assert.ok(withSlips.length > 500);
+});
+
+test('U-CM-OPTIONS-EXACT: the wrong options of a choice are the first typical wrong values, distinct from the answer and each other', () => {
+  const firstThree = (answer, cands) => { const seen = new Set([answer]); return cands.filter(v => Number.isFinite(v) && v >= 0 && !seen.has(v) && seen.add(v)).slice(0, 3); };
+  const wrongOf = q => q.options.filter(o => o !== q.answer).sort((x, y) => x - y);
+  const floorTo = (n, u) => Math.floor(n / u) * u, ceilTo = (n, u) => Math.ceil(n / u) * u;
+  let checked = 0;
+  for (const q of ALLQ()) {
+    const v = q.vars;
+    let want = null;
+    if (q.ask === 'round') {
+      const r = rnd(v.n, v.u), other = v.n >= r ? r + v.u : r - v.u;
+      want = firstThree(r, [other, rnd(v.n, v.u / 10 >= 1 ? v.u / 10 : v.u * 10), rnd(v.n, v.u * 10), v.n, r + 2 * v.u, Math.max(0, r - 2 * v.u)]);
+    } else if (q.ask === 'estAdd' || q.ask === 'estSub') {
+      const sub = q.ask === 'estSub', u = v.u, est = q.answer, exact = sub ? v.a - v.b : v.a + v.b, f = (x, y) => (sub ? x - y : x + y);
+      want = firstThree(est, [f(floorTo(v.a, u), floorTo(v.b, u)), f(ceilTo(v.a, u), ceilTo(v.b, u)), exact, est + u, est - u, est + 2 * u]);
+    } else if (q.ask === 'estMul') {
+      const fl = (v.a >= 10 ? floorTo(v.a, 10) : v.a) * (v.b >= 10 ? floorTo(v.b, 10) : v.b), ce = (v.a >= 10 ? ceilTo(v.a, 10) : v.a) * (v.b >= 10 ? ceilTo(v.b, 10) : v.b), rb = rndFactor(v.b);
+      want = firstThree(q.answer, [fl, ce, v.a * v.b, q.answer + 10 * rb, Math.max(0, q.answer - 10 * rb), q.answer * 10]);
+    } else if (q.ask === 'place') {
+      want = firstThree(q.answer, [v.d, q.answer * 10, q.answer / 10, q.answer * 100]);
+    }
+    if (want) { assert.deepEqual(wrongOf(q), [...want].sort((x, y) => x - y), `${q.ask} ${JSON.stringify(v)}`); checked++; }
+    if (q.ask === 'between') {
+      const gap = v.hi - v.lo, outside = q.options.filter(o => o !== q.answer);
+      assert.equal(outside.length, 3); outside.forEach(o => assert.ok(o <= v.lo || o >= v.hi));
+      assert.ok(q.answer - v.lo < gap && v.hi - q.answer < gap);
+      assert.ok(outside.some(o => o < v.lo) && outside.some(o => o > v.hi), 'wrong options on both sides: ' + JSON.stringify(q.options));
+    }
+    if (q.ask === 'max' || q.ask === 'min') {
+      assert.equal(q.options.length, 4);
+      const digits = o => [...String(o)].sort().join('');
+      if (q.sub >= 1 && String(q.options[0]).length >= 3) assert.equal(new Set(q.options.map(digits)).size, 1, 'same digits in a different order');
+    }
+  }
+  assert.ok(checked > 400);
+});
+
+test('U-CM-RANGES: every number of a question respects the parameters of its band, trick and level', () => {
+  const seen = {};
+  for (const q of ALLQ()) {
+    const p = E.paramsOf(DATA, q.band, q.topic, q.sub), v = q.vars, s = q.spec;
+    seen[q.topic] = (seen[q.topic] || 0) + 1;
+    switch (q.topic) {
+      case 'make10': assert.equal(s.t, p.t); assert.ok(s.a >= p.min && s.a < p.t && s.a % p.step === 0); assert.ok(p.forms.includes(q.ask === 'sub' ? 'sub' : q.expr.startsWith('?') ? 'gapL' : 'gap')); break;
+      case 'doubles': assert.ok(p.types.includes(q.strategy)); { const n = q.strategy === 'half' ? v.n / 2 : q.strategy === 'near' ? Math.max(v.a, v.b) - (v.a > v.b ? 0 : 1) + (v.a > v.b ? 0 : 0) : v.n; assert.ok(q.strategy === 'near' ? Math.min(v.a, v.b) >= 1 && Math.max(v.a, v.b) <= p.max + 1 : n >= 1 && n <= p.max && n % (p.step || 1) === 0, JSON.stringify(v)); } break;
+      case 'compensation': { const h = q.how.vars; assert.ok(h.r % 1 === 0 && h.d >= p.dMin && h.d <= p.dMax && h.r / p.unit >= 2 && h.r / p.unit <= p.kMax && h.r % p.unit === 0, JSON.stringify(h)); assert.ok(v.a <= p.aMax && v.a >= (p.unit <= 10 ? 11 : p.unit + 1) || q.strategy === 'compSub'); assert.ok(v.a <= p.aMax); assert.ok(p.types.includes(q.strategy === 'compAdd' ? 'add' : 'sub')); break; }
+      case 'split': assert.ok(p.types.includes(q.strategy === 'splitAdd' ? 'add' : q.strategy === 'splitSub' ? 'sub' : 'mul')); if (q.strategy === 'splitMul') { assert.ok(v.a >= 12 && v.a <= p.mulA && v.b >= 3 && v.b <= p.mulB); } else { assert.ok(v.a <= p.aHi && v.a >= 10 && v.b <= p.bHi && v.b >= 11); } break;
+      case 'times': { assert.ok(p.types.includes(q.strategy)); const n = q.strategy === 'd10' ? v.a / 10 : q.strategy === 'd100' ? v.a / 100 : v.a; assert.ok(n >= (q.strategy === 'x11' ? 11 : 2) && n <= Math.max(p.max, q.strategy === 'x25' ? 4 : 0) && (q.strategy !== 'x11' || n <= 99), JSON.stringify(v)); break; }
+      case 'percent': assert.ok(p.pcts.includes(v.p) && v.n <= p.max && v.n >= 1 && (v.n * v.p) % 100 === 0); break;
+      case 'estimate':
+        assert.ok(p.types.includes(q.ask === 'estAdd' ? 'estAdd' : q.ask === 'estSub' ? 'estSub' : q.ask === 'estMul' ? 'estMul' : q.ask === 'line' ? 'line' : 'round' + v.u));
+        if (q.ask === 'round') assert.ok(v.n > v.u && v.n <= Math.max(v.u + 2, p.hi) && v.n % v.u !== 0);
+        if (q.ask === 'estAdd' || q.ask === 'estSub') { assert.equal(v.u, p.eUnit); assert.ok(v.a > p.eUnit && v.b > p.eUnit && v.a <= p.eHi && v.b <= p.eHi); if (q.ask === 'estSub') assert.ok(v.a - v.b >= 2 * v.u); }
+        if (q.ask === 'estMul') { assert.ok(v.a >= 12 && v.a <= p.mHi && v.b <= p.bMax && v.b >= (p.bMax <= 9 ? 3 : 12)); }
+        if (q.ask === 'line') { assert.equal(s.span, p.span); assert.equal(s.tol, p.tol); assert.ok(s.target >= 5 * Math.max(1, p.span / 100) && s.target <= 95 * Math.max(1, p.span / 100)); assert.equal(s.target % Math.max(1, p.span / 100), 0); }
+        break;
+      case 'sense':
+        assert.ok(p.types.includes(q.ask === 'less' ? 'more' : q.ask === 'min' ? 'max' : q.ask));
+        if (q.ask === 'more' || q.ask === 'less') { assert.ok(p.deltas.includes(v.d)); assert.ok(v.n > v.d && v.n + v.d < p.hi + v.d); assert.ok(q.answer < p.hi + v.d && q.answer >= 0); }
+        if (q.ask === 'between') assert.ok(v.hi <= p.hi && v.lo >= 1);
+        if (q.ask === 'next') { assert.ok(p.steps.includes(v.s)); const nums = q.expr.split(', ').slice(0, 3).map(Number); assert.equal(nums[2] - nums[1], nums[1] - nums[0]); assert.ok(nums[0] >= 0 && q.answer >= 0); }
+        if (q.ask === 'place') assert.ok(String(v.n).length >= 2 && String(v.n).length <= Math.min(6, String(p.hi - 1).length));
+        if (q.ask === 'max' || q.ask === 'min') assert.ok(Math.max(...q.options) < p.hi);
+        break;
+      default: assert.fail('topic');
+    }
+  }
+  assert.equal(Object.keys(seen).length, 8);
+});
+
+test('U-CM-DIRECTIONS: sequences go up and down, more and less both appear, rounding rounds up and down, estimation subtracts', () => {
+  const qs = ALLQ();
+  const next = qs.filter(q => q.ask === 'next').map(q => { const n = q.expr.split(', ').slice(0, 3).map(Number); return n[1] - n[0]; });
+  assert.ok(next.some(s => s > 0) && next.some(s => s < 0));
+  assert.ok(qs.some(q => q.ask === 'more') && qs.some(q => q.ask === 'less'));
+  assert.ok(qs.some(q => q.ask === 'round' && q.answer > q.vars.n) && qs.some(q => q.ask === 'round' && q.answer < q.vars.n));
+  assert.ok(qs.some(q => q.ask === 'max') && qs.some(q => q.ask === 'min'));
+  assert.ok(qs.some(q => q.ask === 'near' && q.vars.a < q.vars.b) && qs.some(q => q.ask === 'near' && q.vars.a > q.vars.b));
+  assert.ok(qs.some(q => q.ask === 'gap' && q.expr.startsWith('?')) && qs.some(q => q.ask === 'gap' && q.expr.includes('+ ?')));
+  assert.ok(qs.some(q => q.strategy === 'estimate' && q.ask === 'estSub') && qs.some(q => q.strategy === 'estimate' && q.ask === 'estAdd') && qs.some(q => q.ask === 'estMul'));
+  assert.ok(qs.some(q => q.ask === 'line' && q.spec.target < q.spec.span / 2) && qs.some(q => q.ask === 'line' && q.spec.target > q.spec.span / 2));
+  assert.ok(qs.some(q => q.ask === 'place' && String(q.vars.n).length >= 4));
+  assert.ok(qs.some(q => q.strategy === 'splitSub' && q.band === 'b78' && q.sub === 3 && String(q.vars.a % 10) < String(q.vars.b % 10)), 'borrowing at b78 sub 3');
+});
+
+test('U-CM-SIGNATURE: equal questions share a signature, different ones do not (also choices with the same numbers in another order)', () => {
+  const qs = ALLQ(), sigs = new Map();
+  for (const q of qs) { const k = JSON.stringify([q.topic, q.ask, q.vars, q.expr, q.spec.vals ? [...q.spec.vals].sort((a, b) => a - b) : null]); if (sigs.has(q.sig)) assert.equal(sigs.get(q.sig), k, 'one signature, one question'); sigs.set(q.sig, k); }
+  const a = { topic: 't', ask: 'max', vars: {}, expr: '', spec: { vals: [3, 1, 2] } }, b = { topic: 't', ask: 'max', vars: {}, expr: '', spec: { vals: [2, 3, 1] } }, c = { topic: 't', ask: 'max', vars: {}, expr: '', spec: { vals: [2, 3, 4] } };
+  assert.equal(E.signature(a), E.signature(b)); assert.notEqual(E.signature(a), E.signature(c));
+  assert.notEqual(E.signature(Object.assign({}, a, { expr: 'x' })), E.signature(a)); assert.notEqual(E.signature(Object.assign({}, a, { ask: 'min' })), E.signature(a));
+  assert.notEqual(E.signature(Object.assign({}, a, { topic: 'u' })), E.signature(a)); assert.notEqual(E.signature(Object.assign({}, a, { vars: { n: 1 } })), E.signature(a));
+  // a max question shows the options in a random order
+  const maxes = qs.filter(q => q.ask === 'max' || q.ask === 'min');
+  assert.ok(maxes.some(q => q.options.join() !== [...q.options].sort((x, y) => x - y).join()));
+});
+
+test('U-CM-CHECK-EDGES: the checker on the edges of its rules', () => {
+  const q = sample(q => q.kind === 'input');
+  assert.equal(E.check(q, '007').ok, E.check(q, 7).ok);
+  assert.equal(E.check(q, '123456789').invalid, false); assert.equal(E.check(q, '1234567890').invalid, true);
+  assert.equal(E.check(q, 12.5).invalid, true); assert.equal(E.check(q, NaN).invalid, true);
+  assert.deepEqual(Object.keys(E.check(q, q.answer)).sort(), ['answer', 'invalid', 'ok', 'partial', 'slip']);
+  const c = sample(q => q.kind === 'choice');
+  assert.deepEqual(Object.keys(E.check(c, 0)).sort(), ['answer', 'invalid', 'ok', 'partial', 'slip']);
+  assert.equal(E.check(c, '0').invalid, false); assert.equal(E.check(c, '03').invalid, false); assert.equal(E.check(c, ' 1').invalid, true); assert.equal(E.check(c, '1 ').invalid, true); assert.equal(E.check(c, '').invalid, true);
+  assert.equal(E.check(c, c.options.length - 1).invalid, false); assert.equal(E.check(c, c.options.length).invalid, true);
+  assert.deepEqual(E.check(c, -1), { ok: false, partial: false, invalid: true, answer: c.answer, slip: null });
+  assert.deepEqual(E.check(q, 'x'), { ok: false, partial: false, invalid: true, answer: q.answer, slip: null });
+  const wrongChoice = c.options.findIndex(o => o !== c.answer);
+  assert.deepEqual(E.check(c, wrongChoice), { ok: false, partial: false, invalid: false, answer: c.answer, slip: null });
+  const line = sample(q => q.kind === 'line'), { target, span, tol } = line.spec;
+  const hi = Math.min(span, Math.ceil(target + span * tol / 100)), lo = Math.floor(target - span * tol / 100);
+  assert.equal(E.check(line, target).error, 0);
+  const edge = E.check(line, Math.round(target + span * tol / 100)); assert.equal(edge.ok, true);
+  assert.equal(E.check(line, Math.round(target + span * tol / 100 * 2.5)).partial, true);
+  assert.equal(E.check(line, Math.round(target + span * tol / 100 * 2.6)).partial, false);
+  assert.ok(hi >= target && lo <= target);
+  const err = E.check(line, target + Math.round(span / 100)).error; assert.equal(err, 1);
+  assert.equal(E.check(line, 'x').slip, null);
+  const slipQ = sample(q => q.slips.length > 0), w = E.check(slipQ, slipQ.slips[0].value);
+  assert.deepEqual([w.ok, w.slip, w.invalid, w.partial], [false, slipQ.slips[0].tag, false, false]);
+  assert.equal(E.check(slipQ, slipQ.answer).slip, null);
+  let free = slipQ.answer + 1; while (slipQ.slips.some(s => s.value === free)) free++;
+  assert.equal(E.check(slipQ, free).slip, null);
+});
+
+test('U-CM-SESSION-EXACT: weak tricks with 0 misses do not change the rotation; no seed still gives different sessions; fallbacks', () => {
+  const run = extra => Array.from({ length: 15 }, ((s) => () => s.next().sig)(session('b78', 1, 17, extra)));
+  assert.deepEqual(run({ weak: { sense: 0 } }), run({}));
+  assert.notDeepEqual(run({ weak: { sense: 2 } }), run({}));
+  assert.deepEqual(run({ weak: { sense: 2 }, topic: 'sense' }), run({ topic: 'sense' }), 'one topic: nothing to double');
+  const a = E.createSession({ data: DATA, band: 'b910' }), b = E.createSession({ data: DATA, band: 'b910' });
+  assert.ok(a.next() && b.next());
+  const s = session('b56', 1, 3, { topic: 'doubles' });
+  let n = 0; while (s.next()) n++;
+  assert.equal(n, 6, 'doubles of 1..6 at b56 sub 1');
+  assert.equal(s.examples(2, 'doubles').length, 0, 'an empty pool gives no examples');
+  const mix = session('b56', 1, 8);
+  const topics = Array.from({ length: 40 }, () => mix.next().topic), last = topics.slice(25);
+  assert.ok(last.every(t => t === 'sense'), 'when two tricks run out the third carries on');
+});

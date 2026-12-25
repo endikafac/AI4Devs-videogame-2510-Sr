@@ -1,6 +1,6 @@
 # Spec 02: Mental calculation and number sense
 
-Status: draft. Ids UC-GH-250..289.
+Status: pilot built (`calculoMental-EFC`, use cases UC-GH-250..263 in `docs/use-cases/23-calculation.md`); still open: the coverage matrix of step 0 (`02-coverage-matrix.md` was not written, the topic list follows the candidate table), the hook that feeds `repaso-EFC`, and the Innovamat-aligned lesson list from the teacher. Ids UC-GH-250..289.
 
 ## Goal
 Teach calculation strategies and number sense, not only drill facts. Existing games practise operations (mathMaster), tables, paths, fractions, clock and money. The gap to confirm in step 0 is explicit strategy teaching ("27 + 19 = 27 + 20 - 1"), estimation, number line, place value and order of operations.
