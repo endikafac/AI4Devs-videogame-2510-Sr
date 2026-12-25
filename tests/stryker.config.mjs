@@ -26,7 +26,7 @@ export default {
     'ahorcado-EFC/engine.js',
     'monedas-EFC/engine.js',
     'robot-EFC/engine.js',
-    'giraEncaja-EFC/engine.js',
+    'giraEncaja-EFC/{engine,skills}.js',
     'calculoMental-EFC/engine.js',
     'platform/kit/iso.js',
     'platform/kit/{mastery,pool}.js',
