@@ -18,18 +18,12 @@
 </head>
 <body>
 <main id="main-content" class="cm-main">
+    <h1 class="cm-title" id="cm-h1">Cálculo mental</h1>
 
-    <section id="cm-home" class="cm-screen" aria-labelledby="cm-h1">
-        <h1 class="cm-title" id="cm-h1">Cálculo mental</h1>
-        <p class="cm-sub" id="cm-sub"></p>
-        <div class="cm-row" id="cm-bands" role="group"></div>
-        <div class="cm-row" id="cm-modes" role="group"></div>
-        <div class="cm-row" id="cm-topics" role="group"></div>
-        <div class="cm-endbtns cm-left"><button class="cm-btn" id="cm-play" type="button"></button></div>
-        <p class="cm-note" id="cm-help"></p>
-        <p class="cm-note" id="cm-keys"></p>
-        <p class="cm-note" id="cm-note"></p>
-        <p class="cm-note" id="cm-basque" hidden></p>
+    <section id="cm-bar-box" class="cm-barbox" aria-label="Cálculo mental">
+        <div class="cm-pick"><label class="cm-rowlabel sr-only" for="cm-course" id="cm-course-l"></label><select class="cm-select" id="cm-course"></select></div>
+        <div class="cm-pick"><label class="cm-rowlabel sr-only" for="cm-topic" id="cm-topic-l"></label><select class="cm-select" id="cm-topic"></select></div>
+        <div class="cm-row cm-modes" id="cm-modes" role="group"></div>
     </section>
 
     <section id="cm-lesson" class="cm-screen" hidden aria-labelledby="cm-lesson-h">
@@ -43,9 +37,8 @@
         </div>
     </section>
 
-    <section id="cm-play-screen" class="cm-screen" hidden aria-label="Cálculo mental">
+    <section id="cm-play-screen" class="cm-screen" aria-label="Cálculo mental">
         <div class="cm-top">
-            <button class="cm-quit" id="cm-quit" type="button"></button>
             <div class="cm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="cm-barfill"></i></div>
             <span class="cm-count" id="cm-count"></span>
         </div>
@@ -57,8 +50,22 @@
             <button class="cm-tool" id="cm-finish" type="button" hidden></button>
         </div>
         <p class="cm-turn" id="cm-turn" hidden></p>
+        <div class="cm-newtrick" id="cm-newtrick" hidden>
+            <p id="cm-newtrick-t"></p>
+            <div class="cm-endbtns cm-left">
+                <button class="cm-tool" id="cm-nt-see" type="button"></button>
+                <button class="cm-tool" id="cm-nt-skip" type="button"></button>
+            </div>
+        </div>
         <p class="cm-helpbox" id="cm-helpbox" role="status" hidden></p>
-        <div class="cm-card" id="cm-card"></div>
+        <div class="cm-grid">
+            <div class="cm-card" id="cm-card"></div>
+            <div class="cm-side" id="cm-side">
+                <div class="cm-fb" id="cm-fb" role="status" aria-live="polite"></div>
+                <p class="cm-review" id="cm-review" hidden></p>
+                <div class="cm-expl" id="cm-expl" hidden></div>
+            </div>
+        </div>
         <p class="sr-only" id="cm-live" role="status" aria-live="polite"></p>
     </section>
 
@@ -72,10 +79,18 @@
             <ul class="cm-endlist" id="cm-endlist"></ul>
             <div class="cm-endbtns">
                 <button class="cm-btn" id="cm-again" type="button"></button>
-                <button class="cm-btn ghost" id="cm-home-btn" type="button"></button>
             </div>
         </div>
     </section>
+    <details class="cm-more" id="cm-more">
+        <summary id="cm-more-s"></summary>
+        <p class="cm-note" id="cm-sub"></p>
+        <p class="cm-note" id="cm-courseinfo"></p>
+        <p class="cm-note" id="cm-help"></p>
+        <p class="cm-note" id="cm-keys"></p>
+        <p class="cm-note" id="cm-note"></p>
+        <p class="cm-note" id="cm-basque" hidden></p>
+    </details>
 </main>
 
 <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
