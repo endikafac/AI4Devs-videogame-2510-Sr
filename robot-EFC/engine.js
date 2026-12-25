@@ -5,7 +5,8 @@
  *   program = { main: Block[], fn?: Block[] }
  *   Block   = { t: 'fwd' | 'left' | 'right' }
  *           | { t: 'repeat', n, body: Block[] }
- *           | { t: 'if', c: 'r' | 'b' | 'y', then: Block[], else: Block[] }   (c = colour of the tile the robot stands on)
+ *           | { t: 'if', c: 'r' | 'b' | 'y' | 'w', then: Block[], else: Block[] }   (c = colour of the tile the robot stands on, 'w' = wall ahead)
+ *           | { t: 'while', c: 'f' | 'n', body: Block[] }                       (f: while the way ahead is clear, n: until the goal)
  *           | { t: 'call' }                                                    (runs program.fn)
  * Hard limits end every program: MAX_STEPS executed blocks, MAX_DEPTH nested calls, MAX_NODES blocks in the source.
  *
@@ -20,14 +21,19 @@
     'use strict';
 
     const MAX_STEPS = 10000, MAX_DEPTH = 12, MAX_NODES = 400, MAX_NEST = 12;
-    const BANDS = ['b56', 'b78', 'b910'];
+    const BANDS = ['b56', 'b78', 'b910', 'b1112'];
     /** Largest program (in blocks) each band is designed for. */
-    const BAND_CAP = { b56: 6, b78: 8, b910: 12 };
-    const BAND_GRID = { b56: 5, b78: 6, b910: 7 };
+    const BAND_CAP = { b56: 6, b78: 8, b910: 12, b1112: 14 };
+    const BAND_GRID = { b56: 5, b78: 6, b910: 7, b1112: 8 };
+    /** Blocks every band offers when a child draws a maze ('sense' adds the wall-ahead test). */
+    const BAND_ALLOW = { b56: ['fwd', 'left', 'right'], b78: ['fwd', 'left', 'right', 'repeat'], b910: ['fwd', 'left', 'right', 'repeat', 'if', 'call'],
+        b1112: ['fwd', 'left', 'right', 'repeat', 'if', 'sense', 'while', 'call'] };
+    const WHILE_CONDS = ['f', 'n'];   // f: the way ahead is clear, n: not on the goal yet
+    const WHILE_LIMIT = 400;
     const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
     const DIR_CHARS = '^>v<';
     const COLORS = ['r', 'b', 'y'];
-    const BLOCKS = ['fwd', 'left', 'right', 'repeat', 'if', 'call'];
+    const BLOCKS = ['fwd', 'left', 'right', 'repeat', 'if', 'while', 'call'];
 
     // ---- levels ----
 
@@ -64,6 +70,7 @@
         if (!goal) throw new Error('level without goal');
         const allow = Array.isArray(def.allow) ? def.allow : ['fwd', 'left', 'right'];
         const colors = COLORS.filter(c => tiles.some(r => r.includes(c)));
+        if (allow.includes('sense')) colors.push('w');
         return {
             id: def.id, band: def.band, concept: def.concept || null, w, h, tiles, stars, start, goal,
             allow: { blocks: allow.slice(), colors, maxRepeat: def.maxRepeat || 9 },
@@ -88,7 +95,7 @@
 
     // ---- programs: shape, cost, validation ----
 
-    const childLists = b => (b.t === 'repeat' ? [['body', b.body]] : b.t === 'if' ? [['then', b.then], ['else', b.else]] : []);
+    const childLists = b => ((b.t === 'repeat' || b.t === 'while') ? [['body', b.body]] : b.t === 'if' ? [['then', b.then], ['else', b.else]] : []);
 
     /** Error code for a program that is not a well formed AST within the size limits, or null. */
     function shapeError(program) {
@@ -104,8 +111,11 @@
                 if (++nodes > MAX_NODES) return 'too_big';
                 if (b.t === 'repeat') {
                     if (!Number.isInteger(b.n) || b.n < 0 || !Array.isArray(b.body)) return 'shape';
+                } else if (b.t === 'while') {
+                    if (!WHILE_CONDS.includes(b.c) || !Array.isArray(b.body)) return 'shape';
                 } else if (b.t === 'if') {
-                    if (!COLORS.includes(b.c) || !Array.isArray(b.then) || !Array.isArray(b.else)) return 'shape';
+                    if (!COLORS.includes(b.c) && b.c !== 'w') return 'shape';
+                    if (!Array.isArray(b.then) || !Array.isArray(b.else)) return 'shape';
                 }
                 for (const [, l] of childLists(b)) stack.push([l, depth + 1]);
             }
@@ -166,12 +176,17 @@
 
         const got = new Set();
         let x = level.start.x, y = level.start.y, d = level.start.d, steps = 0, depth = 0, status = null;
-        const frames = [{ list: program.main, i: 0, path: 'main', left: 0, call: false }];
+        const ahead = () => tileAt(level, x + DX[d], y + DY[d]);
+        const whileOk = c => (c === 'f' ? ahead() !== '#' : !(x === level.goal.x && y === level.goal.y));
+        const frames = [{ list: program.main, i: 0, path: 'main', left: 0, call: false, wh: null }];
         while (frames.length && !status) {
             const f = frames[frames.length - 1];
             if (f.i >= f.list.length) {
                 if (f.left > 0) {
                     f.left--; f.i = 0;
+                    if (++steps > maxSteps) status = 'limit';
+                } else if (f.wh && whileOk(f.wh.c)) {
+                    f.i = 0;
                     if (++steps > maxSteps) status = 'limit';
                 } else { frames.pop(); if (f.call) depth--; }
                 continue;
@@ -190,12 +205,15 @@
                     if (si >= 0 && !got.has(si)) { got.add(si); ev.star = true; }
                 }
             } else if (b.t === 'repeat') {
-                if (b.n > 0) frames.push({ list: b.body, i: 0, path: path + '.body', left: b.n - 1, call: false });
+                if (b.n > 0) frames.push({ list: b.body, i: 0, path: path + '.body', left: b.n - 1, call: false, wh: null });
+            } else if (b.t === 'while') {
+                ev.cond = whileOk(b.c);
+                if (ev.cond) frames.push({ list: b.body, i: 0, path: path + '.body', left: 0, call: false, wh: b });
             } else if (b.t === 'if') {
-                ev.cond = colorAt(x, y) === b.c;
-                frames.push({ list: ev.cond ? b.then : b.else, i: 0, path: path + (ev.cond ? '.then' : '.else'), left: 0, call: false });
+                ev.cond = b.c === 'w' ? ahead() === '#' : colorAt(x, y) === b.c;
+                frames.push({ list: ev.cond ? b.then : b.else, i: 0, path: path + (ev.cond ? '.then' : '.else'), left: 0, call: false, wh: null });
             } else if (depth >= maxDepth) { ev.ok = false; ev.reason = 'depth'; status = 'depth'; }
-            else { depth++; frames.push({ list: program.fn || [], i: 0, path: 'fn', left: 0, call: true }); }
+            else { depth++; frames.push({ list: program.fn || [], i: 0, path: 'fn', left: 0, call: true, wh: null }); }
             ev.x = x; ev.y = y; ev.d = d;
             res.trace.push(ev);
         }
@@ -278,6 +296,7 @@
         const N = cells.length * 4 * masks;
         const id = (cell, d, mask) => ((cell * 4 + d) * masks) + mask;
         const fwd = new Int32Array(N), left = new Int32Array(N), right = new Int32Array(N), colour = new Array(N);
+        const wall = new Uint8Array(N), notGoal = new Uint8Array(N);
         for (let c = 0; c < cells.length; c++) {
             const [x, y] = cells[c];
             for (let d = 0; d < 4; d++) {
@@ -288,14 +307,14 @@
                     const s = id(c, d, k);
                     fwd[s] = nc < 0 ? -1 : id(nc, d, si >= 0 ? k | (1 << si) : k);
                     left[s] = id(c, (d + 3) % 4, k); right[s] = id(c, (d + 1) % 4, k);
-                    colour[s] = level.tiles[y][x];
+                    colour[s] = level.tiles[y][x]; wall[s] = nc < 0 ? 1 : 0; notGoal[s] = (x === level.goal.x && y === level.goal.y) ? 0 : 1;
                 }
             }
         }
         const goalCell = cellOf.get(level.goal.y * level.w + level.goal.x);
         const goals = new Uint8Array(N);
         for (let d = 0; d < 4; d++) goals[id(goalCell, d, full)] = 1;
-        return { N, fwd, left, right, colour, goals, start: id(cellOf.get(level.start.y * level.w + level.start.x), level.start.d, 0) };
+        return { N, fwd, left, right, colour, wall, notGoal, goals, start: id(cellOf.get(level.start.y * level.w + level.start.x), level.start.d, 0) };
     }
 
     const identity = N => { const a = new Int32Array(N); for (let i = 0; i < N; i++) a[i] = i; return a; };
@@ -305,7 +324,22 @@
         for (let i = 0; i < a.length; i++) { let s = i; for (let k = 0; k < n && s >= 0; k++) s = a[s]; r[i] = s; }
         return r;
     }
-    const ifBeh = (m, c, a, b) => { const r = new Int32Array(a.length); for (let i = 0; i < a.length; i++) r[i] = m.colour[i] === c ? a[i] : b[i]; return r; };
+    const ifBeh = (m, c, a, b) => {
+        const r = new Int32Array(a.length);
+        for (let i = 0; i < a.length; i++) r[i] = (c === 'w' ? m.wall[i] === 1 : m.colour[i] === c) ? a[i] : b[i];
+        return r;
+    };
+    /** While loop as a behaviour: repeats `body` while the test holds; a loop that never ends (or crashes) is -1. */
+    function whileBeh(m, c, body) {
+        const test = c === 'f' ? (s => m.wall[s] === 0) : (s => m.notGoal[s] === 1);
+        const r = new Int32Array(body.length);
+        for (let i = 0; i < body.length; i++) {
+            let s = i, k = 0;
+            while (s >= 0 && test(s)) { if (++k > WHILE_LIMIT) { s = -1; break; } s = body[s]; }
+            r[i] = s;
+        }
+        return r;
+    }
     function keyOf(a) {
         let h1 = 0x811c9dc5, h2 = 5381, alive = false;
         for (let i = 0; i < a.length; i++) {
@@ -346,6 +380,12 @@
                     addBlock(c, repeatBeh(body.beh, n), { kind: 'repeat', n, body });
                 }
             }
+            if (blocks.includes('while') && c >= 2) {
+                for (const body of lists[c - 1]) for (const wc of WHILE_CONDS) {
+                    if (tick()) return { capped: true };
+                    addBlock(c, whileBeh(m, wc, body.beh), { kind: 'while', c: wc, body });
+                }
+            }
             if (blocks.includes('if') && c >= 2) {
                 for (const col of colors) for (let a = 0; a <= c - 1; a++) {
                     for (const ea of lists[a]) for (const eb of lists[c - 1 - a]) {
@@ -377,6 +417,7 @@
     }
     function blockOf(b) {
         if (b.kind === 'repeat') return { t: 'repeat', n: b.n, body: listOf(b.body) };
+        if (b.kind === 'while') return { t: 'while', c: b.c, body: listOf(b.body) };
         if (b.kind === 'if') return { t: 'if', c: b.c, then: listOf(b.then), else: listOf(b.else) };
         return { t: b.kind };
     }
@@ -411,6 +452,12 @@
             const main = [rep(Rnd.randInt(2, 3, rnd), [inner, turn(rnd)])];
             return { program: { main }, allow: ['fwd', 'left', 'right', 'repeat'], maxRepeat: 4 };
         },
+        stairs: (rnd) => {
+            const body = [F, turn(rnd), F];
+            body.push(body[1] === L ? Rt : L);
+            const main = [rep(Rnd.randInt(2, 4, rnd), body)];
+            return { program: { main }, allow: ['fwd', 'left', 'right', 'repeat'], maxRepeat: 5 };
+        },
         cond: (rnd) => {
             const side = () => { const r = rnd(); return r < 0.4 ? [L] : r < 0.8 ? [Rt] : [F]; };
             const c = Rnd.pick(COLORS.slice(0, 2), rnd);
@@ -428,7 +475,7 @@
             return { program: { main, fn }, allow: ['fwd', 'left', 'right', 'call'], maxRepeat: 2 };
         },
     };
-    const BAND_TEMPLATES = { b56: ['seq'], b78: ['loop', 'seq', 'loop'], b910: ['nest', 'cond', 'func', 'cond'] };
+    const BAND_TEMPLATES = { b56: ['seq'], b78: ['loop', 'stairs', 'seq', 'loop'], b910: ['nest', 'cond', 'func', 'stairs', 'cond'], b1112: ['corridor'] };
 
     /**
      * Builds a level around a random program: walks it on a large empty plane, crops the visited cells, puts walls where the
@@ -495,6 +542,7 @@
         const o = opts || {};
         const cap = BAND_CAP[band], names = BAND_TEMPLATES[band];
         if (!names) throw new Error('unknown band ' + band);
+        if (band === 'b1112') return generateCorridor(rnd, o);
         for (let i = 0; i < (o.tries === undefined ? 30 : o.tries); i++) {
             const sk = sketch(band, Rnd.pick(names, rnd), rnd);
             if (!sk) continue;
@@ -504,6 +552,74 @@
             if (run(level, sk.program).status !== 'won') continue;
             const s = solve(level, { maxCost: cap, maxNodes: o.maxNodes || 150000 });
             if (s.status !== 'solved' || s.min < 3) continue;
+            level.min = s.min; level.sol = s.program;
+            level.budget = Math.min(cap, Math.max(s.min, Math.ceil(s.min * 1.5) + 1));
+            return level;
+        }
+        return null;
+    }
+
+    /** Does the program (main or function) use a block of type `type`? */
+    function usesBlock(program, type) {
+        const stack = [program.main || [], program.fn || []];
+        while (stack.length) {
+            const list = stack.pop();
+            for (const b of list) { if (b.t === type) return true; for (const [, l] of childLists(b)) stack.push(l); }
+        }
+        return false;
+    }
+
+    /**
+     * Band b1112: a corridor maze (walls everywhere but the path) whose shortest program must use a while block, proven by the solver.
+     * The path is a self-avoiding walk of straight runs joined by turns (all one way, alternating or random).
+     */
+    function corridorSketch(rnd) {
+        const SIZE = 41, mid = 20, cap = BAND_GRID.b1112;
+        const style = Rnd.pick(['left', 'alt', 'rand'], rnd), segs = Rnd.randInt(3, 6, rnd);
+        const key = (x, y) => y * SIZE + x;
+        let x = mid, y = mid, d = 0, side = rnd() < 0.5 ? 3 : 1;
+        const path = [[x, y]], seen = new Set([key(x, y)]);
+        for (let sgi = 0; sgi < segs; sgi++) {
+            if (sgi > 0) {
+                if (style === 'left') d = (d + 3) % 4;
+                else if (style === 'alt') { d = (d + side) % 4; side = side === 3 ? 1 : 3; }
+                else d = (d + (rnd() < 0.5 ? 3 : 1)) % 4;
+            }
+            const len = Rnd.randInt(sgi === 0 ? 2 : 1, 4, rnd);
+            for (let k = 0; k < len; k++) {
+                x += DX[d]; y += DY[d];
+                if (seen.has(key(x, y))) return null;
+                seen.add(key(x, y)); path.push([x, y]);
+            }
+        }
+        const xs = path.map(p => p[0]), ys = path.map(p => p[1]);
+        const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+        if (x1 - x0 + 1 > cap || y1 - y0 + 1 > cap) return null;
+        const end = path[path.length - 1];
+        const starCells = Rnd.shuffled(path.slice(1, -1), rnd).slice(0, Rnd.randInt(0, 2, rnd));
+        const rows = [];
+        for (let yy = y0; yy <= y1; yy++) {
+            let line = '';
+            for (let xx = x0; xx <= x1; xx++) {
+                if (xx === mid && yy === mid) line += '^';
+                else if (xx === end[0] && yy === end[1]) line += 'G';
+                else if (starCells.some(p => p[0] === xx && p[1] === yy)) line += '*';
+                else if (seen.has(key(xx, yy))) line += '.';
+                else line += rnd() < 0.9 ? '#' : '.';
+            }
+            rows.push(line);
+        }
+        return rotate(rows, Rnd.randInt(0, 3, rnd));
+    }
+    function generateCorridor(rnd, o) {
+        const cap = BAND_CAP.b1112;
+        for (let i = 0; i < (o.tries === undefined ? 40 : o.tries); i++) {
+            const rows = corridorSketch(rnd);
+            if (!rows) continue;
+            const level = parseLevel({ id: o.id || 'gen', band: 'b1112', rows, allow: BAND_ALLOW.b1112.filter(b => b !== 'call'), maxRepeat: 5, concept: 'while', budget: cap });
+            if (o.seen && o.seen.has(levelKey(level))) continue;
+            const s = solve(level, { maxCost: cap, maxNodes: o.maxNodes || 40000 });
+            if (s.status !== 'solved' || s.min < 3 || !usesBlock(s.program, 'while')) continue;
             level.min = s.min; level.sol = s.program;
             level.budget = Math.min(cap, Math.max(s.min, Math.ceil(s.min * 1.5) + 1));
             return level;
@@ -535,8 +651,200 @@
         };
     }
 
+    // ---- code view: the same program as read-only text (never executed) ----
+
+    const CODE_WORDS = {
+        fwd: 'forward()', left: 'turn_left()', right: 'turn_right()', call: 'f()', def: 'def f():', repeat: 'repeat {n} times:', else: 'else:', pass: 'pass',
+        if_r: 'if on_red:', if_b: 'if on_blue:', if_y: 'if on_yellow:', if_w: 'if wall_ahead:', while_f: 'while path_clear:', while_n: 'until on_goal:',
+    };
+    /**
+     * Lines of a Python-like text for a program: [{ text, path }]. `path` is the interpreter path of the block the line belongs to
+     * (null for else and pass lines), so the page can highlight the running line. `words` replaces the keywords (translations).
+     */
+    function toCode(program, words) {
+        const W = Object.assign({}, CODE_WORDS, words || {});
+        const fill = (str, n) => str.replace('{n}', n);
+        const lines = [];
+        const put = (ind, text, path) => lines.push({ text: '    '.repeat(ind) + text, path });
+        const emit = (list, name, ind) => {
+            list.forEach((b, i) => {
+                const path = name + '.' + i;
+                if (b.t === 'repeat') { put(ind, fill(W.repeat, b.n), path); body(b.body, path + '.body', ind + 1); }
+                else if (b.t === 'while') { put(ind, W['while_' + b.c], path); body(b.body, path + '.body', ind + 1); }
+                else if (b.t === 'if') {
+                    put(ind, W['if_' + b.c], path); body(b.then, path + '.then', ind + 1);
+                    if (b.else.length) { put(ind, W.else, null); body(b.else, path + '.else', ind + 1); }
+                } else put(ind, W[b.t], path);
+            });
+        };
+        const body = (list, name, ind) => { if (list.length) emit(list, name, ind); else put(ind, W.pass, null); };
+        if (program.fn && program.fn.length) { put(0, W.def, null); emit(program.fn, 'fn', 1); }
+        emit(program.main || [], 'main', 0);
+        return lines;
+    }
+
+    // ---- tasks for the PRIMM modes: predict, fix, complete (seeded, solver backed) ----
+
+    const clone = p => JSON.parse(JSON.stringify(p));
+    /** Every block of a program with the list that holds it: [{ list, i }]. */
+    function slots(program) {
+        const out = [], stack = [program.main, program.fn || []];
+        while (stack.length) {
+            const list = stack.pop();
+            list.forEach((b, i) => { out.push({ list, i }); for (const [, l] of childLists(b)) stack.push(l); });
+        }
+        return out;
+    }
+    const FINAL = ['won', 'lost', 'crash'];
+
+    /**
+     * One bug in a copy of `program`: a repeat count changed, a turn swapped, a block dropped, an extra step, or then and else swapped.
+     * Returns a program that is within the budget and does NOT win (and ends normally), or null after `tries` attempts.
+     */
+    function mutate(level, program, rnd, tries) {
+        for (let n = 0; n < (tries || 40); n++) {
+            const p = clone(program), all = slots(p);
+            if (!all.length) return null;
+            const { list, i } = Rnd.pick(all, rnd), b = list[i];
+            const ops = [];
+            if (b.t === 'repeat') { if (b.n > 2) ops.push(() => { b.n -= 1; }); if (b.n < level.allow.maxRepeat) ops.push(() => { b.n += 1; }); }
+            if (b.t === 'left' || b.t === 'right') ops.push(() => { b.t = b.t === 'left' ? 'right' : 'left'; });
+            if (b.t === 'if' && (b.then.length || b.else.length)) ops.push(() => { const a = b.then; b.then = b.else; b.else = a; });
+            if (cost(p) > 1 || b.t === 'fwd') ops.push(() => { list.splice(i, 1); });
+            ops.push(() => { list.splice(i, 0, { t: 'fwd' }); });
+            Rnd.pick(ops, rnd)();
+            if (!cost(p) || cost(p) > level.budget || JSON.stringify(p) === JSON.stringify(program)) continue;
+            const r = run(level, p);
+            if (FINAL.includes(r.status) && r.status !== 'won') return p;
+        }
+        return null;
+    }
+
+    /** A level for a task: generated for the band, or one of the shipped `pool` levels with a known solution. */
+    function levelFor(band, rnd, o) {
+        const lv = generate(band, rnd, { id: 'task', seen: null, maxNodes: o.maxNodes });
+        if (lv) return lv;
+        const pool = (o.pool || []).filter(l => l.band === band && l.sol);
+        return pool.length ? Rnd.pick(pool, rnd) : null;
+    }
+    const taskKey = (level, program) => levelKey(level) + '#' + JSON.stringify(program);
+
+    /** { level, program, answer: {x, y, d}, status }: where does this program leave the robot? Never a runaway program. */
+    function predictTask(band, rnd, o) {
+        const opts = o || {};
+        for (let n = 0; n < 20; n++) {
+            const level = levelFor(band, rnd, opts);
+            if (!level) return null;
+            const program = rnd() < 0.5 ? level.sol : (mutate(level, level.sol, rnd) || level.sol);
+            const r = run(level, program);
+            if (!FINAL.includes(r.status) || r.trace.length < 3) continue;
+            if (opts.seen && opts.seen.has(taskKey(level, program))) continue;
+            return { level, program: clone(program), answer: { x: r.x, y: r.y, d: r.d }, status: r.status, sol: level.sol };
+        }
+        return null;
+    }
+    /** { level, program, sol }: a program with one bug; fixing it (one change) is enough to win. */
+    function bugTask(band, rnd, o) {
+        const opts = o || {};
+        for (let n = 0; n < 20; n++) {
+            const level = levelFor(band, rnd, opts);
+            if (!level) return null;
+            const program = mutate(level, level.sol, rnd);
+            if (!program || (opts.seen && opts.seen.has(taskKey(level, program)))) continue;
+            return { level, program, sol: level.sol };
+        }
+        return null;
+    }
+    /** { level, program, sol, missing }: the solution with one to three simple blocks taken out; putting them back wins. */
+    function completeTask(band, rnd, o) {
+        const opts = o || {};
+        for (let n = 0; n < 20; n++) {
+            const level = levelFor(band, rnd, opts);
+            if (!level) return null;
+            const p = clone(level.sol), total = cost(p);
+            const want = total <= 4 ? 1 : total <= 8 ? 2 : 3;
+            let missing = 0;
+            for (let k = 0; k < want; k++) {
+                const leaves = slots(p).filter(s => s.list.length > 1 && ['fwd', 'left', 'right', 'call'].includes(s.list[s.i].t));
+                if (!leaves.length) break;
+                const pick = Rnd.pick(leaves, rnd); pick.list.splice(pick.i, 1); missing++;
+            }
+            if (!missing || run(level, p).status === 'won') continue;
+            if (opts.seen && opts.seen.has(taskKey(level, p))) continue;
+            return { level, program: p, sol: level.sol, missing };
+        }
+        return null;
+    }
+    const TASKS = { predict: predictTask, fix: bugTask, complete: completeTask };
+    /** Seeded session of tasks of one kind: next() never repeats inside the session. `pool`: shipped levels as a fallback. */
+    function createTaskSession(kind, band, seed, pool) {
+        if (!TASKS[kind]) throw new Error('unknown task ' + kind);
+        const rnd = Rnd.seeded(seed), seen = new Set();
+        return {
+            seen,
+            next() {
+                const t = TASKS[kind](band, rnd, { seen, pool, maxNodes: 120000 });
+                if (t) seen.add(taskKey(t.level, t.program));
+                return t;
+            },
+        };
+    }
+
+    /** Which idea to give first (a key for the page to translate): a question or the name of the structure, never the block. */
+    function idea(level, program, solution, lastRun) {
+        const sol = solution || { main: [] };
+        if (!cost(program)) return 'idea_look';
+        if ((usesBlock(sol, 'repeat') || usesBlock(sol, 'while')) && !usesBlock(program, 'repeat') && !usesBlock(program, 'while')) return 'idea_repeat';
+        if (usesBlock(sol, 'if') && !usesBlock(program, 'if')) return 'idea_if';
+        if (usesBlock(sol, 'call') && !usesBlock(program, 'call')) return 'idea_fn';
+        if (lastRun && lastRun.atGoal && lastRun.collected < lastRun.total) return 'idea_stars';
+        if (lastRun && lastRun.status === 'crash') return 'idea_wall';
+        return 'idea_turn';
+    }
+
+    // ---- shared mazes: a short code a child can copy ----
+
+    const CODE_RE = /^(b56|b78|b910|b1112):[.#G*rby^>v<]+(\/[.#G*rby^>v<]+)*$/;
+    const encodeLevel = def => def.band + ':' + def.rows.join('/');
+    /** { ok, def } | { ok: false, error } : strict, bounded, never throws. Does not prove the maze is solvable (see checkCustom). */
+    function decodeLevel(code) {
+        if (typeof code !== 'string' || code.length > 200 || !CODE_RE.test(code)) return { ok: false, error: 'code' };
+        const band = code.slice(0, code.indexOf(':')), rows = code.slice(code.indexOf(':') + 1).split('/');
+        const cap = BAND_GRID[band];
+        if (rows.length < 2 && rows[0].length < 2) return { ok: false, error: 'size' };
+        if (rows.length > cap || rows[0].length > cap || rows.some(r => r.length !== rows[0].length)) return { ok: false, error: 'size' };
+        const def = { id: 'mine', band, rows, allow: BAND_ALLOW[band], maxRepeat: band === 'b56' ? 2 : 9, concept: 'seq', budget: BAND_CAP[band] };
+        try { parseLevel(def); } catch (e) { return { ok: false, error: /without start/.test(e.message) ? 'start' : /without goal/.test(e.message) ? 'goal' : 'shape' }; }
+        return { ok: true, def };
+    }
+    /** Cheap test before the solver: the goal and every star can be reached from the start by walking over open tiles. */
+    function connected(level) {
+        const seen = new Set([level.start.y * level.w + level.start.x]), todo = [[level.start.x, level.start.y]];
+        while (todo.length) {
+            const [x, y] = todo.pop();
+            for (let d = 0; d < 4; d++) {
+                const nx = x + DX[d], ny = y + DY[d], k = ny * level.w + nx;
+                if (tileAt(level, nx, ny) === '#' || seen.has(k)) continue;
+                seen.add(k); todo.push([nx, ny]);
+            }
+        }
+        return seen.has(level.goal.y * level.w + level.goal.x) && level.stars.every(s => seen.has(s[1] * level.w + s[0]));
+    }
+    /** Proves a drawn maze can be solved with the blocks of its band: { ok, level } | { ok: false, error: 'start'|'goal'|'size'|'code'|'shape'|'unsolvable' (no path) |'hard' (needs more blocks than the band allows) }. */
+    function checkCustom(code) {
+        const d = decodeLevel(code);
+        if (!d.ok) return d;
+        const level = parseLevel(d.def);
+        if (!connected(level)) return { ok: false, error: 'unsolvable' };
+        const s = solve(level, { maxCost: level.budget, maxNodes: 200000 });
+        if (s.status !== 'solved') return { ok: false, error: 'hard' };   // open path, but more blocks than this age has
+        level.min = s.min; level.sol = s.program;
+        return { ok: true, level };
+    }
+
     return {
-        MAX_STEPS, MAX_DEPTH, MAX_NODES, BANDS, BAND_CAP, BAND_GRID, BLOCKS, COLORS,
+        MAX_STEPS, MAX_DEPTH, MAX_NODES, BANDS, BAND_CAP, BAND_GRID, BAND_ALLOW, BLOCKS, COLORS, WHILE_CONDS,
         parseLevel, facts, levelKey, tileAt, shapeError, cost, validate, run, stars, hint, solve, generate, createSession,
+        usesBlock, toCode, mutate, predictTask, bugTask, completeTask, createTaskSession, idea, encodeLevel, decodeLevel, checkCustom,
     };
 }));

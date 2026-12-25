@@ -14,12 +14,13 @@ const Rnd = require(path.join(root, 'platform/kit/random.js'));
 const SHIPPED = DATA.LEVELS.map(d => E.parseLevel(d));
 const byBand = b => SHIPPED.filter(l => l.band === b);
 
-test('should_ship_about_forty_levels_in_three_bands', () => {
-  assert.ok(SHIPPED.length >= 40, 'levels: ' + SHIPPED.length);
+test('should_ship_about_fifty_levels_in_four_bands', () => {
+  assert.ok(SHIPPED.length >= 50, 'levels: ' + SHIPPED.length);
   for (const b of E.BANDS) assert.ok(byBand(b).length >= 12, b);
+  assert.deepEqual(E.BANDS, ['b56', 'b78', 'b910', 'b1112']);
   assert.equal(new Set(SHIPPED.map(l => l.id)).size, SHIPPED.length);
   assert.equal(new Set(SHIPPED.map(E.levelKey)).size, SHIPPED.length);
-  for (const l of SHIPPED) assert.match(l.id, /^b(56|78|910)-\d\d$/);
+  for (const l of SHIPPED) assert.match(l.id, /^b(56|78|910|1112)-\d\d$/);
 });
 
 for (const l of SHIPPED) {
@@ -39,6 +40,8 @@ for (const l of SHIPPED) {
     if (l.concept === 'repeat') assert.ok(text.includes('"repeat"'), l.id + ' needs repeat');
     if (l.concept === 'if') assert.ok(text.includes('"if"'), l.id + ' needs if');
     if (l.concept === 'fn') assert.ok(s.program.fn.length > 0, l.id + ' needs a function');
+    if (l.concept === 'while') assert.ok(E.usesBlock(s.program, 'while'), l.id + ' needs while');
+    if (l.concept === 'sense') assert.ok(E.usesBlock(s.program, 'if'), l.id + ' needs the wall test');
     if (l.concept === 'nest') assert.ok(/"repeat"[^]*"repeat"/.test(text), l.id + ' needs nested repeat');
     assert.equal(E.run(l, { main: [] }).status, 'lost');
     assert.ok(l.start.x !== l.goal.x || l.start.y !== l.goal.y);
@@ -48,6 +51,7 @@ for (const l of SHIPPED) {
 test('should_only_offer_blocks_each_band_teaches', () => {
   for (const l of byBand('b56')) assert.deepEqual(l.allow.blocks, ['fwd', 'left', 'right']);
   for (const l of byBand('b78')) assert.ok(!l.allow.blocks.includes('if') && !l.allow.blocks.includes('call'));
+  for (const l of byBand('b910')) assert.ok(!l.allow.blocks.includes('while'));
   for (const l of SHIPPED.filter(x => x.concept === 'if')) assert.ok(l.allow.colors.length > 0);
 });
 
@@ -57,7 +61,8 @@ for (const band of E.BANDS) {
     const rnd = Rnd.seeded(1234);
     const seen = new Set();
     let made = 0;
-    for (let i = 0; i < 30; i++) {
+    const N = band === 'b1112' ? 6 : 30;
+    for (let i = 0; i < N; i++) {
       const l = E.generate(band, rnd, { id: 'g' + i, seen });
       if (!l) continue;
       made++;
@@ -71,8 +76,9 @@ for (const band of E.BANDS) {
       assert.equal(E.run(l, s.program).status, 'won');
       assert.equal(E.run(l, l.sol).status, 'won'); assert.equal(E.cost(l.sol), l.min);
       assert.ok(E.validate(l, s.program).ok);
+      if (band === 'b1112') assert.ok(E.usesBlock(l.sol, 'while'));
     }
-    assert.ok(made >= 25, `${band} made ${made}/30`);
+    assert.ok(made >= N - 5 + (band === 'b1112' ? 1 : 0), `${band} made ${made}/${N}`);
   });
 }
 

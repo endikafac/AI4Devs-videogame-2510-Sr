@@ -45,6 +45,33 @@
             loadError: 'No se pudieron cargar los niveles. Recarga la página.',
             ach_ro_first: 'Primer nivel superado', ach_ro_stars3: 'Tres estrellas', ach_ro_repeat: 'Maestro de bucles', ach_ro_if: 'Detective de colores', ach_ro_fn: 'Creador de funciones', ach_ro_endless5: 'Cinco retos sin fin',
             debugOpen: 'El modo «Arregla el programa» llegará más adelante.',
+            levelsBtn: 'Niveles', levelOf: 'Nivel {n} de {m}', prevLevel: 'Nivel anterior', nextLevel: 'Nivel siguiente', drawerTitle: 'Elige edad y modo', drawerClose: 'Cerrar', modePredict: 'Predecir',
+            modeFix: 'Arreglar', modeComplete: 'Completar', modeCreate: 'Crear', task_predict: 'Mira el programa. ¿En qué casilla se queda el robot al terminar? Toca la casilla y pulsa «Comprobar».',
+            task_fix: 'Este programa tiene un fallo. Ejecútalo, mira dónde se equivoca el robot y arréglalo.', task_complete: 'A este programa le faltan bloques. Añádelos para que el robot llegue a la meta.',
+            task_create: 'Dibuja tu laberinto: elige una herramienta y toca las casillas.', task_mine: 'Este es tu laberinto. Ahora prográmalo.', check: 'Comprobar',
+            pickCell: 'Toca primero la casilla donde crees que se queda el robot.', pickedCell: 'Casilla elegida: columna {c}, fila {r}.', cellLabel: 'Casilla columna {c}, fila {r}',
+            p_right: '¡Acertaste! El robot se queda en esa casilla.', p_wrong: 'No era esa. El robot se queda en la columna {c}, fila {r}. Mira el rastro de pasos para ver por qué.',
+            p_crash: ' Antes choca con un muro.', nextTask: 'Otro programa', preparing: 'Preparando…', noTask: 'No se pudo preparar otro. Prueba otra edad u otro modo.',
+            robotBtn: 'Robot. Tócalo para ejecutar el programa', robotBtnReplay: 'Robot. Tócalo para repetir', undo: 'Deshacer', codeView: 'Ver como código', codeLabel: 'Programa como código, solo lectura',
+            hint_look: 'Mira el mapa: ¿cuántas casillas hay hasta la meta y hacia dónde mira el robot?', hint_fix: 'Hay un fallo. Ejecuta el programa y mira en qué paso el robot hace algo raro.',
+            idea_look: 'Empieza por el primer paso: ¿hacia dónde mira el robot y hacia dónde tiene que ir?',
+            idea_repeat: 'Fíjate: hay un trozo que se repite. Un bloque de repetir o de «mientras» lo escribe una sola vez.', idea_if: 'El robot tiene que decidir según lo que ve. Prueba un bloque «Si…».',
+            idea_fn: 'Hay un grupo de pasos que se repite igual. Guárdalo en la función y llámala.', idea_stars: 'Llegaste a la meta, pero faltan estrellas. Cambia el camino para pasar por todas.',
+            idea_wall: 'El robot chocó. Mira el paso marcado: ¿hay que girar antes de avanzar?', idea_turn: 'Repasa cada giro: ¿izquierda o derecha desde donde mira el robot en ese momento?',
+            b_ifw: 'Si hay un muro delante', b_while_f: 'Mientras el camino esté libre', b_while_n: 'Hasta llegar a la meta', where_while: 'dentro de Mientras', hw_while: 'dentro de Mientras',
+            tr_while_yes: 'Paso {n}: {cond} Sí, repite lo de dentro.', tr_while_no: 'Paso {n}: {cond} No, sigue con lo siguiente.', cw_f: '¿El camino está libre?', cw_n: '¿Aún no está en la meta?',
+            tr_if_w_yes: 'Paso {n}: ¿hay un muro delante? Sí, hace lo de «entonces».', tr_if_w_no: 'Paso {n}: ¿hay un muro delante? No, hace lo de «si no».', code_fwd: 'avanzar()',
+            code_left: 'girar_izquierda()', code_right: 'girar_derecha()', code_call: 'f()', code_def: 'def f():', code_repeat: 'repetir {n} veces:', code_else: 'si no:', code_pass: 'nada',
+            code_if_r: 'si pisa_rojo:', code_if_b: 'si pisa_azul:', code_if_y: 'si pisa_amarillo:', code_if_w: 'si hay_muro_delante:', code_while_f: 'mientras camino_libre:',
+            code_while_n: 'hasta llegar_a_la_meta:', toolLabel: 'Herramienta', tool_start: 'Robot', tool_goal: 'Meta', tool_wall: 'Muro', tool_floor: 'Suelo', tool_star: 'Estrella', tool_r: 'Rojo',
+            tool_b: 'Azul', tool_y: 'Amarillo', tile_floor: 'suelo', tile_wall: 'muro', tile_goal: 'meta', tile_star: 'estrella', tile_start: 'robot', tile_r: 'casilla roja', tile_b: 'casilla azul',
+            tile_y: 'casilla amarilla', editCell: 'Casilla columna {c}, fila {r}: {what}', sizeLabel: 'Tamaño', sizeOpt: '{n} por {n}', tryMaze: 'Probar mi laberinto', share: 'Compartir',
+            loadCode: 'Cargar código', clearAll: 'Borrar todo', codeFieldLabel: 'Código del laberinto', copyLink: 'Copiar enlace', copied: 'Enlace copiado.', editMaze: 'Editar mi laberinto',
+            shareHelp: 'Pasa este código o este enlace a otra persona para que juegue tu laberinto.', e_start: 'Falta el robot.', e_goal: 'Falta la meta.',
+            e_unsolvable: 'Con este laberinto el robot no puede llegar a la meta ni a todas las estrellas. Abre un camino.', e_hard: 'Es demasiado difícil para esta edad. Hazlo más sencillo.',
+            e_code: 'Ese código no vale.', e_size: 'Ese tamaño no vale.', e_shape: 'Ese laberinto no es válido.', mazeOk: 'Se puede resolver con {n} bloques. Ahora prográmalo.', loaded: 'Laberinto cargado.',
+            tryExample: 'Probar este ejemplo', exampleLoaded: 'Ejemplo cargado. Ejecútalo y luego cámbialo.', hideIdea: 'Entendido', endTitleFix: '¡Arreglado!', endTitleDone: '¡Completado!',
+            endTitleRight: '¡Acertaste!', endTitleMine: '¡Tu laberinto resuelto!', endFixText: 'Lo conseguiste con {n} bloques.',
         },
         en: {
             title: 'Program the robot', sub: 'Give the robot orders with blocks so it reaches the goal. The idea first, then the challenges.',
@@ -81,6 +108,31 @@
             loadError: 'The levels could not be loaded. Reload the page.',
             ach_ro_first: 'First level done', ach_ro_stars3: 'Three stars', ach_ro_repeat: 'Loop master', ach_ro_if: 'Colour detective', ach_ro_fn: 'Function maker', ach_ro_endless5: 'Five endless challenges',
             debugOpen: 'The "Fix the program" mode is coming later.',
+            levelsBtn: 'Levels', levelOf: 'Level {n} of {m}', prevLevel: 'Previous level', nextLevel: 'Next level', drawerTitle: 'Choose age and mode', drawerClose: 'Close', modePredict: 'Predict',
+            modeFix: 'Fix', modeComplete: 'Complete', modeCreate: 'Create', task_predict: 'Look at the program. Which tile does the robot stop on? Tap the tile and press "Check".',
+            task_fix: 'This program has a bug. Run it, see where the robot goes wrong and fix it.', task_complete: 'This program is missing blocks. Add them so the robot reaches the goal.',
+            task_create: 'Draw your maze: pick a tool and tap the tiles.', task_mine: 'This is your maze. Now program it.', check: 'Check', pickCell: 'First tap the tile where you think the robot stops.',
+            pickedCell: 'Chosen tile: column {c}, row {r}.', cellLabel: 'Tile column {c}, row {r}', p_right: 'Right! The robot stops on that tile.',
+            p_wrong: 'Not that one. The robot stops at column {c}, row {r}. Read the step trace to see why.', p_crash: ' It hits a wall first.', nextTask: 'Another program', preparing: 'Getting ready…',
+            noTask: 'Could not prepare another one. Try another age or mode.', robotBtn: 'Robot. Tap it to run the program', robotBtnReplay: 'Robot. Tap it to replay', undo: 'Undo', codeView: 'See as code',
+            codeLabel: 'Program as code, read only', hint_look: 'Look at the map: how many tiles are there to the goal and which way does the robot face?',
+            hint_fix: 'There is a bug. Run the program and see at which step the robot does something odd.', idea_look: 'Start with the first step: which way does the robot face and which way must it go?',
+            idea_repeat: 'Notice that a part repeats. A Repeat or While block writes it only once.', idea_if: 'The robot has to decide by what it sees. Try an "If..." block.',
+            idea_fn: 'A group of steps repeats exactly. Keep it in the function and call it.', idea_stars: 'You reached the goal but stars are missing. Change the path to pass through all of them.',
+            idea_wall: 'The robot crashed. Look at the marked step: do you need to turn before moving?', idea_turn: 'Check each turn: left or right from where the robot faces at that moment?',
+            b_ifw: 'If there is a wall ahead', b_while_f: 'While the way is clear', b_while_n: 'Until the goal', where_while: 'inside While', hw_while: 'inside While',
+            tr_while_yes: 'Step {n}: {cond} Yes, so it repeats what is inside.', tr_while_no: 'Step {n}: {cond} No, so it goes on.', cw_f: 'Is the way clear?', cw_n: 'Not on the goal yet?',
+            tr_if_w_yes: 'Step {n}: a wall ahead? Yes, so it does the "then" part.', tr_if_w_no: 'Step {n}: a wall ahead? No, so it does the "else" part.', code_fwd: 'forward()', code_left: 'turn_left()',
+            code_right: 'turn_right()', code_call: 'f()', code_def: 'def f():', code_repeat: 'repeat {n} times:', code_else: 'else:', code_pass: 'pass', code_if_r: 'if on_red:', code_if_b: 'if on_blue:',
+            code_if_y: 'if on_yellow:', code_if_w: 'if wall_ahead:', code_while_f: 'while path_clear:', code_while_n: 'until on_goal:', toolLabel: 'Tool', tool_start: 'Robot', tool_goal: 'Goal',
+            tool_wall: 'Wall', tool_floor: 'Floor', tool_star: 'Star', tool_r: 'Red', tool_b: 'Blue', tool_y: 'Yellow', tile_floor: 'floor', tile_wall: 'wall', tile_goal: 'goal', tile_star: 'star',
+            tile_start: 'robot', tile_r: 'red tile', tile_b: 'blue tile', tile_y: 'yellow tile', editCell: 'Tile column {c}, row {r}: {what}', sizeLabel: 'Size', sizeOpt: '{n} by {n}', tryMaze: 'Try my maze',
+            share: 'Share', loadCode: 'Load code', clearAll: 'Clear all', codeFieldLabel: 'Maze code', copyLink: 'Copy link', copied: 'Link copied.', editMaze: 'Edit my maze',
+            shareHelp: 'Send this code or link to someone so they can play your maze.', e_start: 'The robot is missing.', e_goal: 'The goal is missing.',
+            e_unsolvable: 'In this maze the robot cannot reach the goal or all the stars. Open a path.', e_hard: 'It is too hard for this age. Make it simpler.', e_code: 'That code is not valid.',
+            e_size: 'That size is not valid.', e_shape: 'That maze is not valid.', mazeOk: 'It can be solved with {n} blocks. Now program it.', loaded: 'Maze loaded.', tryExample: 'Try this example',
+            exampleLoaded: 'Example loaded. Run it and then change it.', hideIdea: 'Got it', endTitleFix: 'Fixed!', endTitleDone: 'Completed!', endTitleRight: 'Right!', endTitleMine: 'Your maze solved!',
+            endFixText: 'You did it with {n} blocks.',
         },
         eu: {
             title: 'Programatu robota', sub: 'Eman aginduak robotari blokeekin, helburura irits dadin. Lehenengo ideia, gero erronkak.',
@@ -117,6 +169,37 @@
             loadError: 'Ezin izan dira mailak kargatu. Kargatu berriro orria.',
             ach_ro_first: 'Lehen maila gaindituta', ach_ro_stars3: 'Hiru izar', ach_ro_repeat: 'Begizten maisua', ach_ro_if: 'Koloreen detektibea', ach_ro_fn: 'Funtzioen egilea', ach_ro_endless5: 'Bost erronka amaigabe',
             debugOpen: '«Konpondu programa» modua geroago iritsiko da.',
+            levelsBtn: 'Mailak', levelOf: '{n}. maila, {m}tik', prevLevel: 'Aurreko maila', nextLevel: 'Hurrengo maila', drawerTitle: 'Aukeratu adina eta modua', drawerClose: 'Itxi', modePredict: 'Asmatu',
+            modeFix: 'Konpondu', modeComplete: 'Osatu', modeCreate: 'Sortu', task_predict: 'Begiratu programari. Zein laukitan gelditzen da robota amaitzean? Sakatu laukia eta sakatu «Egiaztatu».',
+            task_fix: 'Programa honek akats bat du. Exekutatu, ikusi non huts egiten duen robotak eta konpondu.',
+            task_complete: 'Programa honi blokeak falta zaizkio. Gehitu itzazu robota helburura irits dadin.', task_create: 'Marraztu zure labirintoa: aukeratu tresna bat eta sakatu laukiak.',
+            task_mine: 'Hau zure labirintoa da. Orain programatu.', check: 'Egiaztatu', pickCell: 'Sakatu lehenengo robota non gelditzen dela uste duzun laukia.',
+            pickedCell: 'Aukeratutako laukia: {c}. zutabea, {r}. errenkada.', cellLabel: '{c}. zutabea, {r}. errenkadako laukia', p_right: 'Asmatu duzu! Robota lauki horretan gelditzen da.',
+            p_wrong: 'Ez zen hori. Robota {c}. zutabean, {r}. errenkadan gelditzen da. Begiratu urratsen arrastoa zergatia ikusteko.', p_crash: ' Aurretik horma jotzen du.', nextTask: 'Beste programa bat',
+            preparing: 'Prestatzen…', noTask: 'Ezin izan da beste bat prestatu. Probatu beste adin edo modu bat.', robotBtn: 'Robota. Sakatu programa exekutatzeko',
+            robotBtnReplay: 'Robota. Sakatu berriro egiteko', undo: 'Desegin', codeView: 'Ikusi kode gisa', codeLabel: 'Programa kode gisa, irakurtzeko soilik',
+            hint_look: 'Begiratu mapari: zenbat lauki daude helburura arte eta nora begiratzen du robotak?',
+            hint_fix: 'Akats bat dago. Exekutatu programa eta ikusi zein urratsetan egiten duen robotak zerbait arraroa.',
+            idea_look: 'Hasi lehen urratsarekin: nora begiratzen du robotak eta nora joan behar du?',
+            idea_repeat: 'Ohartu: zati bat errepikatzen da. Errepikatu edo «Bitartean» blokeak behin bakarrik idazten du.',
+            idea_if: 'Robotak ikusten duenaren arabera erabaki behar du. Probatu «Baldin…» bloke bat.', idea_fn: 'Urrats-multzo bat berdin errepikatzen da. Gorde funtzioan eta deitu.',
+            idea_stars: 'Helburura iritsi zara, baina izarrak falta dira. Aldatu bidea guztietatik pasatzeko.',
+            idea_wall: 'Robotak talka egin du. Begiratu markatutako urratsari: biratu behar da aurrera egin aurretik?',
+            idea_turn: 'Berrikusi bira bakoitza: ezkerrera edo eskuinera, robotak une horretan begiratzen duenetik?', b_ifw: 'Horma bat badago aurrean', b_while_f: 'Bidea libre dagoen bitartean',
+            b_while_n: 'Helburura iritsi arte', where_while: 'Bitartean blokearen barruan', hw_while: 'Bitartean blokearen barruan', tr_while_yes: '{n}. urratsa: {cond} Bai, barrukoa errepikatzen du.',
+            tr_while_no: '{n}. urratsa: {cond} Ez, aurrera jarraitzen du.', cw_f: 'Bidea libre dago?', cw_n: 'Oraindik ez dago helburuan?',
+            tr_if_w_yes: '{n}. urratsa: horma bat aurrean? Bai, «orduan» egiten du.', tr_if_w_no: '{n}. urratsa: horma bat aurrean? Ez, «bestela» egiten du.', code_fwd: 'aurrera()',
+            code_left: 'biratu_ezkerrera()', code_right: 'biratu_eskuinera()', code_call: 'f()', code_def: 'def f():', code_repeat: 'errepikatu {n} aldiz:', code_else: 'bestela:', code_pass: 'ezer_ez',
+            code_if_r: 'baldin gorrian:', code_if_b: 'baldin urdinean:', code_if_y: 'baldin horian:', code_if_w: 'baldin horma_aurrean:', code_while_f: 'bitartean bide_librea:', code_while_n: 'helburura_arte:',
+            toolLabel: 'Tresna', tool_start: 'Robota', tool_goal: 'Helburua', tool_wall: 'Horma', tool_floor: 'Zorua', tool_star: 'Izarra', tool_r: 'Gorria', tool_b: 'Urdina', tool_y: 'Horia',
+            tile_floor: 'zorua', tile_wall: 'horma', tile_goal: 'helburua', tile_star: 'izarra', tile_start: 'robota', tile_r: 'lauki gorria', tile_b: 'lauki urdina', tile_y: 'lauki horia',
+            editCell: '{c}. zutabea, {r}. errenkadako laukia: {what}', sizeLabel: 'Tamaina', sizeOpt: '{n} x {n}', tryMaze: 'Probatu nire labirintoa', share: 'Partekatu', loadCode: 'Kargatu kodea',
+            clearAll: 'Garbitu dena', codeFieldLabel: 'Labirintoaren kodea', copyLink: 'Kopiatu esteka', copied: 'Esteka kopiatu da.', editMaze: 'Editatu nire labirintoa',
+            shareHelp: 'Bidali kode edo esteka hau beste pertsona bati zure labirintoan jolas dezan.', e_start: 'Robota falta da.', e_goal: 'Helburua falta da.',
+            e_unsolvable: 'Labirinto honetan robotak ezin du helburura edo izar guztietara iritsi. Ireki bide bat.', e_hard: 'Zailegia da adin honetarako. Egin errazagoa.', e_code: 'Kode hori ez da baliozkoa.',
+            e_size: 'Tamaina hori ez da baliozkoa.', e_shape: 'Labirinto hori ez da baliozkoa.', mazeOk: '{n} blokerekin ebatz daiteke. Orain programatu.', loaded: 'Labirintoa kargatu da.',
+            tryExample: 'Probatu adibide hau', exampleLoaded: 'Adibidea kargatu da. Exekutatu eta gero aldatu.', hideIdea: 'Ulertu dut', endTitleFix: 'Konponduta!', endTitleDone: 'Osatuta!',
+            endTitleRight: 'Asmatu duzu!', endTitleMine: 'Zure labirintoa ebatzita!', endFixText: '{n} blokerekin lortu duzu.',
         },
     };
 
@@ -134,6 +217,10 @@
                 ex1: 'Repetir 3 veces (repetir 3 veces avanzar, girar): tres lados de un cuadrado de lado 3.', ex2: 'Cambia el número de dentro para hacer lados más largos o más cortos.' },
             fn: { title: 'Funciones: una orden con nombre', body: 'Una función es un grupo de bloques guardado aparte. Se escribe una vez en el cuadro de la función y se usa con «Llamar a la función» tantas veces como quieras. Si cambias la función, cambian todas las llamadas.',
                 ex1: 'Función: avanzar, avanzar, girar. Llamarla tres veces recorre tres lados de un cuadrado.', ex2: 'Entre llamada y llamada puedes poner otros bloques, como girar a la izquierda.' },
+            while: { title: 'Mientras: repetir hasta que algo cambie', body: 'A veces no sabes cuántas veces repetir. El bloque «Mientras el camino esté libre» repite lo de dentro hasta que el robot tenga un muro delante. «Hasta llegar a la meta» repite hasta que el robot pise la meta. Así un solo bloque sirve para pasillos de cualquier largo.',
+                ex1: 'Mientras el camino esté libre, avanzar: el robot recorre el pasillo entero.', ex2: 'Hasta llegar a la meta, avanzar: se para justo en la meta, aunque haya más suelo detrás.' },
+            sense: { title: 'Mirar antes de decidir', body: 'El bloque «Si hay un muro delante» deja que el robot mire y decida solo. Dentro de un bucle sirve para dar la vuelta en cada esquina sin contar las casillas: avanza y, si hay muro delante, gira.',
+                ex1: 'Repetir: avanzar, y si hay un muro delante girar a la derecha. El robot sigue el pasillo.', ex2: 'Con «si no» haces otra cosa cuando el camino sigue libre: avanzar.' },
         },
         en: {
             seq: { title: 'Giving orders in order', body: 'A program is a list of orders. The robot does one order after another, from top to bottom, without skipping any. Count the steps carefully: forward moves one tile and turning only changes where it faces.',
@@ -148,6 +235,10 @@
                 ex1: 'Repeat 3 times (repeat 3 times forward, turn): three sides of a square of side 3.', ex2: 'Change the inner number to make longer or shorter sides.' },
             fn: { title: 'Functions: an order with a name', body: 'A function is a group of blocks kept apart. You write it once in the function box and use it with "Call the function" as many times as you want. If you change the function, every call changes.',
                 ex1: 'Function: forward, forward, turn. Calling it three times walks three sides of a square.', ex2: 'Between calls you can put other blocks, like turn left.' },
+            while: { title: 'While: repeat until something changes', body: 'Sometimes you do not know how many times to repeat. "While the way is clear" repeats what is inside until the robot has a wall ahead. "Until the goal" repeats until the robot steps on the goal. One block works for corridors of any length.',
+                ex1: 'While the way is clear, go forward: the robot walks the whole corridor.', ex2: 'Until the goal, go forward: it stops right on the goal even if there is more floor behind.' },
+            sense: { title: 'Look before deciding', body: 'The "If there is a wall ahead" block lets the robot look and decide by itself. Inside a loop it turns every corner without counting tiles: go forward and, if there is a wall ahead, turn.',
+                ex1: 'Repeat: forward, and if there is a wall ahead turn right. The robot follows the corridor.', ex2: 'With "else" you do something different while the way is clear: go forward.' },
         },
         eu: {
             seq: { title: 'Aginduak ordenan ematen', body: 'Programa agindu-zerrenda bat da. Robotak agindu bat egiten du bestearen ondoren, goitik behera, bat ere saltatu gabe. Kontatu urratsak kontuz: aurrera egiteak lauki bat mugitzen du eta biratzeak norantza aldatzen du bakarrik.',
@@ -162,6 +253,10 @@
                 ex1: '3 aldiz errepikatu (3 aldiz errepikatu aurrera, biratu): 3 neurriko karratu baten hiru alde.', ex2: 'Aldatu barruko zenbakia alde luzeagoak edo laburragoak egiteko.' },
             fn: { title: 'Funtzioak: izena duen agindua', body: 'Funtzioa bereizita gordetako bloke-multzo bat da. Behin idazten da funtzioaren koadroan eta «Funtzioari deitu» blokearekin nahi adina aldiz erabiltzen da. Funtzioa aldatzen baduzu, deitze guztiak aldatzen dira.',
                 ex1: 'Funtzioa: aurrera, aurrera, biratu. Hiru aldiz deituta, karratu baten hiru alde egiten dira.', ex2: 'Deien artean beste bloke batzuk jar ditzakezu, adibidez ezkerrera biratu.' },
+            while: { title: 'Bitartean: aldatu arte errepikatu', body: 'Batzuetan ez dakizu zenbat aldiz errepikatu. «Bidea libre dagoen bitartean» blokeak barrukoa errepikatzen du robotak horma bat aurrean izan arte. «Helburura iritsi arte» blokeak robota helburuan egon arte errepikatzen du. Bloke bakar batek edozein luzeratako pasabideetarako balio du.',
+                ex1: 'Bidea libre dagoen bitartean, aurrera: robotak pasabide osoa egiten du.', ex2: 'Helburura iritsi arte, aurrera: helburuan bertan gelditzen da, atzean zoru gehiago egon arren.' },
+            sense: { title: 'Begiratu erabaki aurretik', body: '«Horma bat badago aurrean» blokeak robotari begiratzen eta bere kabuz erabakitzen uzten dio. Begizta baten barruan izkina guztietan biratzeko balio du laukiak kontatu gabe: aurrera egin eta, horma badago aurrean, biratu.',
+                ex1: 'Errepikatu: aurrera, eta horma badago aurrean, eskuinera biratu. Robotak pasabidea jarraitzen du.', ex2: '«Bestela» erabiliz beste zerbait egiten duzu bidea libre dagoenean: aurrera.' },
         },
     };
 
@@ -186,7 +281,8 @@
     /** Name of a block as shown on the button (the picture is added by the page). */
     function blockName(l, b) {
         if (b.t === 'repeat') return t(l, 'b_repeat', { n: b.n });
-        if (b.t === 'if') return t(l, 'b_if', { color: t(l, 'c_' + b.c) });
+        if (b.t === 'if') return b.c === 'w' ? t(l, 'b_ifw') : t(l, 'b_if', { color: t(l, 'c_' + b.c) });
+        if (b.t === 'while') return t(l, 'b_while_' + b.c);
         return t(l, 'b_' + ({ fwd: 'fwd', left: 'left', right: 'right', call: 'call' })[b.t]);
     }
 
@@ -195,9 +291,15 @@
         const v = { n: ev.step, c: ev.x + 1, r: ev.y + 1, dir: t(l, 'dir_' + ev.d) };
         if (!ev.ok) return t(l, ev.reason === 'edge' ? 'tr_edge' : ev.reason === 'depth' ? 'tr_depth' : 'tr_wall', v);
         if (ev.t === 'repeat') return t(l, 'tr_repeat', Object.assign(v, { k: block ? block.n : '' }));
+        if (ev.t === 'while') return t(l, ev.cond ? 'tr_while_yes' : 'tr_while_no', Object.assign(v, { cond: block ? t(l, 'cw_' + block.c) : '' }));
+        if (ev.t === 'if' && block && block.c === 'w') return t(l, ev.cond ? 'tr_if_w_yes' : 'tr_if_w_no', v);
         if (ev.t === 'if') return t(l, ev.cond ? 'tr_if_yes' : 'tr_if_no', Object.assign(v, { color: block ? t(l, 'c_' + block.c) : '' }));
         return t(l, 'tr_' + ev.t, v) + (ev.star ? t(l, 'tr_star') : '');
     }
 
-    return { UI, LESSONS, LANGS, lang, fmt, t, lesson, describe, blockName, traceLine };
+    const CODE_KEYS = ['fwd', 'left', 'right', 'call', 'def', 'repeat', 'else', 'pass', 'if_r', 'if_b', 'if_y', 'if_w', 'while_f', 'while_n'];
+    /** Keyword table for RobotEngine.toCode in a language. */
+    function codeWords(l) { const w = {}; for (const k of CODE_KEYS) w[k] = t(l, 'code_' + k); return w; }
+
+    return { UI, LESSONS, LANGS, lang, fmt, t, lesson, describe, blockName, traceLine, codeWords };
 }));
