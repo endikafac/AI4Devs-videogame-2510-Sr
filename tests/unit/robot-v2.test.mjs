@@ -259,6 +259,9 @@ test('UC-GH-310 should_prove_a_drawn_maze_can_be_solved', () => {
   const walled = E.checkCustom('b56:>#G');
   assert.deepEqual(walled, { ok: false, error: 'unsolvable' });
   assert.equal(E.checkCustom('b56:>').error, 'size');
+  assert.equal(E.checkCustom('b56:>....G/#####.'.replace('/#####.', '')).error, 'size');   // wider than the band grid
+  assert.equal(E.checkCustom('b56:>..../.####/.####/.####/....G').error, 'hard');   // open path, too many blocks for age 5-6
+  assert.equal(E.checkCustom('b56:>.###/#..##/##..#/###../####G').error, 'hard');
   assert.equal(E.checkCustom('nope').error, 'code');
   // needs more blocks than the band allows
   assert.equal(E.checkCustom('b56:>#G/.#./.#.').error, 'unsolvable');   // goal cut off from the robot
