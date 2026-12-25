@@ -462,6 +462,8 @@ test('U-GE-DRAW: every picture type is valid SVG text, described or hidden, with
   assert.ok(D.svg({ t: 'fold', n: 4, rect: { x0: 0, y0: 0, x1: 4, y1: 4 }, crease: { axis: 'V', side: 'R' }, holes: [] }, {}).includes('stroke-dasharray="5 3"'), 'creases are dashed');
   assert.ok(D.svg({ t: 'net', cells: [[0, 0, 0], [1, 0, 0]], labels: [6, 3], dup: [] }, {}).includes('>6<'));
   assert.ok(D.svg({ t: 'iso', cells: [[0, 0, 0]], hi: [0] }, {}).includes('#dc2626'));
+  assert.ok(D.svg({ t: 'flat', cells: [[0, 0, 0], [1, 0, 0]], hi: [1] }, {}).includes('#dc2626'), 'flat figures outline their cells too');
+  assert.ok(!D.svg({ t: 'flat', cells: [[0, 0, 0]] }, {}).includes('#dc2626'));
   assert.ok(D.svg({ t: 'flat', cells: [[0, 0, 0]] }, { color: '#112233', mark: 'dot' }).includes('circle'));
 });
 

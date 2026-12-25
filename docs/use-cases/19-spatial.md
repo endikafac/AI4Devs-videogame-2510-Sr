@@ -38,7 +38,7 @@ Spatial tasks are inherently visual: the game says so and keeps the written desc
 
 ## UC-GH-210 Learn the idea first
 - **Actor:** a child or teenager (guest or profile), on a phone.
-- **Main:** the first time a skill is used, a note above the exercise gives its idea in two or three sentences and why it helps; "See worked examples" opens three solved examples (figure, options with the right one marked, the turns or steps that lead to it) and returns to the same exercise. The exercise is playable at once.
+- **Main:** the first time a skill is used, a short note above the exercise names the skill and says why it helps; "See worked examples" opens the idea in two or three sentences and three solved examples (figure, options with the right one marked, the turns or steps that lead to it) and returns to the same exercise. The exercise is playable at once.
 - **Alt:** "Got it" closes the note for good; the "See the idea" button reopens the lesson at any time; lesson examples never come back as questions.
 - **Err:** data or the shared renderer failing to load shows a message instead of an empty screen.
 - **Acceptance:** lesson visible before any question; three examples, each with its answer and its turns; skipped on the second visit.

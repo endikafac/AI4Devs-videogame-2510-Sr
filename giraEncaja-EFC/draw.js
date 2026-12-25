@@ -86,7 +86,7 @@
     function svg(pic, opts) {
         const o = Object.assign({}, opts || {});
         switch (pic.t) {
-            case 'flat': return Iso.flatSvg(pic.cells, { color: o.color, mark: o.mark, cls: o.cls || 'ge-fig', label: o.label, hi: o.hi });
+            case 'flat': return Iso.flatSvg(pic.cells, { color: o.color, mark: o.mark, cls: o.cls || 'ge-fig', label: o.label, hi: o.hi || pic.hi });
             case 'iso': return Iso.isoSvg(pic.cells, { color: o.color, mark: o.mark, cls: o.cls || 'ge-fig', label: o.label, hi: o.hi || pic.hi });
             case 'board': return board(pic, o);
             case 'holes': return holes(pic, o);
