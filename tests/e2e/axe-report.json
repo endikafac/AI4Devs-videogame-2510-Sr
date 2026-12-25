@@ -1,11 +1,12 @@
 {
-  "generatedAt": "2026-12-14T21:36:14.886Z",
+  "generatedAt": "2026-12-25T10:56:51.327Z",
   "tags": [
     "wcag2a",
     "wcag2aa",
     "wcag22aa"
   ],
   "pagesScanned": [
+    "ahorcado-EFC/index.html",
     "arkanoid-CSM/index.html",
     "calcPath-EFC/index.html",
     "clock-EFC/index.html",
@@ -15,15 +16,19 @@
     "euskera-EFC/index.html",
     "fractions-EFC/index.html",
     "geoQuiz-EFC/index.html",
+    "giraEncaja-EFC/index.html",
     "index.html",
     "mapas-EFC/index.html",
     "mathMaster-EFC/index.html",
     "memory-EFC/index.html",
+    "monedas-EFC/index.html",
     "nonogram-EFC/index.html",
+    "ordenaFrase-EFC/index.html",
     "ortografia-EFC/index.html",
     "platform/privacy.html",
     "readingCoach-EFC/index.html",
     "repaso-EFC/index.html",
+    "robot-EFC/index.html",
     "snake-EHS/index.html",
     "sudokuKids-EFC/index.html",
     "tablaPeriodica-EFC/index.html",

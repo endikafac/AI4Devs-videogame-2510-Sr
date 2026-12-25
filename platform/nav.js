@@ -11,6 +11,8 @@
     'use strict';
     var doc = document, win = window;
     if (win.__ghNav) return; win.__ghNav = true;
+    // Theme before first paint: light unless the person chose dark (platform.css has light as the default, so only dark needs the attribute early).
+    try { if (localStorage.getItem('games_hub_theme') === 'dark') doc.documentElement.setAttribute('data-theme', 'dark'); } catch (e) { /* storage blocked */ }
 
     var LABEL = { es: 'Cargando', en: 'Loading', eu: 'Kargatzen', gl: 'Cargando', ca: 'Carregant', fr: 'Chargement' };
     function lang() {
@@ -21,7 +23,7 @@
     }
 
     var css = '#gh-nav{position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;' +
-        'background:radial-gradient(circle at 50% 40%,#1e293b,#0b1220);color:#e2e8f0;font:600 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;' +
+        'background:radial-gradient(circle at 50% 40%,#ffffff,#e6eaf6);color:#334155;font:600 15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;' +
         'opacity:1;transition:opacity .18s ease;touch-action:none;-webkit-user-select:none;user-select:none}' +
         '#gh-nav[hidden]{display:none}' +
         '#gh-nav.gh-soft{background:rgba(11,18,32,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}' +

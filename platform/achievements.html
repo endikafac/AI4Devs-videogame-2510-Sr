@@ -33,7 +33,7 @@
             transition: transform 0.15s;
         }
         .ach-card.unlocked { border-color: var(--rarity-color, var(--border-color)); }
-        .ach-card.locked { opacity: 0.45; filter: grayscale(0.6); }
+        .ach-card.locked { background: var(--bg-raised); filter: grayscale(0.5); }
         .ach-card:hover { transform: translateY(-2px); }
         .ach-icon { font-size: 2rem; flex-shrink: 0; }
         .ach-info { flex: 1; }
@@ -42,7 +42,7 @@
         .ach-rarity {
             display: inline-block; font-size: 0.68rem; font-weight: 700;
             padding: 2px 6px; border-radius: 4px; margin-top: 6px;
-            color: var(--rarity-color, #fff); border: 1px solid currentColor;
+            color: color-mix(in srgb, var(--rarity-color, #4f46e5) 50%, #000); border: 1px solid currentColor;
         }
         .ach-progress { font-size: 0.75rem; color: var(--hub-brand-color); margin-top: 4px; font-weight: 600; }
     </style>

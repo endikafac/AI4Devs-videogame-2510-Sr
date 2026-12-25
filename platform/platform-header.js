@@ -471,12 +471,12 @@ const PlatformHeader = {
     // ─── Theme & contrast ────────────────────────────────────────────────────
 
     _applyTheme() {
-        const saved = localStorage.getItem('games_hub_theme') || 'dark';
+        const saved = localStorage.getItem('games_hub_theme') || 'light';
         document.documentElement.setAttribute('data-theme', saved);
     },
 
     _toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next    = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem('games_hub_theme', next);

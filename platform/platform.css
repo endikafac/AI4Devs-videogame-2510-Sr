@@ -15,18 +15,19 @@
     --hub-success:       #10b981;
     --hub-danger:        #ef4444;
 
-    /* Dark theme (default) */
-    --bg-page:       #0f172a;
-    --bg-surface:    #1e293b;
-    --bg-raised:     #334155;
-    --bg-overlay:    rgba(0, 0, 0, 0.7);
-    --text-primary:  #f8fafc;
-    --text-secondary:#a8b8cc;
-    --text-muted:    #a3b1c6;
-    --border-color:  #334155;
-    --shadow-sm:     0 2px 4px rgba(0,0,0,.3);
-    --shadow-md:     0 4px 12px rgba(0,0,0,.4);
-    --shadow-lg:     0 8px 24px rgba(0,0,0,.5);
+    /* Light theme (default since 2026-12-25; dark is chosen with the toggle and saved in games_hub_theme) */
+    --bg-page:       #f4f6fb;
+    --bg-surface:    #ffffff;
+    --bg-raised:     #eaeef7;
+    --bg-overlay:    rgba(15, 23, 42, 0.55);
+    --text-primary:  #0f172a;
+    --text-secondary:#475569;
+    --text-muted:    #566377;
+    --border-color:  #dbe1ee;
+    --hub-brand-light: #4f46e5;
+    --shadow-sm:     0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
+    --shadow-md:     0 6px 16px rgba(15,23,42,.10);
+    --shadow-lg:     0 14px 32px rgba(15,23,42,.14);
 
     /* Typography */
     --font-display: 'Orbitron', 'Segoe UI', sans-serif;
@@ -47,19 +48,20 @@
     --header-height: 56px;
 }
 
-/* Light theme override */
-[data-theme="light"] {
-    --bg-page:       #f8fafc;
-    --bg-surface:    #ffffff;
-    --bg-raised:     #f1f5f9;
-    --text-primary:  #1e293b;
-    --text-secondary:#475569;
-    --text-muted:    #566377;
-    --border-color:  #e2e8f0;
-    --hub-brand-light: #4f46e5;
-    --shadow-sm:     0 2px 4px rgba(0,0,0,.08);
-    --shadow-md:     0 4px 12px rgba(0,0,0,.12);
-    --shadow-lg:     0 8px 24px rgba(0,0,0,.16);
+/* Dark theme (opt in) */
+[data-theme="dark"] {
+    --bg-page:       #0f172a;
+    --bg-surface:    #1e293b;
+    --bg-raised:     #334155;
+    --bg-overlay:    rgba(0, 0, 0, 0.7);
+    --text-primary:  #f8fafc;
+    --text-secondary:#a8b8cc;
+    --text-muted:    #a3b1c6;
+    --border-color:  #334155;
+    --hub-brand-light: #818cf8;
+    --shadow-sm:     0 2px 4px rgba(0,0,0,.3);
+    --shadow-md:     0 4px 12px rgba(0,0,0,.4);
+    --shadow-lg:     0 8px 24px rgba(0,0,0,.5);
 }
 
 /* High-contrast override (WCAG AAA) */

@@ -40,7 +40,7 @@ async function renderAchievements(unlockedIds) {
                     <div class="ach-info">
                         <div class="ach-name">${Dom.esc(localized.name)}</div>
                         <div class="ach-desc">${Dom.esc(localized.desc)}</div>
-                        <div class="ach-rarity" style="color:${Dom.esc(rarityColor)};border-color:${Dom.esc(rarityColor)}">${Dom.esc(rarityName)}</div>
+                        <div class="ach-rarity">${Dom.esc(rarityName)}</div>
                         ${unlocked ? `<div class="ach-progress">✓ ${lang === 'en' ? 'Unlocked' : lang === 'eu' ? 'Desblokeatuta' : 'Desbloqueado'}</div>` : ''}
                     </div>
                 </div>`;
