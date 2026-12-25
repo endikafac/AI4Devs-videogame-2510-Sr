@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.37.0';
+const CACHE_VERSION = 'v1.38.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -62,6 +62,8 @@ const PRECACHE_ASSETS = [
     '/giraEncaja-EFC/styles.css',
     '/giraEncaja-EFC/data.js',
     '/giraEncaja-EFC/engine.js',
+    '/giraEncaja-EFC/skills.js',
+    '/giraEncaja-EFC/draw.js',
     '/giraEncaja-EFC/i18n.js',
     '/giraEncaja-EFC/game.js',
     '/calculoMental-EFC/index.html',
