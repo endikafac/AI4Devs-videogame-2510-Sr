@@ -20,6 +20,7 @@ Every feature has its use cases written down here (actor, preconditions, main fl
 | [17-reading-comfort.md](17-reading-comfort.md) | Reading comfort (presentation support, syllables, read-aloud) | UC-GH-330 .. 344 |
 | [18-programming.md](18-programming.md) | Programa al robot (blocks, loops, colour tests, functions) | UC-GH-290 .. 304 |
 | [19-spatial.md](19-spatial.md) | Gira y encaja (mental rotation, isometric figures) | UC-GH-210 .. 219 |
+| [23-calculation.md](23-calculation.md) | Cálculo mental (strategies, estimation, number line, two players) | UC-GH-250 .. 263 |
 | [21-learning-record.md](21-learning-record.md) | Attempt log, mastery, non-repeating practice, history screen (Postgres phase, **not active in production**) | UC-GH-370 .. 383 |
 
 ## How the tests map

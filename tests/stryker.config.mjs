@@ -27,6 +27,7 @@ export default {
     'monedas-EFC/engine.js',
     'robot-EFC/engine.js',
     'giraEncaja-EFC/engine.js',
+    'calculoMental-EFC/engine.js',
     'platform/kit/iso.js',
     'platform/kit/{mastery,pool}.js',
     'platform/kit/{dom,actions}.js',

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cálculo mental">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Cálculo mental: aprende trucos para calcular de cabeza (amigos del 10, dobles, compensación, estimar), primero la idea y luego práctica sin fin.">
+    <title>Cálculo mental | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="cm-main">
+
+    <section id="cm-home" class="cm-screen" aria-labelledby="cm-h1">
+        <h1 class="cm-title" id="cm-h1">Cálculo mental</h1>
+        <p class="cm-sub" id="cm-sub"></p>
+        <div class="cm-row" id="cm-bands" role="group"></div>
+        <div class="cm-row" id="cm-modes" role="group"></div>
+        <div class="cm-row" id="cm-topics" role="group"></div>
+        <div class="cm-endbtns cm-left"><button class="cm-btn" id="cm-play" type="button"></button></div>
+        <p class="cm-note" id="cm-help"></p>
+        <p class="cm-note" id="cm-keys"></p>
+        <p class="cm-note" id="cm-note"></p>
+        <p class="cm-note" id="cm-basque" hidden></p>
+    </section>
+
+    <section id="cm-lesson" class="cm-screen" hidden aria-labelledby="cm-lesson-h">
+        <button class="cm-quit" id="cm-lesson-back" type="button"></button>
+        <h2 class="cm-h2" id="cm-lesson-h" tabindex="-1"></h2>
+        <p class="cm-rule" id="cm-lesson-body"></p>
+        <h3 class="cm-h3" id="cm-lesson-ex-h"></h3>
+        <ul class="cm-examples" id="cm-lesson-ex"></ul>
+        <div class="cm-endbtns">
+            <button class="cm-btn" id="cm-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="cm-play-screen" class="cm-screen" hidden aria-label="Cálculo mental">
+        <div class="cm-top">
+            <button class="cm-quit" id="cm-quit" type="button"></button>
+            <div class="cm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="cm-barfill"></i></div>
+            <span class="cm-count" id="cm-count"></span>
+        </div>
+        <div class="cm-tools" id="cm-tools">
+            <span class="cm-streak" id="cm-streak" aria-live="polite"></span>
+            <span class="cm-level" id="cm-level"></span>
+            <button class="cm-tool" id="cm-hint" type="button"></button>
+            <button class="cm-tool" id="cm-rule" type="button"></button>
+            <button class="cm-tool" id="cm-finish" type="button" hidden></button>
+        </div>
+        <p class="cm-turn" id="cm-turn" hidden></p>
+        <p class="cm-helpbox" id="cm-helpbox" role="status" hidden></p>
+        <div class="cm-card" id="cm-card"></div>
+        <p class="sr-only" id="cm-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="cm-end" class="cm-screen" hidden aria-labelledby="cm-endtitle">
+        <div class="cm-endbox">
+            <div class="cm-trophy" id="cm-trophy" aria-hidden="true"></div>
+            <div class="cm-stars" id="cm-stars" aria-hidden="true"></div>
+            <h2 id="cm-endtitle" tabindex="-1"></h2>
+            <p id="cm-endtext"></p>
+            <p class="cm-note" id="cm-endnote" hidden></p>
+            <ul class="cm-endlist" id="cm-endlist"></ul>
+            <div class="cm-endbtns">
+                <button class="cm-btn" id="cm-again" type="button"></button>
+                <button class="cm-btn ghost" id="cm-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>
