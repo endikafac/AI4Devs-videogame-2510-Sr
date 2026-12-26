@@ -683,3 +683,8 @@ html[data-reading-comfort="on"][data-rc-tint] body { background-color: var(--bg-
 
 html[data-rc-syllables="on"] .rc-syl:not(:last-child)::after { content: "\00b7"; content: "\00b7" / ""; opacity: .65; padding-inline: .04em; }
 html[data-rc-syllables="on"] .rc-syl:nth-child(even) { text-decoration: underline; text-decoration-color: var(--hub-brand-color, currentColor); text-underline-offset: .18em; }
+
+/* Review 2026-12-26: the sign-in button text did not reach AA contrast on the dark header; touch target at 44px. */
+[data-theme="dark"] .platform-signin-btn { color: #c7d2fe; border-color: #a5b4fc; }
+[data-theme="dark"] .platform-signin-btn:hover { background: var(--hub-brand-color); color: #fff; }
+.platform-signin-btn { min-height: 44px; min-width: 44px; }

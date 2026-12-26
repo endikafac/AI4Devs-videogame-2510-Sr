@@ -183,6 +183,7 @@ const PlatformProgress = (function () {
         sudoku: ['Sudoku infantil', 'Kids sudoku', 'Haur sudokua', 'Sudoku infantil', 'Sudoku infantil', 'Sudoku enfants'],
         nonogram: ['Nonogramas', 'Nonograms', 'Nonogramak', 'Nonogramas', 'Nonogrames', 'Nonogrammes'],
         snake: ['Snake', 'Snake', 'Snake', 'Snake', 'Snake', 'Snake'],
+        arkanoid: ['Arkanoid', 'Arkanoid', 'Arkanoid', 'Arkanoid', 'Arkanoid', 'Arkanoid'],
         tablaPeriodica: ['Tabla periódica', 'Periodic table', 'Taula periodikoa', 'Táboa periódica', 'Taula periòdica', 'Tableau périodique']
     };
     const MAP_NAMES = {
@@ -224,7 +225,7 @@ const PlatformProgress = (function () {
         memory: { icon: '🃏', dir: 'memory-EFC' }, repaso: { icon: '🔁', dir: 'repaso-EFC' }, englishVerbs: { icon: '🇬🇧', dir: 'englishVerbs-EFC' },
         ortografia: { icon: '✍️', dir: 'ortografia-EFC' }, dictado: { icon: '🎧', dir: 'dictado-EFC' }, ahorcado: { icon: '🔤', dir: 'ahorcado-EFC' }, ordenaFrase: { icon: '🧩', dir: 'ordenaFrase-EFC' },
         euskera: { icon: '🌿', dir: 'euskera-EFC' }, geoQuiz: { icon: '🌍', dir: 'geoQuiz-EFC' }, wordSearch: { icon: '🔍', dir: 'wordSearch-EFC' },
-        crossword: { icon: '✏️', dir: 'crossword-EFC' }, sudoku: { icon: '🧩', dir: 'sudokuKids-EFC' }, nonogram: { icon: '🖼️', dir: 'nonogram-EFC' }, snake: { icon: '🐍', dir: 'snake-EHS' }, tablaPeriodica: { icon: '⚗️', dir: 'tablaPeriodica-EFC' }
+        crossword: { icon: '✏️', dir: 'crossword-EFC' }, sudoku: { icon: '🧩', dir: 'sudokuKids-EFC' }, nonogram: { icon: '🖼️', dir: 'nonogram-EFC' }, snake: { icon: '🐍', dir: 'snake-EHS' }, arkanoid: { icon: '🧱', dir: 'arkanoid-CSM' }, tablaPeriodica: { icon: '⚗️', dir: 'tablaPeriodica-EFC' }
     };
     const ORDER = Object.keys(GAMES);
     const SUGGEST = ['reading', 'mapas', 'calcpath', 'vocabmaster', 'tablemaster', 'clock', 'fractions', 'mathmaster', 'typingMaster'];

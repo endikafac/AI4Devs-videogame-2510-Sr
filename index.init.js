@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { fresh: true, id: 'robot',       href: 'robot-EFC/index.html',          cat: 'logic',    aud: 'kids teens',        age: '5-10',  icon: '🤖', title: 'Programa al robot' },
         { id: 'sudokukids',  href: 'sudokuKids-EFC/index.html',     cat: 'logic',    aud: 'kids teens',        age: '6-12',  icon: '🔢', title: 'Sudoku Infantil' },
         { id: 'nonogram',    href: 'nonogram-EFC/index.html',       cat: 'logic',    aud: 'kids teens adults', age: '6+',    icon: '🕵️', title: 'Pixel Detective' },
-        { id: 'arkanoid',    href: 'arkanoid-CSM/index.html',       cat: 'arcade',  aud: 'kids teens adults', age: '6+',    icon: '🧱', title: 'Arkanoid' },
+        { fresh: true, id: 'arkanoid',    href: 'arkanoid-CSM/index.html',       cat: 'arcade',  aud: 'kids teens adults', age: '6+',    icon: '🧱', title: 'Arkanoid' },
     ];
 
     const T = {
@@ -78,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 robot: 'Programa al robot con bloques: bucles y mientras. Predice, arregla, completa y crea tus propios laberintos.',
                 sudokukids: 'Sudoku con cuadrícula pequeña para entrenar la lógica sin prisa.',
                 nonogram: 'Descubre el dibujo oculto con las pistas de cada fila y columna.',
-                arkanoid: 'Rompe todos los ladrillos con la pala y no dejes caer la bola.'
+                arkanoid: 'Rompe ladrillos con 15 niveles y poderes. Modos de múltiplos y de cuentas: golpea solo los ladrillos correctos.'
             }
         },
         'en-US': {
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 robot: 'Program the robot with blocks: loops and while. Predict, fix, complete and build your own mazes.',
                 sudokukids: 'Sudoku with a small grid to train logic without any rush.',
                 nonogram: 'Reveal the hidden picture using the clues for each row and column.',
-                arkanoid: 'Break every brick with the paddle and do not let the ball fall.'
+                arkanoid: 'Break bricks across 15 levels with power-ups. Multiples and sums modes: hit only the right bricks.'
             }
         },
         'eu-ES': {
@@ -164,7 +164,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 robot: 'Programatu robota blokeekin: begiztak eta bitartean. Asmatu, konpondu, osatu eta sortu zure labirintoak.',
                 sudokukids: 'Sudoku koadro txikiekin, logika lasai entrenatzeko.',
                 nonogram: 'Aurkitu ezkutuko irudia lerro eta zutabe bakoitzaren aztarnekin.',
-                arkanoid: 'Hautsi adreilu guztiak palarekin eta ez utzi pilota erortzen.'
+                arkanoid: 'Hautsi adreiluak 15 mailatan eta botereekin. Multiploen eta batuketen moduak: jo adreilu zuzenak bakarrik.'
             }
         }
     };

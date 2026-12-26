@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.39.0';
+const CACHE_VERSION = 'v1.40.0';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -66,6 +66,12 @@ const PRECACHE_ASSETS = [
     '/giraEncaja-EFC/draw.js',
     '/giraEncaja-EFC/i18n.js',
     '/giraEncaja-EFC/game.js',
+    '/arkanoid-CSM/index.html',
+    '/arkanoid-CSM/styles.css',
+    '/arkanoid-CSM/engine.js',
+    '/arkanoid-CSM/i18n.js',
+    '/arkanoid-CSM/game.js',
+    '/arkanoid-CSM/index.init.js',
     '/snake-EHS/index.html',
     '/snake-EHS/styles.css',
     '/snake-EHS/data.js',
