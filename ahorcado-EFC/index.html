@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ahorcado">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Ahorcado: adivina palabras en español, inglés y euskera letra a letra, sin fin, con trucos antes de jugar.">
+    <title>Ahorcado | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="ah-main">
+
+    <section id="ah-home" class="ah-screen" aria-labelledby="ah-h1">
+        <h1 class="ah-title" id="ah-h1">Ahorcado</h1>
+        <p class="ah-sub" id="ah-sub"></p>
+        <div class="ah-row" id="ah-langs" role="group"></div>
+        <div class="ah-row" id="ah-levels" role="group"></div>
+        <div class="ah-row" id="ah-modes" role="group"></div>
+        <h2 class="ah-h2" id="ah-topics-h"></h2>
+        <div class="ah-topics" id="ah-topics"></div>
+        <p class="ah-note" id="ah-note"></p>
+        <p class="ah-note" id="ah-basque" hidden></p>
+    </section>
+
+    <section id="ah-lesson" class="ah-screen" hidden aria-labelledby="ah-lesson-h">
+        <button class="ah-quit" id="ah-lesson-back" type="button"></button>
+        <h2 class="ah-h2" id="ah-lesson-h" tabindex="-1"></h2>
+        <p class="ah-rule" id="ah-lesson-body"></p>
+        <h3 class="ah-h3" id="ah-tips-h"></h3>
+        <ul class="ah-tips" id="ah-tips"></ul>
+        <h3 class="ah-h3" id="ah-lesson-ex-h"></h3>
+        <ul class="ah-examples" id="ah-lesson-ex"></ul>
+        <div class="ah-endbtns">
+            <button class="ah-btn" id="ah-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="ah-play" class="ah-screen" hidden aria-label="Ahorcado">
+        <div class="ah-top">
+            <button class="ah-quit" id="ah-quit" type="button"></button>
+            <div class="ah-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="ah-barfill"></i></div>
+            <span class="ah-count" id="ah-count"></span>
+        </div>
+        <div class="ah-tools" id="ah-tools">
+            <span class="ah-streak" id="ah-streak" aria-live="polite"></span>
+            <button class="ah-tool" id="ah-hint" type="button"></button>
+            <button class="ah-tool" id="ah-howto" type="button"></button>
+            <button class="ah-tool" id="ah-finish" type="button" hidden></button>
+        </div>
+        <p class="ah-helpbox" id="ah-helpbox" role="status" hidden></p>
+        <div class="ah-card" id="ah-card"></div>
+    </section>
+
+    <section id="ah-end" class="ah-screen" hidden aria-labelledby="ah-endtitle">
+        <div class="ah-endbox">
+            <div class="ah-trophy" id="ah-trophy" aria-hidden="true"></div>
+            <div class="ah-stars" id="ah-stars" aria-hidden="true"></div>
+            <h2 id="ah-endtitle" tabindex="-1"></h2>
+            <p id="ah-endtext"></p>
+            <p class="ah-note" id="ah-endnote" hidden></p>
+            <h3 class="ah-h3" id="ah-endlist-h"></h3>
+            <ul class="ah-endlist" id="ah-endlist"></ul>
+            <div class="ah-endbtns">
+                <button class="ah-btn" id="ah-again" type="button"></button>
+                <button class="ah-btn ghost" id="ah-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

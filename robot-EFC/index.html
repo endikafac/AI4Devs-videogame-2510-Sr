@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Programa al robot">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Programa al robot: da órdenes con bloques (secuencias, bucles, colores, funciones y mientras) para llegar a la meta. Predice, arregla, completa y crea tus laberintos.">
+    <title>Programa al robot | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="ro-main">
+
+    <section id="ro-play" class="ro-screen" aria-labelledby="ro-play-h">
+        <div class="ro-bar">
+            <button class="ro-tool" id="ro-levels-btn" type="button" aria-expanded="false" aria-controls="ro-drawer"></button>
+            <button class="ro-arrow" id="ro-prev" type="button">&#9664;</button>
+            <h1 class="ro-play-h" id="ro-play-h" tabindex="-1"></h1>
+            <button class="ro-arrow" id="ro-nextlv" type="button">&#9654;</button>
+            <span class="ro-count" id="ro-count"></span>
+        </div>
+
+        <div class="ro-drawer" id="ro-drawer" role="region" hidden>
+            <div class="ro-drawer-top"><h2 class="ro-h2" id="ro-drawer-h"></h2><button class="ro-tool" id="ro-drawer-close" type="button"></button></div>
+            <div class="ro-row" id="ro-bands" role="group"></div>
+            <div class="ro-row" id="ro-modes" role="group"></div>
+            <div id="ro-ladder-box">
+                <h3 class="ro-h3" id="ro-ladder-h"></h3>
+                <ol class="ro-ladder" id="ro-ladder"></ol>
+            </div>
+            <p class="ro-note" id="ro-note"></p>
+            <p class="ro-note" id="ro-basque" hidden></p>
+        </div>
+
+        <p class="ro-task" id="ro-task"></p>
+        <p class="ro-helpbox" id="ro-helpbox" role="status" hidden></p>
+
+        <div class="ro-layout">
+            <div class="ro-left">
+                <div class="ro-grid" id="ro-grid" role="group"></div>
+                <div class="ro-editor" id="ro-editor" hidden>
+                    <div class="ro-row" id="ro-tools-edit" role="group"></div>
+                    <div class="ro-row" id="ro-sizes" role="group"></div>
+                    <div class="ro-row">
+                        <button class="ro-btn" id="ro-try" type="button"></button>
+                        <button class="ro-btn ghost" id="ro-clear" type="button"></button>
+                    </div>
+                </div>
+                <p class="ro-msg" id="ro-msg" role="status"></p>
+                <div class="ro-controls" id="ro-controls" role="group">
+                    <button class="ro-btn" id="ro-run" type="button"></button>
+                    <button class="ro-btn ghost" id="ro-step" type="button"></button>
+                    <button class="ro-btn ghost" id="ro-reset" type="button"></button>
+                    <button class="ro-btn" id="ro-nexttask" type="button" hidden></button>
+                    <div class="ro-speed" id="ro-speed" role="group"></div>
+                </div>
+                <div class="ro-share" id="ro-share" hidden>
+                    <p class="ro-note" id="ro-share-help"></p>
+                    <div class="ro-row">
+                        <label class="ro-rowlabel" for="ro-codefield" id="ro-codelabel"></label>
+                        <input class="ro-input" id="ro-codefield" type="text" maxlength="200" autocomplete="off" spellcheck="false">
+                    </div>
+                    <div class="ro-row">
+                        <button class="ro-btn ghost" id="ro-copy" type="button"></button>
+                        <button class="ro-btn ghost" id="ro-load" type="button"></button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ro-right" id="ro-right">
+                <div class="ro-lesson" id="ro-lesson" role="region" aria-labelledby="ro-lesson-h" hidden>
+                    <h2 class="ro-h2" id="ro-lesson-h" tabindex="-1"></h2>
+                    <p class="ro-rule" id="ro-lesson-body"></p>
+                    <h3 class="ro-h3" id="ro-lesson-ex-h"></h3>
+                    <ul class="ro-examples" id="ro-lesson-ex"></ul>
+                    <button class="ro-btn" id="ro-lesson-go" type="button"></button>
+                </div>
+                <div class="ro-tools" id="ro-tools">
+                    <button class="ro-tool" id="ro-hint" type="button"></button>
+                    <button class="ro-tool" id="ro-rule" type="button"></button>
+                    <button class="ro-tool" id="ro-undo" type="button"></button>
+                </div>
+                <div id="ro-build">
+                    <h2 class="ro-h3" id="ro-palette-h"></h2>
+                    <div class="ro-palette" id="ro-palette" role="group"></div>
+                    <div class="ro-edit" id="ro-edit" role="group">
+                        <button class="ro-tool" id="ro-up" type="button"></button>
+                        <button class="ro-tool" id="ro-down" type="button"></button>
+                        <button class="ro-tool" id="ro-del" type="button"></button>
+                    </div>
+                    <p class="ro-note" id="ro-where"></p>
+                </div>
+                <div class="ro-program" id="ro-prog"></div>
+                <details class="ro-codebox" id="ro-codebox">
+                    <summary id="ro-code-sum"></summary>
+                    <pre class="ro-code" id="ro-code" tabindex="0"></pre>
+                </details>
+                <h2 class="ro-h3" id="ro-trace-h"></h2>
+                <div id="ro-trace-box" role="log" aria-live="polite" aria-relevant="additions"><ol class="ro-trace" id="ro-trace" tabindex="0" aria-label="Rastro"></ol></div>
+            </div>
+        </div>
+        <p class="sr-only" id="ro-live" role="status" aria-live="polite"></p>
+
+    </section>
+
+    <section id="ro-end" class="ro-screen" hidden aria-labelledby="ro-endtitle">
+        <div class="ro-endbox">
+            <div class="ro-trophy" id="ro-trophy" aria-hidden="true"></div>
+            <div class="ro-stars" id="ro-stars" aria-hidden="true"></div>
+            <h1 id="ro-endtitle" tabindex="-1"></h1>
+            <p id="ro-endtext"></p>
+            <div class="ro-endbtns">
+                <button class="ro-btn" id="ro-next" type="button"></button>
+                <button class="ro-btn ghost" id="ro-again" type="button"></button>
+                <button class="ro-btn ghost" id="ro-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

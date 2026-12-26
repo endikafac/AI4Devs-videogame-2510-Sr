@@ -1,7 +1,7 @@
 # Legal and GDPR documents: Games Hub
 
 Source texts that back `platform/privacy.html`. Same structure as Linkalde (`docs/legal/`), adapted to a free, no-ads kids' games app.
-Controller and contact: `TU_EMAIL_DE_CONTACTO` (dedicated Gmail, pending). Version 1.0, 2026-11-21.
+Controller and contact: endika.fernandezcuesta@gmail.com (temporary personal address, replace with a dedicated mailbox later). Version 1.0, 2026-11-21.
 
 ## 1. Record of processing activities (RAT, art. 30 GDPR)
 
@@ -46,7 +46,7 @@ Controller and contact: `TU_EMAIL_DE_CONTACTO` (dedicated Gmail, pending). Versi
 
 ## 5. Open items
 
-- [ ] Create the dedicated Gmail and replace `TU_EMAIL_DE_CONTACTO` in `platform/privacy.html` (ES, EN, EU) and here.
+- [ ] Replace the temporary personal contact email (set 2026-12-25) with a dedicated mailbox in `platform/privacy.html` (ES, EN, EU) and here.
 - [ ] Deploy the Firestore rules for child players (`npx firebase deploy --only firestore:rules`).
 - [ ] Automatic deletion after 24 months of inactivity (Cloud Function or scheduled job).
 - [ ] Short child-friendly version of the privacy page (done in `privacy.html`, section "Para peques").

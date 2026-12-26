@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" id="html-root">
 <head>
+    <script src="../platform/nav.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- PWA -->
@@ -31,6 +32,11 @@
     <div class="ws-home-header">
         <h1 class="ws-home-title" id="ws-game-title">🔍 Word<span>Search</span></h1>
         <p class="ws-home-subtitle" id="ws-game-subtitle">Encuentra palabras y aprende</p>
+    </div>
+
+    <div class="ws-category-row">
+        <label class="ws-category-label" id="ws-cat-label" for="ws-cat-select">Tema</label>
+        <select class="ws-category-select" id="ws-cat-select"></select>
     </div>
 
     <p class="ws-section-title" id="ws-section-title">Elige el nivel</p>
@@ -86,7 +92,7 @@
     <!-- Loading indicator -->
     <div id="ws-loading" class="ws-loading hidden" aria-live="polite" role="status">
         <div class="ws-loading-spinner" aria-hidden="true"></div>
-        <span>Generando...</span>
+        <span id="ws-loading-text">Generando...</span>
     </div>
 
     <!-- Grid -->
@@ -94,8 +100,11 @@
         <!-- Grid rendered by JS -->
     </div>
 
+    <p class="ws-kb-help" id="ws-kb-help"></p>
+
     <!-- Quit -->
     <div class="ws-game-footer">
+        <button class="ws-btn ws-btn-secondary" id="ws-hint-btn">💡 Pista</button>
         <button class="ws-btn ws-btn-ghost" id="ws-quit-btn">Salir</button>
     </div>
 
@@ -166,25 +175,18 @@
 <script src="../platform/i18n-platform.js"></script>
 <script src="../platform/auth.js"></script>
 <script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
 <script src="../platform/identity.js"></script>
 <script src="../platform/achievements.js"></script>
 <script src="../platform/platform-header.js"></script>
 <script src="words.js"></script>
+<script src="words-extra.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="ladder.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="dyn.js"></script>
 <script src="game.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    PlatformHeader.init({ gameName: 'WordSearch', gameIcon: '🔍', rootPath: '../' });
-    WordSearchGame.init();
-
-    // Show level on results screen
-    const origRender = WordSearchGame._renderResults.bind(WordSearchGame);
-    WordSearchGame._renderResults = function(opts) {
-        origRender(opts);
-        const lvEl = document.getElementById('ws-final-level');
-        if (lvEl) lvEl.textContent = this._level;
-    };
-});
-</script>
+<script src="index.init.js"></script>
     <script src="../platform/register-sw.js"></script>
 </body>
 </html>

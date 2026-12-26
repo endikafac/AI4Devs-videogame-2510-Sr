@@ -137,7 +137,7 @@ function renderTabla(){
    <h2 class="sec">🌈 ${S.tableH}</h2><p class="lead">${S.tableLead}</p><p class="swipehint">${S.swipe}</p>
    <div class="fun-card"><div class="tbl-wrap"><div class="tbl"><div class="grid" id="grid"></div></div></div></div>
    <h2 class="sec">🖼️ ${S.dlH}</h2><p class="lead">${S.dlLead}</p>
-   <div class="dl">${files.map((f,i)=>`<a class="fun-card" href="../descargas/${f}" download><img loading="lazy" src="../descargas/${f}" alt=""><span>⬇️ ${i?S.dlSec:S.dlTable} (PNG)</span></a>`).join("")}</div>`;
+   <div class="dl">${files.map((f,i)=>`<a class="fun-card" href="../descargas/${f}" download><picture><source type="image/webp" srcset="../descargas/${f.replace(/\.png$/i,".webp")}"><img loading="lazy" decoding="async" src="../descargas/${f}" alt=""></picture><span>⬇️ ${i?S.dlSec:S.dlTable} (PNG)</span></a>`).join("")}</div>`;
   drawGrid();
   if(Q.get("n")){ const c=$(`.cell[data-n="${sel}"]`); if(c) c.scrollIntoView({block:"center",inline:"center"}); }
   $("#q").oninput = e => { query = e.target.value.trim(); drawGrid(); };

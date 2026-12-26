@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Gira y encaja">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Gira y encaja: entrena la visión espacial con diez habilidades, de girar figuras a plegar papel y redes de cubos, sin fin y paso a paso.">
+    <title>Gira y encaja | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="ge-main">
+
+    <header class="ge-head">
+        <div class="ge-headrow">
+            <h1 class="ge-title" id="ge-h1">Gira y encaja</h1>
+            <div class="ge-settings">
+                <label class="sr-only" for="ge-age" id="ge-agelabel">Tu edad</label>
+                <select class="ge-select" id="ge-age"></select>
+                <button class="ge-chip" id="ge-mode" type="button" aria-pressed="false"></button>
+                <button class="ge-chip" id="ge-map-btn" type="button" aria-expanded="false" aria-controls="ge-map"></button>
+            </div>
+        </div>
+        <nav class="ge-tiles" id="ge-skills" aria-label="Habilidades"></nav>
+    </header>
+
+    <section id="ge-map" class="ge-map" hidden aria-labelledby="ge-map-h">
+        <h2 class="ge-h2" id="ge-map-h"></h2>
+        <p class="ge-note" id="ge-map-help"></p>
+        <ol class="ge-maplist" id="ge-maplist"></ol>
+    </section>
+
+    <section id="ge-play-screen" class="ge-screen" aria-label="Gira y encaja">
+        <div class="ge-top">
+            <div class="ge-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="ge-barfill"></i></div>
+            <span class="ge-level" id="ge-level"></span>
+            <span class="ge-streak" id="ge-streak" aria-live="polite"></span>
+            <span class="ge-count" id="ge-count"></span>
+        </div>
+        <div class="ge-tools" id="ge-tools">
+            <button class="ge-tool" id="ge-hint" type="button"></button>
+            <button class="ge-tool" id="ge-rule" type="button"></button>
+            <button class="ge-tool" id="ge-finish" type="button"></button>
+        </div>
+        <div class="ge-intro" id="ge-intro" hidden>
+            <p class="ge-intro-t" id="ge-intro-t"></p>
+            <div class="ge-endbtns ge-left"><button class="ge-tool" id="ge-intro-ex" type="button"></button><button class="ge-tool" id="ge-intro-ok" type="button"></button></div>
+        </div>
+        <p class="ge-helpbox" id="ge-helpbox" role="status" hidden></p>
+        <div class="ge-card" id="ge-card"></div>
+        <p class="ge-note" id="ge-note"></p>
+        <p class="ge-note" id="ge-keys"></p>
+        <p class="ge-note" id="ge-visual"></p>
+        <p class="ge-note" id="ge-basque" hidden></p>
+        <p class="sr-only" id="ge-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="ge-lesson" class="ge-screen" hidden aria-labelledby="ge-lesson-h">
+        <button class="ge-quit" id="ge-lesson-back" type="button"></button>
+        <h2 class="ge-h2" id="ge-lesson-h" tabindex="-1"></h2>
+        <p class="ge-rule" id="ge-lesson-body"></p>
+        <p class="ge-why" id="ge-lesson-why"></p>
+        <h3 class="ge-h3" id="ge-lesson-ex-h"></h3>
+        <ul class="ge-examples" id="ge-lesson-ex"></ul>
+        <div class="ge-endbtns">
+            <button class="ge-btn" id="ge-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="ge-end" class="ge-screen" hidden aria-labelledby="ge-endtitle">
+        <div class="ge-endbox">
+            <div class="ge-trophy" id="ge-trophy" aria-hidden="true"></div>
+            <div class="ge-stars" id="ge-stars" aria-hidden="true"></div>
+            <h2 id="ge-endtitle" tabindex="-1"></h2>
+            <p id="ge-endtext"></p>
+            <p class="ge-note" id="ge-endnote" hidden></p>
+            <ul class="ge-endlist" id="ge-endlist"></ul>
+            <div class="ge-endbtns">
+                <button class="ge-btn" id="ge-again" type="button"></button>
+                <button class="ge-btn ghost" id="ge-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="../platform/kit/iso.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="skills.js"></script>
+<script src="draw.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

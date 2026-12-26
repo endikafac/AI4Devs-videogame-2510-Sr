@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" id="html-root">
 <head>
+    <script src="../platform/nav.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- PWA -->
@@ -95,29 +96,53 @@
             <section class="selection-section" aria-labelledby="op-heading">
                 <h2 class="section-title" id="op-heading" data-i18n="chooseOperation">Elige la Operación</h2>
                 <div class="operation-buttons" role="group" aria-labelledby="op-heading">
-                    <button class="operation-btn" data-operation="suma" aria-label="Suma">
+                    <button class="operation-btn" data-operation="suma">
                         <span class="op-symbol" aria-hidden="true">+</span>
                         <span class="op-name" data-i18n="operations.suma">Suma</span>
                     </button>
-                    <button class="operation-btn" data-operation="resta" aria-label="Resta">
+                    <button class="operation-btn" data-operation="resta">
                         <span class="op-symbol" aria-hidden="true">−</span>
                         <span class="op-name" data-i18n="operations.resta">Resta</span>
                     </button>
-                    <button class="operation-btn" data-operation="multiplicacion" aria-label="Multiplicación">
+                    <button class="operation-btn" data-operation="multiplicacion">
                         <span class="op-symbol" aria-hidden="true">×</span>
                         <span class="op-name" data-i18n="operations.multiplicacion">Multiplicación</span>
                     </button>
-                    <button class="operation-btn" data-operation="division" aria-label="División">
+                    <button class="operation-btn" data-operation="division">
                         <span class="op-symbol" aria-hidden="true">÷</span>
                         <span class="op-name" data-i18n="operations.division">División</span>
                     </button>
-                    <button class="operation-btn" data-operation="tablas" aria-label="Tablas de multiplicar">
+                    <button class="operation-btn" data-operation="tablas">
                         <span class="op-symbol" aria-hidden="true">T</span>
                         <span class="op-name" data-i18n="operations.tablas">Tablas</span>
                     </button>
-                    <button class="operation-btn" data-operation="mezcla" aria-label="Mezcla de operaciones">
+                    <button class="operation-btn" data-operation="mezcla">
                         <span class="op-symbol" aria-hidden="true">±</span>
                         <span class="op-name" data-i18n="operations.mezcla">Mezcla</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="problemas">
+                        <span class="op-symbol" aria-hidden="true">📖</span>
+                        <span class="op-name" data-i18n="operations.problemas">Problemas</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="fracciones">
+                        <span class="op-symbol" aria-hidden="true">½</span>
+                        <span class="op-name" data-i18n="operations.fracciones">Fracciones</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="porcentajes">
+                        <span class="op-symbol" aria-hidden="true">%</span>
+                        <span class="op-name" data-i18n="operations.porcentajes">Porcentajes</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="secuencias">
+                        <span class="op-symbol" aria-hidden="true">⋯</span>
+                        <span class="op-name" data-i18n="operations.secuencias">Series</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="huecos">
+                        <span class="op-symbol" aria-hidden="true">?</span>
+                        <span class="op-name" data-i18n="operations.huecos">Qué falta</span>
+                    </button>
+                    <button class="operation-btn operation-btn--topic" data-operation="potencias">
+                        <span class="op-symbol" aria-hidden="true">x²</span>
+                        <span class="op-name" data-i18n="operations.potencias">Potencias</span>
                     </button>
                 </div>
             </section>
@@ -216,7 +241,10 @@
                 <div class="progress-bar" id="progress-bar"></div>
             </div>
 
+            <div class="mm-zonebar"><span class="mm-qn" id="mm-qn"></span><button class="mm-helpbtn" id="mm-help" type="button"></button><span id="mm-snd"></span></div>
+
             <main class="question-area" aria-live="polite" aria-atomic="false">
+                <div class="mm-zone q" id="mm-zq"></div>
                 <div class="question-box">
                     <span class="question-text" id="question-text" aria-label="Pregunta">5 + 3 = ?</span>
                     <button id="speak-question-btn" class="speak-btn hidden"
@@ -225,6 +253,8 @@
                     </button>
                 </div>
 
+                <div class="mm-zone a" id="mm-za"></div>
+                <div class="mm-stage" id="mm-stage"></div>
                 <div class="answer-area">
                     <label for="answer-input" class="sr-only" data-i18n="yourAnswer">Tu respuesta</label>
                     <input
@@ -299,6 +329,7 @@
             <header class="results-header">
                 <h2 class="results-title" id="results-title">¡Felicitaciones!</h2>
                 <div class="results-emoji" id="results-emoji" aria-hidden="true">🏆</div>
+                <div class="results-stars" id="results-stars" role="img"></div>
             </header>
 
             <!-- Points earned (NEW) -->
@@ -332,6 +363,13 @@
                     <span class="result-label" data-i18n="avgPerQuestion">Promedio por Pregunta</span>
                     <span class="result-value" id="avg-time">11s</span>
                 </div>
+            </div>
+
+            <p class="results-tip" id="results-tip" role="status"></p>
+
+            <div class="results-review hidden" id="results-review">
+                <h3><span aria-hidden="true">🔁</span> <span data-i18n="reviewTitle">Para repasar</span></h3>
+                <ul class="review-list" id="results-review-list"></ul>
             </div>
 
             <div class="record-section hidden" id="record-section">
@@ -502,6 +540,9 @@
                             <button class="lang-btn" data-lang="es-ES" title="Castellano" type="button"><span class="lang-flag" aria-hidden="true">🇪🇸</span><span class="lang-name">ES</span></button>
                             <button class="lang-btn" data-lang="en-US" title="English"    type="button"><span class="lang-flag" aria-hidden="true">🇺🇸</span><span class="lang-name">EN</span></button>
                             <button class="lang-btn" data-lang="eu-ES" title="Euskara"    type="button"><span class="lang-flag" aria-hidden="true">🏴</span><span class="lang-name">EU</span></button>
+                            <button class="lang-btn" data-lang="gl-ES" title="Galego"     type="button"><span class="lang-flag" aria-hidden="true">🏴</span><span class="lang-name">GL</span></button>
+                            <button class="lang-btn" data-lang="ca-ES" title="Català"     type="button"><span class="lang-flag" aria-hidden="true">🏴</span><span class="lang-name">CA</span></button>
+                            <button class="lang-btn" data-lang="fr-FR" title="Français"   type="button"><span class="lang-flag" aria-hidden="true">🇫🇷</span><span class="lang-name">FR</span></button>
                         </div>
                     </div>
                 </section>
@@ -584,8 +625,10 @@
     <script src="../platform/i18n-platform.js"></script>
     <script src="../platform/auth.js"></script>
     <script src="../platform/firestore.js"></script>
+    <script src="../platform/kit/dom.js"></script>
     <script src="../platform/identity.js"></script>
     <script src="../platform/platform-header.js"></script>
+    <script src="../platform/juice.js"></script>
 
     <!-- Game modules -->
     <script src="storage.js"></script>
@@ -593,17 +636,9 @@
     <script src="i18n.js"></script>
     <script src="achievements.js"></script>
     <script src="game.js"></script>
+    <script src="dyn.js"></script>
 
-    <script>
-    // Init platform header for this game page
-    document.addEventListener('DOMContentLoaded', () => {
-        PlatformHeader.init({
-            gameName: 'MathMaster',
-            gameIcon: '🧮',
-            rootPath: '../'
-        });
-    });
-    </script>
+    <script src="index.init.js"></script>
     <script src="../platform/register-sw.js"></script>
 </body>
 </html>

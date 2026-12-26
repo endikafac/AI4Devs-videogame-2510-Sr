@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es" id="html-root">
 <head>
+    <script src="../platform/nav.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <!-- PWA -->
@@ -35,9 +36,12 @@
 
     <p class="ty-lang-info" id="ty-lang-info">Español</p>
 
+    <div class="ty-age-row" id="ty-age-row" role="radiogroup" aria-label="Edad"></div>
+    <p class="ty-age-hint" id="ty-age-hint" aria-live="polite"></p>
+
     <p class="ty-section-title" id="ty-section-title">Elige el nivel</p>
 
-    <div class="ty-level-grid" id="ty-level-grid" role="list" aria-label="Niveles disponibles">
+    <div class="ty-level-grid" id="ty-level-grid" role="group" aria-label="Niveles disponibles">
         <!-- Generado por JS -->
     </div>
 
@@ -59,6 +63,16 @@
         </button>
     </div>
 
+    <div class="ty-home-actions">
+        <button class="ty-btn ty-btn-secondary ty-lesson-open" id="ty-lesson-btn" type="button">⌨️</button>
+    </div>
+
+    <p class="ty-section-title" id="ty-mini-title"></p>
+    <div class="tyd-minirow">
+        <button class="tyd-minibtn r" id="ty-rain-btn" type="button"></button>
+        <button class="tyd-minibtn m" id="ty-miss-btn" type="button"></button>
+    </div>
+
     <div class="ty-quick-links">
         <button class="ty-quick-link-btn" id="ty-stats-btn">📊 Estadísticas</button>
         <button class="ty-quick-link-btn" id="ty-achievements-btn">🏆 Logros</button>
@@ -74,6 +88,9 @@
     <div class="ty-game-header">
         <span class="ty-level-badge" id="ty-level-badge">Nivel 1</span>
     </div>
+
+    <div class="tyd-zonebar"><span class="tyd-qn" id="tyd-qn"></span><span class="tyd-streak" id="tyd-streak" aria-live="off"></span><button class="tyd-helpbtn" id="tyd-help" type="button"></button><span id="tyd-snd"></span></div>
+    <p class="tyd-hint" id="tyd-hint" role="note" hidden></p>
 
     <!-- HUD -->
     <div class="ty-hud" aria-live="polite" aria-atomic="true">
@@ -101,6 +118,7 @@
         <div class="ty-progress-bar" id="ty-progress" style="width:0%"></div>
     </div>
 
+    <div class="tyd-zone q" id="tyd-zq"></div>
     <!-- Text display area -->
     <div class="ty-text-area"
          id="ty-text-display"
@@ -114,6 +132,9 @@
 
     <!-- Input hint -->
     <p class="ty-input-hint" id="ty-input-hint">Comienza a escribir...</p>
+
+    <p class="ty-kb-tip" id="ty-kb-tip"></p>
+    <p class="ty-finger-tip" id="ty-finger-tip" aria-live="polite"></p>
 
     <!-- Quit -->
     <div class="ty-game-footer">
@@ -132,6 +153,66 @@
            tabindex="-1"
            style="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;border:none;outline:none;">
 
+</div>
+</section>
+
+<!-- ══ SCREEN 2a: MINI MODES (letter rain, missing letter) ═══════════════════ -->
+<section id="ty-mini" class="ty-screen" aria-label="Mini">
+<div class="tm-page">
+    <div class="tyd-zonebar">
+        <button class="tyd-quit" id="tym-quit" type="button" aria-label="Salir">✕</button>
+        <span class="tyd-qn" id="tym-qn"></span>
+        <span class="tyd-streak" id="tym-streak"></span>
+        <button class="tyd-helpbtn" id="tym-help" type="button"></button>
+        <span id="tym-snd"></span>
+    </div>
+    <div class="tyd-bar"><i id="tym-bar"></i></div>
+    <div class="tyd-minihud"><span id="tym-time"></span><span id="tym-score"></span></div>
+    <p class="tyd-hint" id="tym-hint" role="note" hidden></p>
+    <div class="tyd-zone q" id="tym-zq"></div>
+    <div class="tyd-card" id="tym-card"></div>
+    <div class="tyd-zone a" id="tym-za"></div>
+    <div class="tyd-stage" id="tym-stage"></div>
+    <div class="tyd-feedback" id="tym-fb" hidden aria-live="assertive"></div>
+    <div class="tyd-end" id="tym-end" hidden>
+        <h2></h2>
+        <div class="tyd-stars" id="tym-end-stars" aria-hidden="true"></div>
+        <p class="tyd-endscore" id="tym-end-score"></p>
+        <div class="tyd-endbtns">
+            <button class="ty-btn ty-btn-primary" id="tym-again" type="button"></button>
+            <button class="ty-btn ty-btn-ghost" id="tym-menu" type="button"></button>
+        </div>
+    </div>
+</div>
+</section>
+
+<!-- ══ SCREEN 2b: KEYBOARD LESSON ══════════════════════════════════════════ -->
+<section id="ty-lesson" class="ty-screen" aria-label="Lesson">
+<div class="tm-page">
+    <h2 class="ty-lesson-title" id="ty-lesson-title"></h2>
+    <p class="ty-lesson-desc" id="ty-lesson-desc"></p>
+
+    <h3 class="ty-lesson-sub" id="ty-lesson-keys-title"></h3>
+    <div id="ty-lesson-kb" class="ty-keyboard ty-lesson-kb" aria-hidden="true"></div>
+
+    <h3 class="ty-lesson-sub" id="ty-lesson-hands-title"></h3>
+    <p class="ty-lesson-tap" id="ty-lesson-tap"></p>
+    <div id="ty-lesson-hands" class="ty-hands"></div>
+    <p class="ty-lesson-info" id="ty-lesson-info" aria-live="polite"></p>
+
+    <div id="ty-drill" class="ty-drill hidden">
+        <h3 class="ty-lesson-sub" id="ty-drill-title"></h3>
+        <p class="ty-lesson-desc" id="ty-drill-intro"></p>
+        <div class="ty-drill-key" id="ty-drill-key" aria-hidden="true"></div>
+        <p class="ty-drill-progress" id="ty-drill-progress"></p>
+        <p class="ty-drill-msg" id="ty-drill-msg" role="status" aria-live="polite"></p>
+    </div>
+
+    <div class="ty-lesson-actions">
+        <button class="ty-btn ty-btn-primary" id="ty-lesson-try" type="button"></button>
+        <button class="ty-btn ty-btn-primary hidden" id="ty-lesson-start" type="button"></button>
+        <button class="ty-btn ty-btn-ghost" id="ty-lesson-skip" type="button"></button>
+    </div>
 </div>
 </section>
 
@@ -204,17 +285,18 @@
 <script src="../platform/i18n-platform.js"></script>
 <script src="../platform/auth.js"></script>
 <script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
 <script src="../platform/identity.js"></script>
 <script src="../platform/achievements.js"></script>
 <script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
 <script src="texts.js"></script>
+<script src="texts-extra.js"></script>
+<script src="i18n-extra.js"></script>
+<script src="lesson.js"></script>
 <script src="game.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    PlatformHeader.init({ gameName: 'TypeMaster', gameIcon: '⌨️', rootPath: '../' });
-    TypeMasterGame.init();
-});
-</script>
+<script src="dyn.js"></script>
+<script src="index.init.js"></script>
     <script src="../platform/register-sw.js"></script>
 </body>
 </html>

@@ -12,21 +12,240 @@ service cloud.firestore {
       return v is string && v.size() <= max;
     }
 
+    // Family accounts (docs/cuenta-familiar.md). Children hang under the owner:
+    // users/{owner}/players/{pid}. Other adults ("guardians", doc
+    // users/{owner}/guardians/{guardianUid}) get role 'edit' or 'view' on the
+    // children ONLY. They never reach the owner's own profile or games.
+    function guardianPath(ownerId) {
+      return /databases/$(database)/documents/users/$(ownerId)/guardians/$(request.auth.uid);
+    }
+    function isGuardian(ownerId) {
+      return signedIn() && exists(guardianPath(ownerId));
+    }
+    function guardianRole(ownerId) {
+      return get(guardianPath(ownerId)).data.role;
+    }
+    function canEditKids(ownerId) {
+      return isOwner(ownerId) || (isGuardian(ownerId) && guardianRole(ownerId) == 'edit');
+    }
+    function canReadKids(ownerId) {
+      return isOwner(ownerId) || isGuardian(ownerId);
+    }
+    // Optional profile PIN of a child (convenience lock between profiles, see
+    // docs/cuenta-familiar.md). Only a salted hash record is accepted, never a
+    // raw PIN: fixed keys, bounded sizes. Writing it needs canEditKids (owner or
+    // 'edit' guardian), so a 'view' guardian can never set or reset it.
+    function validPin(d) {
+      return !('pin' in d) || (d.pin is map
+        && d.pin.keys().hasOnly(['v', 'alg', 'iter', 'salt', 'hash'])
+        && d.pin.keys().hasAll(['v', 'alg', 'iter', 'salt', 'hash'])
+        && d.pin.v == 1
+        && d.pin.alg == 'PBKDF2-SHA256'
+        && d.pin.iter is int && d.pin.iter >= 1000 && d.pin.iter <= 1000000
+        && d.pin.salt is string && d.pin.salt.size() >= 16 && d.pin.salt.size() <= 32
+        && d.pin.hash is string && d.pin.hash.size() >= 32 && d.pin.hash.size() <= 64);
+    }
+    // Interests of a child ("Que te gusta?", platform/interests.js): a list of at
+    // most 5 ids taken from a FIXED list, no repeats, nothing free-form. Same
+    // writers as the rest of the player (canEditKids). Keep the ids in sync with
+    // PlatformInterests.IDS (checked by tests/unit/interests.test.mjs).
+    function validInterests(d) {
+      return !('interests' in d) || (d.interests is list
+        && d.interests.size() <= 5
+        && d.interests.hasOnly(['dinosaurs', 'space', 'sports', 'animals', 'videogames', 'pirates', 'robots',
+                                'magic', 'music', 'cooking', 'vehicles', 'nature', 'mystery', 'superheroes'])
+        && d.interests.toSet().size() == d.interests.size());
+    }
+    // Daily summary of a game ("progress of the little ones", platform/progress-panel.js):
+    // stats docs under players/{pid}/games may carry `daily`, a map day -> {games, items,
+    // minutes, ok}. The client keeps the last 60 days; the rule caps the map at 62 entries so a
+    // document cannot grow without limit. Same writers as the rest of the player (canEditKids).
+    function validDaily(d) {
+      return !('daily' in d) || (d.daily is map && d.daily.size() <= 62);
+    }
+    // ---- Hardening helpers (docs/security/rules-hardening.md) ----
+    // Bounds are plausibility limits, not anti-cheat: scores stay client-reported.
+    //   MAX_COUNTER 1e9, MAX_STEP_POINTS 100000 and MAX_STEP_XP 20000 per write (one game
+    //   is far below that), levels 0..1000, words per minute 0..400.
+    function num(d, k, max) {
+      return !(k in d) || (d[k] is number && d[k] >= 0 && d[k] <= max);
+    }
+    // A write may raise points/xp by a bounded step only (a new document starts at most at one step).
+    function stepOk(n, o) {
+      return n.get('totalPoints', 0) - o.get('totalPoints', 0) <= 100000
+        && n.get('xp', 0) - o.get('xp', 0) <= 20000;
+    }
+    function startOk(n) {
+      return n.get('totalPoints', 0) <= 100000 && n.get('xp', 0) <= 20000;
+    }
+    function validCounters(d) {
+      return num(d, 'xp', 1000000000) && num(d, 'totalPoints', 1000000000) && num(d, 'level', 1000);
+    }
+    // Per-game stats document (users/{uid}/games/{g}, players/{pid}/games/{g}): fixed keys,
+    // bounded numbers, bounded collection sizes. Keys come from PlatformFirestore._defaultStats,
+    // _mergeStats (+ lastWpm/bestWpm), _addDaily (daily) and unlockAchievement (unlockedAchievements).
+    function validGameId(id) {
+      return id.size() <= 40 && id.matches('[A-Za-z0-9_.-]+');
+    }
+    function validStats(d) {
+      return d.keys().hasOnly(['totalGames', 'totalCorrect', 'totalAttempts', 'bestStreak', 'totalTime',
+                               'unlockedAchievements', 'byOperation', 'byLevel', 'daily', 'lastWpm', 'bestWpm'])
+        && num(d, 'totalGames', 1000000000) && num(d, 'totalCorrect', 1000000000)
+        && num(d, 'totalAttempts', 1000000000) && num(d, 'totalTime', 1000000000)
+        && num(d, 'bestStreak', 1000000) && num(d, 'lastWpm', 400) && num(d, 'bestWpm', 400)
+        && (!('unlockedAchievements' in d) || (d.unlockedAchievements is list && d.unlockedAchievements.size() <= 100))
+        && (!('byOperation' in d) || (d.byOperation is map && d.byOperation.size() <= 20))
+        && (!('byLevel' in d) || (d.byLevel is map && d.byLevel.size() <= 100))
+        && validDaily(d);
+    }
+    // Child player document: fixed keys (createPlayer + pin + interests + readingSupport + counters).
+    function validPlayer(d) {
+      return d.keys().hasOnly(['username', 'nicknameKey', 'avatar', 'photoURL', 'kind', 'createdAt',
+                               'xp', 'totalPoints', 'level', 'pin', 'interests', 'readingSupport'])
+        // Reading comfort (docs/specs/04-reading-support.md): a plain boolean presentation setting, never a diagnosis.
+        && (!('readingSupport' in d) || d.readingSupport is bool)
+        && (!('username' in d) || shortString(d.username, 40))
+        && (!('nicknameKey' in d) || shortString(d.nicknameKey, 40))
+        && (!('avatar' in d) || shortString(d.avatar, 16))
+        && (!('photoURL' in d) || d.photoURL == null)
+        && (!('kind' in d) || d.kind == 'child')
+        && (!('createdAt' in d) || shortString(d.createdAt, 40))
+        && validCounters(d);
+    }
+    // Jakin-mina study progress (platform/jakinmina-sync.js, docs/adr/0003-jakinmina-popup-bridge.md): one doc per
+    // storage key under users/{uid}/jakinmina/{key} (adult) or players/{pid}/jakinmina/{key} (child). Fixed keys
+    // { v, updatedAt }, v a string of at most 100000 characters, updatedAt the server time, the doc id one of the
+    // whitelisted study keys. Keep the key list in sync with PlatformJakinmina.KEY_RE (checked by the unit tests).
+    function validJmKey(k) {
+      return k.matches('(jm-prof|ing-v1|irak-v1|irak[1-6]-v1|irake[1-4]-v1|irakb[12]-v1)');
+    }
+    function validJmDoc(d) {
+      return d.keys().hasOnly(['v', 'updatedAt']) && d.keys().hasAll(['v', 'updatedAt'])
+        && d.v is string && d.v.size() <= 100000
+        && d.updatedAt == request.time;
+    }
+    // Verified Google e-mail of the caller, lowercased ('' when there is none).
+    function verifiedEmail() {
+      return signedIn() && request.auth.token.email_verified == true ? request.auth.token.email.lower() : '';
+    }
+
     // Users: only the authenticated user can read/write/delete their own data.
     // Delete is allowed so the GDPR "right to erasure" can be done from the client.
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
       allow create, update: if isOwner(userId)
         && shortString(request.resource.data.username, 40)
-        && request.resource.data.xp is number
-        && request.resource.data.xp >= 0
-        && request.resource.data.totalPoints is number
-        && request.resource.data.totalPoints >= 0;
+        && validCounters(request.resource.data)
+        && (resource == null ? startOk(request.resource.data) : stepOk(request.resource.data, resource.data));
 
-      // Everything below (stats per game, child players and their stats): owner only
-      match /{path=**} {
-        allow read, write: if isOwner(userId);
+      // Child players and their stats: owner, plus guardians by role.
+      // Deleting a player (or anything under it) is reserved to the owner.
+      match /players/{pid} {
+        allow read: if canReadKids(userId);
+        allow create: if canEditKids(userId) && validPin(request.resource.data) && validInterests(request.resource.data)
+          && validPlayer(request.resource.data) && startOk(request.resource.data);
+        allow update: if canEditKids(userId) && validPin(request.resource.data) && validInterests(request.resource.data)
+          && validPlayer(request.resource.data) && stepOk(request.resource.data, resource.data);
+        allow delete: if isOwner(userId);
+
+        // Per-game stats: validated writes (owner or edit guardian).
+        match /games/{gameId} {
+          allow create, update: if canEditKids(userId) && validGameId(gameId) && validStats(request.resource.data);
+        }
+        // Jakin-mina progress of the child: owner and edit guardians write, view guardians only read (wildcard below).
+        match /jakinmina/{key} {
+          allow create, update: if canEditKids(userId) && validJmKey(key) && validJmDoc(request.resource.data)
+            && exists(/databases/$(database)/documents/users/$(userId)/players/$(pid));
+        }
+        // Everything else under a player: read by the family, erased by the owner. No client writes.
+        match /{sub}/{document=**} {
+          allow read: if canReadKids(userId);
+          allow delete: if isOwner(userId);
+        }
       }
+
+      // Guardians of this family. A guardian can only create their own doc by
+      // consuming a valid invitation addressed to their verified e-mail.
+      match /guardians/{gid} {
+        allow get: if isOwner(userId) || isOwner(gid);
+        allow list: if isOwner(userId) || (signedIn() && resource.data.uid == request.auth.uid);
+        allow create: if isOwner(gid) && gid != userId
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'role', 'since', 'inviteId'])
+          && request.resource.data.keys().hasAll(['uid', 'email', 'name', 'role', 'since', 'inviteId'])
+          && request.resource.data.uid == gid
+          && request.resource.data.inviteId is string
+          && !existsAfter(/databases/$(database)/documents/invites/$(request.resource.data.inviteId))  // the invitation is consumed in the same batch (no replay after a revocation)
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.since == request.time
+          && exists(/databases/$(database)/documents/invites/$(request.resource.data.inviteId))
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.ownerUid == userId
+          && get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.email == verifiedEmail()
+          && request.resource.data.email == verifiedEmail()
+          && request.time < get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.expires
+          && request.resource.data.role == get(/databases/$(database)/documents/invites/$(request.resource.data.inviteId)).data.role;
+        allow update: if false;
+        allow delete: if isOwner(userId) || isOwner(gid);
+      }
+
+      // Families this user belongs to (so the app needs no collection-group query).
+      match /memberships/{ownerId} {
+        allow read: if isOwner(userId);
+        // existsAfter/getAfter: the guardian doc is created in the same batch.
+        allow create: if isOwner(userId) && ownerId != userId
+          && request.resource.data.keys().hasOnly(['ownerUid', 'ownerName', 'role', 'since'])
+          && request.resource.data.keys().hasAll(['ownerUid', 'ownerName', 'role', 'since'])
+          && request.resource.data.ownerUid == ownerId
+          && request.resource.data.ownerName is string && request.resource.data.ownerName.size() <= 40
+          && request.resource.data.since == request.time
+          && existsAfter(/databases/$(database)/documents/users/$(ownerId)/guardians/$(userId))
+          && getAfter(/databases/$(database)/documents/users/$(ownerId)/guardians/$(userId)).data.role == request.resource.data.role;
+        allow update: if false;
+        allow delete: if isOwner(userId);
+      }
+
+      // Everything else below (stats per game of the adult): owner only.
+      // players, guardians and memberships have their own matches above, so they
+      // are excluded here (rules are additive: this must not grant the owner
+      // writes on guardians or memberships).
+      match /games/{gameId} {
+        allow create, update: if isOwner(userId) && validGameId(gameId) && validStats(request.resource.data);
+      }
+      // Jakin-mina progress of the adult: owner only (reads and deletes come from the wildcard below).
+      match /jakinmina/{key} {
+        allow create, update: if isOwner(userId) && validJmKey(key) && validJmDoc(request.resource.data);
+      }
+      match /{sub}/{document=**} {
+        allow read, delete: if isOwner(userId) && !(sub in ['players', 'guardians', 'memberships']);
+      }
+    }
+
+    // Invitations: the owner creates them, the invited verified e-mail reads and
+    // deletes them. Nothing is e-mailed automatically.
+    // Ids are `{ownerUid}_{0..9}`: at most 10 pending invitations per owner (hard cap, structural),
+    // and re-inviting a slot overwrites it. The client picks a free slot (or reuses one).
+    function validInvite(d) {
+      return signedIn()
+        && d.keys().hasOnly(['ownerUid', 'ownerName', 'email', 'role', 'createdAt', 'expires'])
+        && d.keys().hasAll(['ownerUid', 'ownerName', 'email', 'role', 'createdAt', 'expires'])
+        && d.ownerUid == request.auth.uid
+        && d.ownerName is string && d.ownerName.size() <= 40
+        && d.email is string
+        && d.email.size() <= 254
+        && d.email == d.email.lower()
+        && d.email.matches('^[^@ ]+@[^@ ]+[.][^@ ]+$')
+        && d.role in ['edit', 'view']
+        && d.createdAt == request.time
+        && d.expires > request.time
+        && d.expires <= request.time + duration.value(31, 'd')
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.username == d.ownerName;
+    }
+    match /invites/{inviteId} {
+      allow create: if validInvite(request.resource.data) && inviteId.matches(request.auth.uid + '_[0-9]');
+      allow update: if validInvite(request.resource.data) && resource.data.ownerUid == request.auth.uid
+        && inviteId.matches(request.auth.uid + '_[0-9]');
+      allow read, delete: if signedIn()
+        && (resource.data.ownerUid == request.auth.uid || resource.data.email == verifiedEmail());
     }
 
     // Leaderboard. The client writes to leaderboard/{game}/scores/{uid}
@@ -36,13 +255,40 @@ service cloud.firestore {
     function ownsScore(id) {
       return signedIn() && (id == request.auth.uid || id.matches(request.auth.uid + '_[a-z0-9]{6,20}'));
     }
+    // A guardian with role 'edit' writes the child's score under the OWNER's uid
+    // (id = ownerUid_pid, data.uid = ownerUid), never under their own.
+    function guardianScore(id) {
+      return signedIn()
+        && id.split('_').size() == 2
+        && id.split('_')[1].matches('[a-z0-9]{6,20}')
+        && id.split('_')[0] != request.auth.uid
+        && request.resource.data.uid == id.split('_')[0]
+        && isGuardian(id.split('_')[0])
+        && guardianRole(id.split('_')[0]) == 'edit';
+    }
+    // The score cannot exceed the totalPoints of the profile it belongs to (adult: users/{uid},
+    // child: users/{owner}/players/{pid}); the profile itself grows by bounded steps only.
+    function anchorPoints(id) {
+      return id.split('_').size() == 2
+        ? get(/databases/$(database)/documents/users/$(id.split('_')[0])/players/$(id.split('_')[1])).data.get('totalPoints', 0)
+        : get(/databases/$(database)/documents/users/$(id)).data.get('totalPoints', 0);
+    }
+    function validScore(d, id) {
+      return d.keys().hasOnly(['uid', 'username', 'avatar', 'photoURL', 'totalPoints', 'xp', 'level', 'updatedAt'])
+        && d.keys().hasAll(['uid', 'username', 'totalPoints'])
+        && shortString(d.username, 40)
+        && (!('avatar' in d) || d.avatar == null || shortString(d.avatar, 16))
+        && (!('photoURL' in d) || d.photoURL == null)
+        && (!('updatedAt' in d) || shortString(d.updatedAt, 40))
+        && d.totalPoints is number && d.totalPoints >= 0 && d.totalPoints <= 1000000000
+        && num(d, 'xp', 1000000000) && num(d, 'level', 1000)
+        && d.totalPoints <= anchorPoints(id);
+    }
     match /leaderboard/{game}/scores/{userId} {
       allow read: if signedIn();
-      allow create, update: if ownsScore(userId)
-        && request.resource.data.uid == request.auth.uid
-        && shortString(request.resource.data.username, 40)
-        && request.resource.data.totalPoints is number
-        && request.resource.data.totalPoints >= 0;
+      allow create, update: if ((ownsScore(userId) && request.resource.data.uid == request.auth.uid)
+                                || guardianScore(userId))
+        && validScore(request.resource.data, userId);
       allow delete: if ownsScore(userId);
     }
 
@@ -56,6 +302,27 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
       allow update: if false;
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Anonymous usage analytics. Anyone can create one valid event (no ids, no personal data).
+    // Events are immutable and only admins (doc admins/{uid}, created by hand) can read them.
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    match /analytics_events/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['ts', 'type', 'game', 'lang', 'auth', 'first'])
+        && request.resource.data.type in ['visit', 'play']
+        && request.resource.data.lang in ['es', 'en', 'eu', 'gl', 'ca', 'fr']
+        && shortString(request.resource.data.game, 24)
+        && request.resource.data.auth is bool
+        && request.resource.data.first is bool
+        && request.resource.data.ts == request.time;
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+    match /admins/{uid} {
+      allow read: if isOwner(uid);
+      allow write: if false;
     }
 
     // Weekly challenges: read-only for authenticated users (admin writes)

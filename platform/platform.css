@@ -8,25 +8,26 @@
 
 :root {
     /* Brand */
-    --hub-brand-color:   #6366f1;
+    --hub-brand-color:   #5a5df0;
     --hub-brand-light:   #818cf8;
     --hub-brand-dark:    #4f46e5;
     --hub-accent:        #f59e0b;
     --hub-success:       #10b981;
     --hub-danger:        #ef4444;
 
-    /* Dark theme (default) */
-    --bg-page:       #0f172a;
-    --bg-surface:    #1e293b;
-    --bg-raised:     #334155;
-    --bg-overlay:    rgba(0, 0, 0, 0.7);
-    --text-primary:  #f8fafc;
-    --text-secondary:#a8b8cc;
-    --text-muted:    #64748b;
-    --border-color:  #334155;
-    --shadow-sm:     0 2px 4px rgba(0,0,0,.3);
-    --shadow-md:     0 4px 12px rgba(0,0,0,.4);
-    --shadow-lg:     0 8px 24px rgba(0,0,0,.5);
+    /* Light theme (default since 2026-12-25; dark is chosen with the toggle and saved in games_hub_theme) */
+    --bg-page:       #f4f6fb;
+    --bg-surface:    #ffffff;
+    --bg-raised:     #eaeef7;
+    --bg-overlay:    rgba(15, 23, 42, 0.55);
+    --text-primary:  #0f172a;
+    --text-secondary:#475569;
+    --text-muted:    #566377;
+    --border-color:  #dbe1ee;
+    --hub-brand-light: #4f46e5;
+    --shadow-sm:     0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
+    --shadow-md:     0 6px 16px rgba(15,23,42,.10);
+    --shadow-lg:     0 14px 32px rgba(15,23,42,.14);
 
     /* Typography */
     --font-display: 'Orbitron', 'Segoe UI', sans-serif;
@@ -47,18 +48,20 @@
     --header-height: 56px;
 }
 
-/* Light theme override */
-[data-theme="light"] {
-    --bg-page:       #f8fafc;
-    --bg-surface:    #ffffff;
-    --bg-raised:     #f1f5f9;
-    --text-primary:  #1e293b;
-    --text-secondary:#475569;
-    --text-muted:    #64748b;
-    --border-color:  #e2e8f0;
-    --shadow-sm:     0 2px 4px rgba(0,0,0,.08);
-    --shadow-md:     0 4px 12px rgba(0,0,0,.12);
-    --shadow-lg:     0 8px 24px rgba(0,0,0,.16);
+/* Dark theme (opt in) */
+[data-theme="dark"] {
+    --bg-page:       #0f172a;
+    --bg-surface:    #1e293b;
+    --bg-raised:     #334155;
+    --bg-overlay:    rgba(0, 0, 0, 0.7);
+    --text-primary:  #f8fafc;
+    --text-secondary:#a8b8cc;
+    --text-muted:    #a3b1c6;
+    --border-color:  #334155;
+    --hub-brand-light: #818cf8;
+    --shadow-sm:     0 2px 4px rgba(0,0,0,.3);
+    --shadow-md:     0 4px 12px rgba(0,0,0,.4);
+    --shadow-lg:     0 8px 24px rgba(0,0,0,.5);
 }
 
 /* High-contrast override (WCAG AAA) */
@@ -538,7 +541,7 @@ a.platform-dropdown-item:hover { background: var(--bg-raised); }
 @media (max-width: 375px) {
     .platform-header-inner { padding: 0 8px; gap: 4px; }
     .platform-game-name    { max-width: 70px; }
-    .platform-icon-btn     { width: 30px; height: 30px; font-size: 1rem; }
+    .platform-icon-btn     { width: 44px; height: 44px; font-size: 1rem; }
     .platform-user-btn     { padding: 4px 6px 4px 4px; }
     .platform-lang-group .lang-pill { padding: 2px 4px; font-size: 0.7rem; }
     .platform-games-btn    { padding: 4px 6px; font-size: 0.8rem; }
@@ -600,16 +603,28 @@ html[data-large-text]{font-size:125%}
 }
 
 /* Touch targets: at least 40px for the shared header controls (override the 375px shrink above) */
-.platform-icon-btn, .platform-settings-panel .platform-icon-btn { min-width: 40px; min-height: 40px; width: 40px; height: 40px; }
+.platform-icon-btn, .platform-settings-panel .platform-icon-btn { min-width: 44px; min-height: 44px; width: 44px; height: 44px; }
 .platform-games-btn { min-height: 40px; min-width: 44px; }
 .platform-signin-btn { min-height: 40px; min-width: 40px; }
 .platform-logo { min-height: 40px; min-width: 40px; display: inline-flex; align-items: center; }
 .platform-lang-group .lang-pill { min-height: 36px; min-width: 36px; }
 @media (max-width: 375px) {
-    .platform-icon-btn { width: 40px; height: 40px; font-size: 1.1rem; }
+    .platform-icon-btn { width: 44px; height: 44px; font-size: 1.1rem; }
     .platform-lang-group .lang-pill { padding: 2px 6px; font-size: .75rem; }
 }
 .hub-footer a { display: inline-block; padding: 12px 8px; }
+
+/* ── Profile switch button in the header (picker: platform/profiles.js) ─────── */
+#platform-user-area { display: flex; align-items: center; gap: 6px; }
+.platform-switch-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 44px; min-height: 44px;
+  padding: 0 10px; border: 0; border-radius: var(--radius-lg); background: var(--bg-raised); color: var(--text-primary);
+  font: inherit; font-size: .875rem; cursor: pointer; }
+.platform-switch-btn:hover { background: var(--border-color); }
+@media (max-width: 640px) { .platform-switch-text { display: none; } }
+
+.pid-pin-row { flex-wrap: wrap; }
+.pid-pin-actions, .pid-pin-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.pid-pin-form .pid-fam-input { width: 9em; letter-spacing: .3em; text-align: center; }
 
 /* ── Player switcher ─────────────────────────────────────────────────────── */
 .pid-players { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
@@ -620,3 +635,56 @@ html[data-large-text]{font-size:125%}
 .pid-player small { display: block; color: var(--text-secondary); font-size: .8rem; }
 .pid-pav { font-size: 1.7rem; }
 .pid-del { min-width: 48px; padding: 0; }
+
+.platform-install-btn{min-height:40px;padding:0 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
+
+/* ── Family accounts (Familia screen) ─────────────────────────────────────── */
+.pid-modal h3.pid-fam-h { margin: 18px 0 8px; font-family: var(--font-display); font-size: 1rem; }
+.pid-fam-input { width: 100%; box-sizing: border-box; min-height: 48px; padding: 10px 12px; font-size: 1rem; font-family: inherit;
+  border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: var(--bg-raised); color: var(--text-primary); }
+.pid-fam-wide { width: 100%; min-height: 48px; margin-top: 12px; }
+a.pid-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; text-decoration: none; text-align: center; }
+.pid-fam-card { margin: 8px 0; padding: 12px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: var(--bg-raised); }
+.pid-fam-card p { margin: 0 0 8px; font-size: .92rem; line-height: 1.45; }
+.pid-fam-card .pid-actions { margin-top: 8px; }
+.pid-fam-card .pid-btn { min-height: 48px; }
+.pid-fam-msg { white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.pid-fam-row { display: flex; gap: 8px; align-items: center; justify-content: space-between; margin: 8px 0; }
+.pid-fam-who { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.pid-fam-who small { display: block; color: var(--text-secondary); font-size: .8rem; }
+.pid-fam-btn { min-height: 48px; min-width: 48px; flex: none; }
+.pid-fam-head { margin: 10px 0 0; font-size: .85rem; font-weight: 600; color: var(--text-secondary); }
+.pid-modal .pid-btn { min-height: 48px; }
+
+/* ── Reading comfort (platform/reading-comfort.js, docs/specs/04-reading-support.md) ───────────────
+   The script sets data-reading-comfort / data-rc-spacing / data-rc-font / data-rc-tint / data-rc-syllables on <html>.
+   Games opt in with .rc-text (readable measure) and .rc-syllables (syllable spans). Never a diagnosis wording. */
+.platform-settings-group { display: flex; flex-direction: column; gap: 10px; padding-left: 10px; border-left: 3px solid var(--border-color); }
+.platform-settings-group[hidden], .platform-settings-note[hidden] { display: none; }
+.platform-settings-note { font-size: .85rem; color: var(--text-secondary); }
+.platform-settings-group select { min-height: 44px; max-width: 55%; font: inherit; color: var(--text-primary); background: var(--bg-raised, var(--bg-surface));
+  border: 1px solid var(--border-color); border-radius: var(--radius-md, 8px); padding: 4px 8px; }
+.platform-settings-group input[type="checkbox"] { width: 28px; height: 28px; flex: none; }
+
+html[data-reading-comfort="on"] { --rc-letter: .04em; --rc-word: .12em; --rc-line: 1.6; }
+html[data-reading-comfort="on"][data-rc-spacing="normal"] { --rc-letter: 0em; --rc-word: .04em; --rc-line: 1.5; }
+html[data-reading-comfort="on"][data-rc-spacing="xwide"] { --rc-letter: .08em; --rc-word: .22em; --rc-line: 1.9; }
+html[data-reading-comfort="on"] body { letter-spacing: var(--rc-letter); word-spacing: var(--rc-word); overflow-wrap: anywhere; }
+html[data-reading-comfort="on"] :is(p, li, dd, label, .rc-text) { line-height: var(--rc-line); text-align: left; }
+html[data-reading-comfort="on"] .rc-text { max-width: 60ch; }
+html[data-reading-comfort="on"][data-rc-font="legible"] :where(body, body *):not(code, pre, kbd, samp, svg *) {
+  font-family: Verdana, "Segoe UI", Tahoma, "Trebuchet MS", system-ui, sans-serif; }
+
+html[data-reading-comfort="on"][data-rc-tint="cream"] { --bg-page: #faf3df; }
+html[data-reading-comfort="on"][data-rc-tint="gray"] { --bg-page: #eceef1; }
+html[data-reading-comfort="on"][data-rc-tint="cream"][data-theme="dark"] { --bg-page: #262016; }
+html[data-reading-comfort="on"][data-rc-tint="gray"][data-theme="dark"] { --bg-page: #26282c; }
+html[data-reading-comfort="on"][data-rc-tint] body { background-color: var(--bg-page); }
+
+html[data-rc-syllables="on"] .rc-syl:not(:last-child)::after { content: "\00b7"; content: "\00b7" / ""; opacity: .65; padding-inline: .04em; }
+html[data-rc-syllables="on"] .rc-syl:nth-child(even) { text-decoration: underline; text-decoration-color: var(--hub-brand-color, currentColor); text-underline-offset: .18em; }
+
+/* Review 2026-12-26: the sign-in button text did not reach AA contrast on the dark header; touch target at 44px. */
+[data-theme="dark"] .platform-signin-btn { color: #c7d2fe; border-color: #a5b4fc; }
+[data-theme="dark"] .platform-signin-btn:hover { background: var(--hub-brand-color); color: #fff; }
+.platform-signin-btn { min-height: 44px; min-width: 44px; }

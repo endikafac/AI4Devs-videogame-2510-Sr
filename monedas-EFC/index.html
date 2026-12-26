@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Monedas y compras">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Monedas y compras: cuenta monedas y billetes, paga justo, suma precios y da la vuelta en euros, sin fin y con la idea primero.">
+    <title>Monedas y compras | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="mo-main">
+
+    <section id="mo-home" class="mo-screen" aria-labelledby="mo-h1">
+        <h1 class="mo-title" id="mo-h1">Monedas y compras</h1>
+        <p class="mo-sub" id="mo-sub"></p>
+        <div class="mo-row" id="mo-levels" role="group"></div>
+        <div class="mo-row" id="mo-modes" role="group"></div>
+        <h2 class="mo-h2" id="mo-topics-h"></h2>
+        <div class="mo-topics" id="mo-topics"></div>
+        <p class="mo-note" id="mo-note"></p>
+        <p class="mo-note" id="mo-basque" hidden></p>
+    </section>
+
+    <section id="mo-lesson" class="mo-screen" hidden aria-labelledby="mo-lesson-h">
+        <button class="mo-quit" id="mo-lesson-back" type="button"></button>
+        <h2 class="mo-h2" id="mo-lesson-h" tabindex="-1"></h2>
+        <p class="mo-rule" id="mo-lesson-body"></p>
+        <h3 class="mo-h3" id="mo-lesson-ex-h"></h3>
+        <ul class="mo-examples" id="mo-lesson-ex"></ul>
+        <div class="mo-endbtns">
+            <button class="mo-btn" id="mo-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="mo-play" class="mo-screen" hidden aria-label="Monedas y compras">
+        <div class="mo-top">
+            <button class="mo-quit" id="mo-quit" type="button"></button>
+            <div class="mo-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="mo-barfill"></i></div>
+            <span class="mo-count" id="mo-count"></span>
+        </div>
+        <div class="mo-tools" id="mo-tools">
+            <span class="mo-streak" id="mo-streak" aria-live="polite"></span>
+            <button class="mo-tool" id="mo-hint" type="button"></button>
+            <button class="mo-tool" id="mo-rule" type="button"></button>
+            <button class="mo-tool" id="mo-finish" type="button" hidden></button>
+        </div>
+        <p class="mo-helpbox" id="mo-helpbox" role="status" hidden></p>
+        <div class="mo-card" id="mo-card"></div>
+        <p class="sr-only" id="mo-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="mo-end" class="mo-screen" hidden aria-labelledby="mo-endtitle">
+        <div class="mo-endbox">
+            <div class="mo-trophy" id="mo-trophy" aria-hidden="true"></div>
+            <div class="mo-stars" id="mo-stars" aria-hidden="true"></div>
+            <h2 id="mo-endtitle" tabindex="-1"></h2>
+            <p id="mo-endtext"></p>
+            <p class="mo-note" id="mo-endnote" hidden></p>
+            <ul class="mo-endlist" id="mo-endlist"></ul>
+            <div class="mo-endbtns">
+                <button class="mo-btn" id="mo-again" type="button"></button>
+                <button class="mo-btn ghost" id="mo-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

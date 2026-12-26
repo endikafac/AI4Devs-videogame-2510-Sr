@@ -7,8 +7,7 @@
  */
 
 /** Escape text for safe HTML interpolation (XSS protection). */
-const escHtml = v => String(v ?? '').replace(/[&<>"']/g,
-    c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const escHtml = Dom.esc; // platform/kit/dom.js must load first
 /** Only allow https avatar URLs. */
 const safeUrl = v => /^https:\/\//i.test(v || '') ? escHtml(v) : '';
 
@@ -26,11 +25,14 @@ const PlatformHeader = {
     init(opts = {}) {
         this._opts = { gameName: '', gameIcon: '', rootPath: '../', ...opts };
         this._inject();
+        if (!window.PlatformAnalytics) { const a = document.createElement('script'); a.src = this._opts.rootPath + 'platform/analytics.js'; document.body.appendChild(a); }
+        if (!window.PlatformPWA) { const w = document.createElement('script'); w.src = this._opts.rootPath + 'platform/pwa.js'; document.body.appendChild(w); }
         this._buildGamesMenu();
         this._bindEvents();
         this._syncLanguage();
         this._applyTheme();
         this._applyHighContrast();
+        this._loadReadingComfort();
         try {
             if (localStorage.getItem('games_hub_large') === '1') {
                 document.documentElement.setAttribute('data-large-text', '');
@@ -63,7 +65,7 @@ const PlatformHeader = {
 
                 <!-- Brand -->
                 <div class="platform-brand">
-                    <a href="${root}index.html" class="platform-logo" aria-label="${t('platformName')} – ${t('home')}">
+                    <a href="${escHtml(root)}index.html" class="platform-logo" aria-label="${t('platformName')} – ${t('home')}">
                         <span class="platform-logo-icon" aria-hidden="true">🎮</span>
                         <span class="platform-logo-text">${t('platformName')}</span>
                     </a>
@@ -71,7 +73,7 @@ const PlatformHeader = {
                     <div class="platform-breadcrumb" aria-hidden="true">
                         <span class="platform-breadcrumb-sep">›</span>
                         <span class="platform-game-name" id="platform-game-name">
-                            ${this._opts.gameIcon ? `${this._opts.gameIcon} ` : ''}${this._opts.gameName}
+                            ${this._opts.gameIcon ? `${escHtml(this._opts.gameIcon)} ` : ''}${escHtml(this._opts.gameName)}
                         </span>
                     </div>` : ''}
                 </div>
@@ -111,6 +113,9 @@ const PlatformHeader = {
                     <button class="lang-pill" data-lang="es-ES" aria-label="Castellano" title="Castellano">ES</button>
                     <button class="lang-pill" data-lang="en-US" aria-label="English"    title="English">EN</button>
                     <button class="lang-pill" data-lang="eu-ES" aria-label="Euskara"    title="Euskara">EU</button>
+                    <button class="lang-pill" data-lang="gl-ES" aria-label="Galego"     title="Galego">GL</button>
+                    <button class="lang-pill" data-lang="ca-ES" aria-label="Català"     title="Català">CA</button>
+                    <button class="lang-pill" data-lang="fr-FR" aria-label="Français"   title="Français">FR</button>
                 </div>
             </div>
             <div class="platform-settings-row">
@@ -127,10 +132,26 @@ const PlatformHeader = {
             <div class="platform-settings-row">
                 <span>${t('largeText')}</span>
                 <button class="platform-icon-btn" id="platform-large-btn" aria-label="${t('largeText')}" title="${t('largeText')}" aria-pressed="false">A+</button>
+            </div>
+            <div class="platform-settings-row">
+                <span>${t('readingComfort')}</span>
+                <button class="platform-icon-btn" id="platform-reading-btn" aria-label="${t('readingComfort')}" title="${t('readingComfort')}" aria-pressed="false"><span aria-hidden="true">Aa</span></button>
+            </div>
+            <div class="platform-settings-group" id="rc-options" role="group" aria-label="${t('readingComfort')}" hidden>
+                <p class="platform-settings-note" id="rc-player-note" hidden>${t('rcProfileNote')}</p>
+                <label class="platform-settings-row" for="rc-spacing"><span>${t('rcSpacing')}</span>
+                    <select id="rc-spacing"><option value="normal">${t('rcSpacingNormal')}</option><option value="wide">${t('rcSpacingWide')}</option><option value="xwide">${t('rcSpacingXwide')}</option></select></label>
+                <label class="platform-settings-row" for="rc-font"><span>${t('rcFont')}</span>
+                    <select id="rc-font"><option value="default">${t('rcFontDefault')}</option><option value="legible">${t('rcFontLegible')}</option></select></label>
+                <label class="platform-settings-row" for="rc-tint"><span>${t('rcTint')}</span>
+                    <select id="rc-tint"><option value="off">${t('rcTintOff')}</option><option value="cream">${t('rcTintCream')}</option><option value="gray">${t('rcTintGray')}</option></select></label>
+                <label class="platform-settings-row" for="rc-syllables"><span>${t('rcSyllables')}</span>
+                    <input type="checkbox" id="rc-syllables"></label>
             </div>`;
         document.body.appendChild(panel);
 
         // Insert before everything else in <body>
+        document.querySelectorAll('div#platform-header').forEach(el => el.remove());
         document.body.insertBefore(header, document.body.firstChild);
 
         // Toast container
@@ -167,14 +188,50 @@ const PlatformHeader = {
                 if (!saved) { await this._signOut(); return; }
                 this._userProfile = { ...this._userProfile, ...saved, photoURL: null };
             }
+            this._adultProfile = this._userProfile; // the signed in adult, for the "Yo" tile of the profile picker
             // A child is playing under this account: use their nickname, avatar and progress
             const kid = await PlatformFirestore.getActivePlayer(user.uid).catch(() => null);
             if (kid) this._userProfile = { ...this._userProfile, ...kid, uid: user.uid, photoURL: null };
         } else {
             this._userProfile = null;
         }
+        this._applyProfilePrefs();
         this._renderUserArea();
         document.dispatchEvent(new CustomEvent('platformProfileReady', { detail: this._userProfile }));
+        if (user) this._startPicker(user); // not awaited: the picker never delays the page
+    },
+
+    // ─── Profile picker ("Quien juega?", platform/profiles.js, loaded on demand) ───
+
+    _loadProfiles() {
+        if (window.PlatformProfiles) return Promise.resolve();
+        if (this._profilesP) return this._profilesP;
+        this._profilesP = new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = this._opts.rootPath + 'platform/profiles.js';
+            s.onload = () => resolve();
+            s.onerror = () => { this._profilesP = null; reject(new Error('profiles')); };
+            document.body.appendChild(s);
+        });
+        return this._profilesP;
+    },
+    /** Once per session after sign in: shows the picker when there are children to choose from. */
+    async _startPicker(user) {
+        if (!window.GamesHubDB || !this._adultProfile) return;
+        try {
+            await this._loadProfiles();
+            await PlatformProfiles.maybeAuto({ uid: user.uid, profile: this._adultProfile, returnFocus: document.getElementById('platform-switch-btn') });
+        } catch (e) { /* the picker is optional */ }
+    },
+    async _openPicker() {
+        const user = typeof PlatformAuth !== 'undefined' && PlatformAuth.currentUser;
+        if (!user) return;
+        try {
+            await this._loadProfiles();
+            const base = this._adultProfile
+                || await PlatformFirestore.getOrCreateProfile(user.uid, user, { account: true }).catch(() => user);
+            await PlatformProfiles.open({ uid: user.uid, profile: base, returnFocus: document.getElementById('platform-switch-btn') });
+        } catch (e) { this.showToast(PlatformI18n.t('famError'), 'error'); }
     },
 
     _renderUserArea() {
@@ -185,14 +242,19 @@ const PlatformHeader = {
 
         if (u) {
             const level    = PlatformFirestore.levelFromXP(u.xp || 0);
-            const lvlName  = PlatformI18n.getLevelName(level);
+            const lvlName  = escHtml(PlatformI18n.getLevelName(level));
             const initials = escHtml(u.avatar || (u.username || '?').charAt(0).toUpperCase());
             const avatar   = safeUrl(u.photoURL)
                 ? `<img src="${safeUrl(u.photoURL)}" referrerpolicy="no-referrer" alt="" aria-hidden="true">`
                 : `<span aria-hidden="true">${initials}</span>`;
 
-            const pts = (u.totalPoints || 0).toLocaleString();
-            area.innerHTML = `
+            const pts = (Number(u.totalPoints) || 0).toLocaleString();
+            const switchBtn = window.GamesHubDB ? `
+                <button class="platform-switch-btn" id="platform-switch-btn" type="button"
+                        aria-label="${t('pickSwitch')}" title="${t('pickSwitch')}">
+                    <span aria-hidden="true">👥</span><span class="platform-switch-text">${t('pickSwitch')}</span>
+                </button>` : '';
+            area.innerHTML = switchBtn + `
                 <button class="platform-user-btn" id="platform-user-btn"
                         aria-haspopup="true" aria-expanded="false"
                         aria-label="${escHtml(u.username)}, ${t('level')} ${level}: ${lvlName}">
@@ -203,13 +265,15 @@ const PlatformHeader = {
             `;
             document.getElementById('platform-user-btn')
                 ?.addEventListener('click', e => { e.stopPropagation(); this._toggleDropdown(); });
+            document.getElementById('platform-switch-btn')
+                ?.addEventListener('click', e => { e.stopPropagation(); this._openPicker(); });
             this._buildDropdown(u, level, lvlName);
         } else {
             const here = location.pathname.replace(/^\//, '') + location.search;
             const next = /^[\w\-./]+(\?[\w=&\-]*)?$/.test(here) && !/entrar\.html/.test(here) ? '?next=' + encodeURIComponent(here) : '';
             area.innerHTML = `
                 <a class="platform-signin-btn" id="platform-signin-btn"
-                   href="${this._opts.rootPath}entrar.html${next}"
+                   href="${escHtml(this._opts.rootPath)}entrar.html${escHtml(next)}"
                    aria-label="${t('signInWithGoogle')}">
                     ${this._googleIcon()}
                     <span class="platform-signin-text">${t('enter')}</span>
@@ -229,20 +293,20 @@ const PlatformHeader = {
                 <div class="platform-dropdown-username">${escHtml(u.avatar || '')} ${escHtml(u.username || t('guest'))}</div>
                 <div class="platform-dropdown-email">${escHtml(u.email)}</div>
                 <div class="platform-dropdown-xp">
-                    ${t('level')} ${level}: ${lvlName} · ${u.xp || 0} XP
-                    ${xpNext > 0 ? `<span style="color:var(--text-muted)"> (+${xpNext} → next)</span>` : ''}
+                    ${t('level')} ${level}: ${lvlName} · ${Number(u.xp) || 0} XP
+                    ${xpNext > 0 ? `<span style="color:var(--text-muted)"> (+${Number(xpNext) || 0} → next)</span>` : ''}
                 </div>
             </div>
             ${window.GamesHubDB ? `<button class="platform-dropdown-item" id="pd-players" role="menuitem">
                 <span aria-hidden="true">👨‍👩‍👧</span> ${t('players')}
             </button>` : ''}
-            <a class="platform-dropdown-item" href="${root}platform/stats.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/stats.html" role="menuitem">
                 <span aria-hidden="true">📊</span> Estadísticas
             </a>
-            <a class="platform-dropdown-item" href="${root}platform/achievements.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/achievements.html" role="menuitem">
                 <span aria-hidden="true">🏆</span> ${t('achievements')}
             </a>
-            <a class="platform-dropdown-item" href="${root}platform/privacy.html" role="menuitem">
+            <a class="platform-dropdown-item" href="${escHtml(root)}platform/privacy.html" role="menuitem">
                 <span aria-hidden="true">🔒</span> ${t('privacy')}
             </a>
             <button class="platform-dropdown-item" id="pd-signout" role="menuitem">
@@ -277,7 +341,8 @@ const PlatformHeader = {
             { href: `${root}typingMaster-EFC/index.html`, icon: '⌨️', label: 'TypeMaster',  key: '/typingMaster-EFC/' },
             { href: `${root}wordSearch-EFC/index.html`,   icon: '🔍', label: 'WordSearch',  key: '/wordSearch-EFC/'   },
             { href: `${root}crossword-EFC/index.html`,    icon: '✏️', label: 'Crucigrama',  key: '/crossword-EFC/'    },
-            { href: `${root}geoQuiz-EFC/index.html`,      icon: '🗺️', label: 'GeoQuiz',        key: '/geoQuiz-EFC/'         },
+            { href: `${root}mapas-EFC/index.html`,         icon: '🗺️', label: 'Mapas',          key: '/mapas-EFC/'           },
+            { href: `${root}readingCoach-EFC/index.html`, icon: '📖', label: 'Lectura', key: '/readingCoach-EFC/' },
             { href: `${root}tablaPeriodica-EFC/index.html`, icon: '🧪', label: 'Tabla periódica', key: '/tablaPeriodica-EFC/' },
             { href: `${root}euskera-EFC/index.html`,      icon: IKURRINA,    label: 'Nor-Nori-Nork',  key: '/euskera-EFC/'      },
             { href: `${root}englishVerbs-EFC/index.html`, icon: UNION_JACK,  label: 'Irregular Verbs', key: '/englishVerbs-EFC/' },
@@ -289,7 +354,7 @@ const PlatformHeader = {
         menu.innerHTML = games.map(g => {
             const isCurrent = currentPath.includes(g.key) ||
                 (g.key === '/index.html' && (currentPath.endsWith('/') || currentPath.endsWith('/index.html')) && !currentPath.includes('-EFC') && !currentPath.includes('-EHS'));
-            return `<a href="${g.href}" class="platform-game-link${isCurrent ? ' current' : ''}" role="menuitem">
+            return `<a href="${escHtml(g.href)}" class="platform-game-link${isCurrent ? ' current' : ''}" role="menuitem">
                 <span class="platform-game-icon" aria-hidden="true">${g.icon}</span>
                 <span>${g.label}</span>
             </a>`;
@@ -367,10 +432,11 @@ const PlatformHeader = {
     },
 
     async _signOut() {
+        try { if (window.PlatformProfiles && PlatformAuth.currentUser) PlatformProfiles.forget(PlatformAuth.currentUser.uid); } catch (e) {}
         if (typeof PlatformAuth !== 'undefined') await PlatformAuth.signOut();
         // If the current page is a game, redirect to hub
         const path = window.location.pathname;
-        if (path.includes('/mathMaster') || path.includes('/snake') || path.includes('/tableMaster') || path.includes('/typingMaster') || path.includes('/wordSearch') || path.includes('/crossword') || path.includes('/geoQuiz') || path.includes('/tablaPeriodica')) {
+        if (path.includes('/mathMaster') || path.includes('/snake') || path.includes('/tableMaster') || path.includes('/typingMaster') || path.includes('/wordSearch') || path.includes('/crossword') || path.includes('/geoQuiz') || path.includes('/mapas') || path.includes('/readingCoach') || path.includes('/tablaPeriodica')) {
             window.location.href = this._opts.rootPath + 'index.html';
         }
     },
@@ -386,18 +452,68 @@ const PlatformHeader = {
         });
     },
 
+    // ─── Reading comfort (platform/reading-comfort.js, docs/specs/04-reading-support.md) ───
+
+    /** Loads the syllable kit and the comfort script on demand, binds the panel and applies the active child's flag. */
+    _loadReadingComfort() {
+        const root = this._opts.rootPath;
+        const done = () => {
+            if (!window.PlatformReadingComfort) return;
+            window.PlatformReadingComfort.bindPanel(document, localStorage);
+            const p = this._userProfile;
+            if (p) window.PlatformReadingComfort.setPlayerFlag(document, localStorage, p.readingSupport === true);
+        };
+        const add = (file, cb) => { const s = document.createElement('script'); s.src = root + 'platform/' + file; s.onload = cb; document.body.appendChild(s); };
+        if (window.PlatformReadingComfort) return done();
+        const comfort = () => add('reading-comfort.js', done);
+        if (window.Syllables) comfort(); else add('kit/syllables.js', comfort);
+    },
+
     // ─── Theme & contrast ────────────────────────────────────────────────────
 
     _applyTheme() {
-        const saved = localStorage.getItem('games_hub_theme') || 'dark';
+        const saved = localStorage.getItem('games_hub_theme') || 'light';
         document.documentElement.setAttribute('data-theme', saved);
     },
 
+    // Language and theme are chosen per profile (the adult account and each child). A profile without saved choices
+    // starts in Spanish with the light theme. Guests keep the device-level choice.
+    _prefsKey() {
+        const p = this._userProfile;
+        if (!p || !p.uid) return null;
+        let pid = p.pid || '';
+        try { if (!pid && window.PlatformFirestore && PlatformFirestore._pid) pid = PlatformFirestore._pid(p.uid) || ''; } catch (e) { /* no picker yet */ }
+        return 'games_hub_prefs_' + p.uid + (pid ? '_' + pid : '');
+    },
+    _savePrefs() {
+        const k = this._prefsKey();
+        if (!k) return;
+        try {
+            localStorage.setItem(k, JSON.stringify({
+                lang: PlatformI18n.currentLanguage,
+                theme: document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light'
+            }));
+        } catch (e) { /* storage blocked */ }
+    },
+    _applyProfilePrefs() {
+        const k = this._prefsKey();
+        if (!k) return;
+        let saved = null;
+        try { saved = JSON.parse(localStorage.getItem(k)); } catch (e) { saved = null; }
+        const lang = saved && PlatformI18n.translations[saved.lang] ? saved.lang : 'es-ES';
+        const theme = saved && saved.theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        try { localStorage.setItem('games_hub_theme', theme); } catch (e) { /* storage blocked */ }
+        if (lang !== PlatformI18n.currentLanguage) { PlatformI18n.setLanguage(lang); if (this._syncLanguage) this._syncLanguage(); }
+        if (!saved) this._savePrefs();
+    },
+
     _toggleTheme() {
-        const current = document.documentElement.getAttribute('data-theme') || 'dark';
+        const current = document.documentElement.getAttribute('data-theme') || 'light';
         const next    = current === 'dark' ? 'light' : 'dark';
         document.documentElement.setAttribute('data-theme', next);
         localStorage.setItem('games_hub_theme', next);
+        this._savePrefs();
         // Sync with game-level setting if available
         if (typeof MathMasterGame !== 'undefined' && MathMasterGame.setTheme) {
             MathMasterGame.setTheme(next);
@@ -482,6 +598,7 @@ const PlatformHeader = {
             const pill = e.target.closest('.lang-pill[data-lang]');
             if (pill && pill.closest('#platform-lang-group')) {
                 PlatformI18n.setLanguage(pill.dataset.lang);
+                this._savePrefs();
                 this._syncLanguage();
             }
         });
@@ -564,3 +681,6 @@ const PlatformHeader = {
         if (returnEl) setTimeout(() => returnEl.focus(), 0);
     }
 };
+
+// Expose the top-level const so games can call PlatformHeader.showToast through window.
+if (typeof window !== 'undefined') window.PlatformHeader = PlatformHeader;
