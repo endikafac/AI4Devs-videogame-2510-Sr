@@ -29,6 +29,7 @@ export default {
     'giraEncaja-EFC/{engine,skills}.js',
     'calculoMental-EFC/engine.js',
     'snake-EHS/engine.js',
+    'arkanoid-CSM/engine.js',
     'platform/kit/iso.js',
     'platform/kit/{mastery,pool}.js',
     'platform/kit/{dom,actions}.js',
