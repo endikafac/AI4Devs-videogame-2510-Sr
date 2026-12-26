@@ -757,7 +757,7 @@ const RobotGame = (() => {
     function tryMaze() { playCode(editCode(), false); }
     /** Checks a code with the solver and starts playing it. fromLoad: the code came from the code field or the URL. */
     function playCode(code, fromLoad) {
-        const r = E.checkCustom(code);
+        let r; try { r = E.checkCustom(code); } catch (e) { r = { ok: false, error: 'hard' }; }
         if (!r.ok) { msg(t('e_' + r.error), 'bad'); return false; }
         const def = E.decodeLevel(code).def;
         S.band = def.band; if (fromLoad || !S.edit) editFrom(def);

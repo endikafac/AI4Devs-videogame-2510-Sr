@@ -813,6 +813,8 @@
         const cap = BAND_GRID[band];
         if (rows.length < 2 && rows[0].length < 2) return { ok: false, error: 'size' };
         if (rows.length > cap || rows[0].length > cap || rows.some(r => r.length !== rows[0].length)) return { ok: false, error: 'size' };
+        // Each star doubles the solver's state space (bitmask), so a shared or drawn maze needs a small cap to stay solvable in time.
+        if ((code.match(/\*/g) || []).length > (band === 'b56' || band === 'b78' ? 4 : 3)) return { ok: false, error: 'stars' };
         const def = { id: 'mine', band, rows, allow: BAND_ALLOW[band], maxRepeat: band === 'b56' ? 2 : 9, concept: 'seq', budget: BAND_CAP[band] };
         try { parseLevel(def); } catch (e) { return { ok: false, error: /without start/.test(e.message) ? 'start' : /without goal/.test(e.message) ? 'goal' : 'shape' }; }
         return { ok: true, def };
@@ -836,7 +838,8 @@
         if (!d.ok) return d;
         const level = parseLevel(d.def);
         if (!connected(level)) return { ok: false, error: 'unsolvable' };
-        const s = solve(level, { maxCost: level.budget, maxNodes: 200000 });
+        let s;
+        try { s = solve(level, { maxCost: level.budget, maxNodes: 200000 }); } catch (e) { return { ok: false, error: 'hard' }; }
         if (s.status !== 'solved') return { ok: false, error: 'hard' };   // open path, but more blocks than this age has
         level.min = s.min; level.sol = s.program;
         return { ok: true, level };

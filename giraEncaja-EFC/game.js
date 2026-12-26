@@ -548,7 +548,7 @@ const GiraEncajaGame = (() => {
         if ($('ge-play-screen').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key, tag = e.target && e.target.tagName;
         if (tag === 'SELECT' || tag === 'INPUT') return;
-        if (k === 'Escape') { if (!$('ge-map').hidden) { e.preventDefault(); toggleMap(false); } return; }
+        if (k === 'Escape') { if (!$('ge-map').hidden) { e.preventDefault(); toggleMap(false); const mb = $('ge-map-btn'); if (mb) mb.focus(); } return; }
         if (!S.q || S.answered) return;
         const onButton = tag === 'BUTTON' && !e.target.classList.contains('ge-opt');
         if (k === 'ArrowRight' || k === 'ArrowDown') { if (S.q.kind === 'turn') return; e.preventDefault(); move(1); }

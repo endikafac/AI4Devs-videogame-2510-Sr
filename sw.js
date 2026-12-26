@@ -5,7 +5,7 @@
  * Version: bump CACHE_VERSION to force cache refresh after deploys
  */
 
-const CACHE_VERSION = 'v1.38.0';
+const CACHE_VERSION = 'v1.38.1';
 const STATIC_CACHE  = `games-hub-static-${CACHE_VERSION}`;
 const PAGE_CACHE    = `games-hub-pages-${CACHE_VERSION}`;
 
@@ -136,7 +136,10 @@ self.addEventListener('fetch', event => {
 async function staleWhileRevalidate(event, cacheName, isPage) {
     const request = event.request;
     const cache = await caches.open(cacheName);
-    const cached = await cache.match(request);
+    // Pages: ignore the query string (?seed=, ?lvl=, ?course= are read by the page itself, the HTML is the same), and fall back
+    // to the copy precached at install time so a game never opened before still starts offline.
+    let cached = await cache.match(request, isPage ? { ignoreSearch: true } : undefined);
+    if (!cached && isPage) cached = await caches.match(request, { ignoreSearch: true });
     const refresh = fetch(isPage ? request.url : request, { cache: 'no-cache', credentials: 'same-origin' })
         .then(res => { if (res && res.ok) cache.put(request, res.clone()); return res; })
         .catch(() => null);

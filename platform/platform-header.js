@@ -482,7 +482,7 @@ const PlatformHeader = {
         const p = this._userProfile;
         if (!p || !p.uid) return null;
         let pid = p.pid || '';
-        try { if (!pid && window.PlatformProfiles && PlatformProfiles._pid) pid = PlatformProfiles._pid(p.uid) || ''; } catch (e) { /* no picker yet */ }
+        try { if (!pid && window.PlatformFirestore && PlatformFirestore._pid) pid = PlatformFirestore._pid(p.uid) || ''; } catch (e) { /* no picker yet */ }
         return 'games_hub_prefs_' + p.uid + (pid ? '_' + pid : '');
     },
     _savePrefs() {

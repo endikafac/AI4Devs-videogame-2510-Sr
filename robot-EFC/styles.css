@@ -135,3 +135,7 @@ button.ro-cell:hover { filter: brightness(.95); }
 :focus-visible { outline: 3px solid var(--hub-accent, #f59e0b); outline-offset: 3px; }
 @media (max-width: 380px) { .ro-count { min-width: 0; font-size: .85rem; } .ro-main { padding-left: 10px; padding-right: 10px; } .ro-btn { padding: 8px 14px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+/* Review 2026-12-26: cells that are buttons (maze editor, "predict") keep a 44px target; a wide grid scrolls inside its own box. */
+button.ro-cell { min-width: 44px; min-height: 44px; }
+.ro-grid:has(button.ro-cell) { overflow-x: auto; }

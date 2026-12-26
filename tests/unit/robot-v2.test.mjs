@@ -276,3 +276,18 @@ test('UC-GH-310 should_prove_a_drawn_maze_can_be_solved', () => {
   const sense = E.checkCustom('b1112:>..../####./####G');
   assert.ok(sense.ok && sense.level.allow.colors.includes('w'));
 });
+
+// Review 2026-12-26: a valid-looking code with many stars made the solver run for minutes or throw.
+test('should_refuse_a_shared_maze_with_too_many_stars_before_the_solver_runs', () => {
+  const t0 = Date.now();
+  const many = 'b1112:>.*.*.*./.*.*.*../......../.......G';
+  assert.deepEqual(E.decodeLevel(many), { ok: false, error: 'stars' });
+  assert.deepEqual(E.checkCustom(many), { ok: false, error: 'stars' });
+  assert.equal(E.decodeLevel('b56:>*.*./.*.*./*...G').error, 'stars'); // 5 stars in b56
+  assert.ok(Date.now() - t0 < 200, 'refused without searching');
+});
+
+test('should_accept_up_to_the_star_limit_of_the_band', () => {
+  assert.equal(E.decodeLevel('b78:>*.*/.*.*/...G').ok, true);   // 4 stars in b78
+  assert.equal(E.decodeLevel('b1112:>*.*/.*../...G').ok, true); // 3 stars in b1112
+});

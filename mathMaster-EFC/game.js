@@ -2429,6 +2429,7 @@ function setTheme(theme) {
     // Sync with platform-wide key (used by platform header)
     localStorage.setItem('games_hub_theme', theme === 'light' ? 'light' : 'dark');
     localStorage.setItem('mathmaster_theme', theme === 'light' ? 'light' : 'dark');
+    if (window.PlatformHeader && PlatformHeader._savePrefs) PlatformHeader._savePrefs(); // theme is kept per profile
 }
 
 function setHighContrast(enabled) {
