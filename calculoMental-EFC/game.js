@@ -49,6 +49,9 @@ const CalculoMentalGame = (() => {
     function loadProg() {
         let p; try { p = JSON.parse(localStorage.getItem(key())); } catch (e) { p = null; }
         S.prog = Object.assign(blank(), p || {});
+        // A link from Jakin-mina (or a teacher) can open the game in a course: ?course=p3 (valid keys only), then remembered.
+        const fromUrl = new URLSearchParams(location.search).get('course');
+        if (fromUrl && Object.prototype.hasOwnProperty.call(DATA.COURSES, fromUrl)) { S.prog.course = fromUrl; saveProg(); }
         const c = S.prog.course;
         if (c && DATA.COURSES[c]) S.course = c;
         else { const b = (window.AgeLevel && AgeLevel.get && AgeLevel.get()) || null; S.course = DATA.COURSE_OF_BAND[DATA.BANDS.includes(b) ? b : 'b78']; }

@@ -153,3 +153,9 @@ Lessons are help, never a gate.
 ## UC-GH-275 Daily challenge
 - **Main:** the mode "Reto del día" gives ten questions that depend only on the day and the course (everybody in the same course gets the same set, at the course's first level, no reviews mixed in). Finishing it marks the mode with a tick for the rest of the day and says to come back tomorrow; it can be played again.
 - **Test:** `tests/e2e/calculoMental.spec.mjs`, `tests/unit/calculoMental2.test.mjs`.
+
+## UC-GH-276 Open in a course from a link
+- **Actor:** a child or teacher following a link, for example from Jakin-mina ("Cálculo mental de 3.º").
+- **Main:** `calculoMental-EFC/index.html?course=p3` opens the game in that course (keys `p1`..`p6`, `s1`, `s2`, `adult`) and remembers it for the profile.
+- **Errors:** an unknown key (including `__proto__`) is ignored and the remembered or age based course is used.
+- **Test:** `tests/e2e/calculoMental.spec.mjs`.

@@ -606,3 +606,11 @@ test('UC-GH-260 calculoMental: screenshots at 390 and 1280 px for the visual rev
   }
   expect(page.errors).toEqual([]);
 });
+
+test('UC-GH-276 calculoMental: a link with ?course= opens the game in that course, and a bad value is ignored', async ({ page }) => {
+  await page.goto(`/${URL}?course=p5`); await page.waitForSelector('#cm-q');
+  await expect(page.locator('#cm-course')).toHaveValue('p5');
+  await page.goto(`/${URL}?course=__proto__`); await page.waitForSelector('#cm-q');
+  await expect(page.locator('#cm-course')).toHaveValue('p5'); // the earlier valid choice is remembered, the bad value changes nothing
+  expect(page.errors).toEqual([]);
+});
