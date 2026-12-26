@@ -1,71 +1,100 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" id="html-root">
 <head>
+    <script src="../platform/nav.js"></script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Arkanoid Game</title>
-    <style>
-        body {
-            margin: 0;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            background: var(--bg-page, #f4f6fb);
-            font-family: Arial, sans-serif;
-        }
-
-        .game-container {
-            text-align: center;
-            background: #0f0f1e; padding: 16px; border-radius: 20px; box-shadow: 0 14px 32px rgba(15,23,42,.18);
-        }
-
-        canvas {
-            max-width: 100%;
-            height: auto;
-            border: 2px solid #fff;
-            background-color: #000;
-            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
-        }
-
-        .info {
-            color: #fff;
-            margin-top: 20px;
-            font-size: 18px;
-        }
-
-        .score {
-            color: #0ff;
-            font-size: 24px;
-            margin-bottom: 10px;
-        }
-
-        .game-over {
-            color: #ff0;
-            font-size: 28px;
-            margin-top: 20px;
-            display: none;
-        }
-
-        .controls {
-            color: #fff;
-            margin-top: 20px;
-            font-size: 16px;
-        }
-    </style>
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Arkanoid">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Arkanoid: rompe ladrillos con la pala, recoge cápsulas y practica múltiplos, tablas y cuentas mientras juegas.">
+    <title>Arkanoid | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
 </head>
 <body>
-    <div class="game-container">
-        <div class="score">Puntuación: <span id="score">0</span></div>
-        <canvas id="gameCanvas" width="480" height="320"></canvas>
-        <div class="info">
-            <div class="controls">Usa las flechas ← → o A/D para mover la paleta</div>
-            <div id="gameOver" class="game-over">¡Juego Terminado! Presiona F5 para reiniciar</div>
-        </div>
-    </div>
+<main id="main-content" class="ak-main">
+    <h1 class="ak-title" id="ak-h1">Arkanoid</h1>
 
-    <script src="index.init.js"></script>
-<script src="../platform/embed.js" data-root="../" data-game="Arkanoid" data-icon="🧱"></script>
+    <section class="ak-bar" id="ak-bar" aria-label="Arkanoid">
+        <div class="ak-modes" id="ak-modes" role="group"></div>
+        <div class="ak-picks">
+            <div class="ak-pick"><label class="ak-picklabel" for="ak-age" id="ak-age-l"></label><select class="ak-select" id="ak-age"></select></div>
+            <div class="ak-pick" id="ak-level-box"><label class="ak-picklabel" for="ak-level" id="ak-level-l"></label><select class="ak-select" id="ak-level"></select></div>
+        </div>
+    </section>
+
+    <section class="ak-play" id="ak-play" aria-label="Arkanoid">
+        <div class="ak-side">
+            <div class="ak-hud" id="ak-hud">
+                <span class="ak-stat"><span class="ak-stat-l" id="ak-l-score"></span><span class="ak-stat-v" id="ak-score">0</span></span>
+                <span class="ak-stat"><span class="ak-stat-l" id="ak-l-best"></span><span class="ak-stat-v" id="ak-best">0</span></span>
+                <span class="ak-stat" id="ak-st-lives"><span class="ak-stat-l" id="ak-l-lives"></span><span class="ak-stat-v" id="ak-lives"></span></span>
+                <span class="ak-stat" id="ak-st-time" hidden><span class="ak-stat-l" id="ak-l-time"></span><span class="ak-stat-v" id="ak-time">60</span></span>
+                <span class="ak-stat"><span class="ak-stat-l" id="ak-l-level"></span><span class="ak-stat-v" id="ak-level-v"></span></span>
+            </div>
+            <div class="ak-target" id="ak-target" hidden>
+                <span class="ak-target-l" id="ak-target-l"></span>
+                <strong class="ak-target-v" id="ak-target-v"></strong>
+                <span class="ak-flash" id="ak-flash"></span>
+            </div>
+            <div class="ak-chips" id="ak-chips" aria-hidden="true"></div>
+            <div class="ak-controls" id="ak-controls">
+                <button class="ak-btn" id="ak-pause" type="button"></button>
+                <button class="ak-btn ak-toggle" id="ak-btns" type="button" aria-pressed="false"></button>
+                <span class="ak-snd" id="ak-snd"></span>
+            </div>
+        </div>
+        <div class="ak-col">
+            <div class="ak-wrap" id="ak-wrap" tabindex="-1">
+                <canvas id="ak-canvas" width="480" height="640" role="img" aria-label="Arkanoid"></canvas>
+                <div class="ak-overlay" id="ak-overlay" role="dialog" aria-modal="true" aria-labelledby="ak-ov-title" hidden>
+                    <div class="ak-panel">
+                        <h2 id="ak-ov-title" tabindex="-1"></h2>
+                        <p id="ak-ov-text"></p>
+                        <p class="ak-ov-extra" id="ak-ov-extra"></p>
+                        <button class="ak-btn ak-primary" id="ak-ov-go" type="button"></button>
+                    </div>
+                </div>
+            </div>
+            <div class="ak-pad" id="ak-pad" hidden>
+                <button class="ak-padbtn" id="ak-pad-l" type="button"></button>
+                <button class="ak-padbtn" id="ak-pad-r" type="button"></button>
+            </div>
+        </div>
+    </section>
+
+    <details class="ak-more" id="ak-more">
+        <summary id="ak-more-s"></summary>
+        <p class="ak-note" id="ak-how-controls"></p>
+        <p class="ak-note" id="ak-how-mode"></p>
+        <p class="ak-note" id="ak-saved"></p>
+        <p class="ak-note" id="ak-basque" hidden></p>
+    </details>
+    <p class="sr-only" id="ak-live" role="status" aria-live="polite"></p>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/agelevel.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
 </body>
 </html>
