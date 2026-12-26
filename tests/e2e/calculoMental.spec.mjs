@@ -132,6 +132,7 @@ test('UC-GH-266 calculoMental: a big number pad in the thumb zone on a phone (di
   await page.keyboard.press('Backspace'); await page.keyboard.type(String(q2.answer).slice(-1));
   await page.keyboard.press('Enter');
   await expect(page.locator('#cm-fb')).toContainText('Correcto');
+  await page.waitForTimeout(1200); // the shared "pop" animation scales the card for a moment; measure after it settles
   const card = await page.locator('#cm-card').boundingBox(), side = await page.locator('#cm-side').boundingBox();
   expect(side.x).toBeGreaterThan(card.x + card.width - 4); expect(card.width).toBeGreaterThan(500);
   expect(await hScroll(page)).toBeLessThanOrEqual(0);

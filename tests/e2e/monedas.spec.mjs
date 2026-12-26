@@ -357,6 +357,7 @@ test('UC-GH-207 monedas: interface in es, en and eu with the right euro format a
 });
 
 test('UC-GH-207 monedas: axe is clean on every screen at 320, 768 and 1280 px, no horizontal scroll, touch targets, reduced motion', async ({ page }) => {
+  test.setTimeout(240_000); // runs axe on every screen at three widths
   const axe = async label => {
     const res = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).exclude('#platform-header').analyze();
     expect(res.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(' | ')}`), 'axe ' + label).toEqual([]);
