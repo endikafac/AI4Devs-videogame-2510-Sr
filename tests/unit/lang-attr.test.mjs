@@ -31,8 +31,10 @@ test('should_set_html_lang_from_stored_language_when_page_loads', () => {
   assert.equal(load({ stored: 'eu-ES' }).el.lang, 'eu');
 });
 
-test('should_set_html_lang_from_browser_language_when_nothing_is_stored', () => {
-  assert.equal(load({ nav: 'fr-FR' }).el.lang, 'fr');
+// UC-GH-340: Castilian Spanish is the default; the browser language no longer decides.
+test('should_set_html_lang_to_spanish_when_nothing_is_stored_whatever_the_browser_says', () => {
+  assert.equal(load({ nav: 'fr-FR' }).el.lang, 'es');
+  assert.equal(load({ nav: 'en-US' }).el.lang, 'es');
   assert.equal(load({ nav: 'de-DE', lang: 'xx' }).el.lang, 'es');
 });
 
