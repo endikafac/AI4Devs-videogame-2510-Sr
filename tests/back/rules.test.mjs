@@ -90,6 +90,18 @@ test('B-NICK: nicknames are unique, gettable but not listable, never overwritten
   await assertSucceeds(deleteDoc(doc(as('u1'), 'nicknames/pipo')));
 });
 
+// UC-GH-662: nickname and display name format. Existing, ordinary names keep working.
+test('B-NICKFMT: the nickname key and the display names are bounded and carry no markup', async () => {
+  await assertSucceeds(setDoc(doc(as('u1'), 'nicknames/alex_2-b'), { uid: 'u1', createdAt: 1 }));
+  await assertFails(setDoc(doc(as('u1'), 'nicknames/ab'), { uid: 'u1', createdAt: 1 }));
+  await assertFails(setDoc(doc(as('u1'), 'nicknames/' + 'a'.repeat(17)), { uid: 'u1', createdAt: 1 }));
+  await assertFails(setDoc(doc(as('u1'), 'nicknames/a<b>c'), { uid: 'u1', createdAt: 1 }));
+  await assertSucceeds(setDoc(doc(as('u1'), 'users/u1/players/p1'), { username: 'María José O\'Neil.', avatar: '🦊' }));
+  await assertFails(setDoc(doc(as('u1'), 'users/u1/players/p2'), { username: '<img src=x>', avatar: '🦊' }));
+  await assertFails(setDoc(doc(as('u1'), 'users/u1/players/p3'), { username: 'a'.repeat(41), avatar: '🦊' }));
+  await assertFails(setDoc(doc(as('u1'), 'users/u1/players/p4'), { username: 'line\nbreak', avatar: '🦊' }));
+});
+
 // ---- leaderboard (SEC-3) ----
 test('B-LEADER: only the owner writes a score, adult or child id', async () => {
   await env.withSecurityRulesDisabled(async ctx => {

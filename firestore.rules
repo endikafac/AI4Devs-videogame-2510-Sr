@@ -11,6 +11,11 @@ service cloud.firestore {
     function shortString(v, max) {
       return v is string && v.size() <= max;
     }
+    // Display name (username in users, players and ranking rows): at most 40 characters and nothing that can carry markup
+    // or control characters. Spaces, accents and punctuation stay valid so names that already exist keep working.
+    function safeName(v) {
+      return shortString(v, 40) && !v.matches('.*[<>&"\\r\\n\\t].*');
+    }
 
     // Family accounts (docs/cuenta-familiar.md). Children hang under the owner:
     // users/{owner}/players/{pid}. Other adults ("guardians", doc
@@ -104,7 +109,7 @@ service cloud.firestore {
                                'xp', 'totalPoints', 'level', 'pin', 'interests', 'readingSupport'])
         // Reading comfort (docs/specs/04-reading-support.md): a plain boolean presentation setting, never a diagnosis.
         && (!('readingSupport' in d) || d.readingSupport is bool)
-        && (!('username' in d) || shortString(d.username, 40))
+        && (!('username' in d) || safeName(d.username))
         && (!('nicknameKey' in d) || shortString(d.nicknameKey, 40))
         && (!('avatar' in d) || shortString(d.avatar, 16))
         && (!('photoURL' in d) || d.photoURL == null)
@@ -134,7 +139,7 @@ service cloud.firestore {
     match /users/{userId} {
       allow read, delete: if isOwner(userId);
       allow create, update: if isOwner(userId)
-        && shortString(request.resource.data.username, 40)
+        && safeName(request.resource.data.username)
         && validCounters(request.resource.data)
         && (resource == null ? startOk(request.resource.data) : stepOk(request.resource.data, resource.data));
 
@@ -276,7 +281,7 @@ service cloud.firestore {
     function validScore(d, id) {
       return d.keys().hasOnly(['uid', 'username', 'avatar', 'photoURL', 'totalPoints', 'xp', 'level', 'updatedAt'])
         && d.keys().hasAll(['uid', 'username', 'totalPoints'])
-        && shortString(d.username, 40)
+        && safeName(d.username)
         && (!('avatar' in d) || d.avatar == null || shortString(d.avatar, 16))
         && (!('photoURL' in d) || d.photoURL == null)
         && (!('updatedAt' in d) || shortString(d.updatedAt, 40))
@@ -294,10 +299,12 @@ service cloud.firestore {
 
     // Unique nicknames: doc id = normalised nickname. Anyone signed in can check
     // one by id (get) but nobody can list them. A claim can never be overwritten.
+    // The key is the nickname lower-cased without accents: 3 to 16 letters, digits, _ or - (same rule as the client, identity.js).
     match /nicknames/{key} {
       allow get: if signedIn();
       allow list: if false;
       allow create: if signedIn()
+        && key.matches('[\\p{L}\\p{N}_-]{3,16}')
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.keys().hasOnly(['uid', 'createdAt']);
       allow update: if false;
