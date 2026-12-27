@@ -67,13 +67,15 @@ const RobotGame = (() => {
     const key = () => 'robot_prog_' + owner();
     const freshProg = () => ({ levels: {}, lessons: {}, solved: 0, endless: 0, last: null, modes: { predict: { n: 0, right: 0 }, fix: { n: 0 }, complete: { n: 0 }, create: { n: 0 } }, mine: [] });
     function loadProg() {
-        let p; try { p = JSON.parse(localStorage.getItem(key())); } catch (e) { p = null; }
+        S.progKey = key();
+        let p; try { p = JSON.parse(localStorage.getItem(S.progKey)); } catch (e) { p = null; }
         const base = freshProg();
         S.prog = Object.assign(base, p && typeof p === 'object' ? p : {});
         S.prog.modes = Object.assign(base.modes, S.prog.modes || {});
         if (!Array.isArray(S.prog.mine)) S.prog.mine = [];
     }
-    function saveProg() { try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
+    // Never write progress loaded for another owner (guest or account before the profile is known) over this owner's.
+    function saveProg() { if (key() !== S.progKey) return; try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
     function defaultBand() {
         const b = (window.AgeLevel && AgeLevel.get()) || null, i = b ? AgeLevel.BANDS.indexOf(b) : -1;
         return i < 0 ? 'b56' : E.BANDS[Math.min(i, E.BANDS.length - 1)];
@@ -152,6 +154,7 @@ const RobotGame = (() => {
         const l = I.lesson(uiLang(), id);
         S.lessonOpen = id; $('ro-lesson').hidden = false;
         $('ro-lesson-h').textContent = l.title; $('ro-lesson-body').textContent = l.body; $('ro-lesson-ex-h').textContent = t('lessonExamples');
+        $('ro-lesson-more').open = false;
         const ul = $('ro-lesson-ex'); ul.textContent = '';
         EXAMPLES[id].forEach((p, i) => {
             const li = el('li');
@@ -806,6 +809,8 @@ const RobotGame = (() => {
         const shared = new URLSearchParams(location.search).get('lvl');
         if (!(shared && playCode(shared, true))) resume();
         if (window.PlatformAuth && PlatformAuth.onAuthStateChanged) PlatformAuth.onAuthStateChanged(u => { S.user = u || null; loadProg(); if (S.drawer) renderDrawer(); });
+        // The child's profile id arrives after the first auth state: reload the progress stored for it (UC-GH-660).
+        document.addEventListener('platformProfileReady', () => { if (key() !== S.progKey) { loadProg(); if (S.drawer) renderDrawer(); } });
         window.addEventListener('platformLanguageChanged', repaint);
         const j = J(); if (j && j.mountSoundToggle) j.mountSoundToggle($('ro-tools'));
     }
