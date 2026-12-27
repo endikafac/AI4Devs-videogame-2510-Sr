@@ -47,7 +47,8 @@ const CalculoMentalGame = (() => {
     }
     const key = () => 'calculoMental_prog_' + owner();
     function loadProg() {
-        let p; try { p = JSON.parse(localStorage.getItem(key())); } catch (e) { p = null; }
+        S.progKey = key();
+        let p; try { p = JSON.parse(localStorage.getItem(S.progKey)); } catch (e) { p = null; }
         S.prog = Object.assign(blank(), p || {});
         // A link from Jakin-mina (or a teacher) can open the game in a course: ?course=p3 (valid keys only), then remembered.
         const fromUrl = new URLSearchParams(location.search).get('course');
@@ -57,7 +58,8 @@ const CalculoMentalGame = (() => {
         else { const b = (window.AgeLevel && AgeLevel.get && AgeLevel.get()) || null; S.course = DATA.COURSE_OF_BAND[DATA.BANDS.includes(b) ? b : 'b78']; }
         S.band = course().band;
     }
-    function saveProg() { try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
+    // Never write progress loaded for another owner (guest or account before the profile is known) over this owner's.
+    function saveProg() { if (key() !== S.progKey) return; try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
 
     // ---- screens ----
     const SCREENS = ['cm-lesson', 'cm-play-screen', 'cm-end'];
@@ -529,6 +531,8 @@ const CalculoMentalGame = (() => {
             if (owner() === was) return;
             loadProg(); renderBar(); startRound();
         });
+        // The child's profile id arrives after the first auth state: reload the progress stored for it (UC-GH-660).
+        document.addEventListener('platformProfileReady', () => { if (key() !== S.progKey) { loadProg(); renderBar(); startRound(); } });
         window.addEventListener('platformLanguageChanged', () => {
             paintStatic(); renderBar();
             if (!$('cm-play-screen').hidden && S.q && !S.answered) { const sel = S.sel; renderQuestion(S.q); if (sel >= 0) select(sel); progress(); }

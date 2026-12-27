@@ -754,12 +754,27 @@ test('UC-GH-310 robot: draw a maze, prove it can be solved, play it, share the c
   expect(page.errors).toEqual([]);
 });
 
+test('UC-GH-661 robot: the first idea card is compact on a phone and its button is visible without scrolling', async ({ page }) => {
+  await openGame(page);
+  const card = page.locator('#ro-lesson');
+  await expect(card).toBeVisible();
+  const box = await card.boundingBox();
+  expect(box.height).toBeLessThanOrEqual(844 * 0.4);
+  await expect(page.locator('#ro-lesson-more')).not.toHaveAttribute('open', '');
+  const go = await page.locator('#ro-lesson-go').boundingBox();
+  expect(go.y + go.height).toBeLessThanOrEqual(844);
+  await page.click('#ro-lesson-ex-h');
+  await expect(page.locator('#ro-lesson-ex > li').first()).toBeVisible();
+  expect(page.errors).toEqual([]);
+});
+
 test('UC-GH-311 robot: the idea card can load its examples into the editor to run and change them (use, modify)', async ({ page }) => {
   await openGame(page);
   await goLevel(page, 'b78-02');
   await page.click('#ro-rule');
   await expect(page.locator('#ro-lesson-h')).toHaveText('Repetir en vez de copiar');
   await expect(page.locator('.ro-try-ex')).toHaveCount(2);
+  await page.click('#ro-lesson-ex-h'); // the examples are folded in the compact card (UC-GH-661)
   await page.locator('.ro-try-ex').first().click();
   await expect(page.locator('#ro-lesson')).toBeHidden();
   await expect(page.locator('#ro-msg')).toContainText('Ejemplo cargado');
@@ -811,6 +826,7 @@ test('UC-GH-314 robot: band 11-12 teaches while and the wall sensor, every desig
   await page.click('.ro-lv[data-level="b1112-01"]');
   await expect(page.locator('#ro-lesson-h')).toHaveText('Mientras: repetir hasta que algo cambie');
   await expect(page.locator('.ro-try-ex')).toHaveCount(2);
+  await page.click('#ro-lesson-ex-h'); // the examples are folded in the compact card (UC-GH-661)
   await page.locator('.ro-try-ex').first().click();
   await page.click('#ro-run');
   await solved(page);

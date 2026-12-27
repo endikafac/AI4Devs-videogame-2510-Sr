@@ -44,10 +44,12 @@ const GiraEncajaGame = (() => {
     const key = () => 'giraEncaja_prog_' + owner();
     const blankProg = () => ({ v: 2, m: {}, intro: {}, last: {}, answered: 0 });
     function loadProg() {
-        let p; try { p = JSON.parse(localStorage.getItem(key())); } catch (e) { p = null; }
+        S.progKey = key();
+        let p; try { p = JSON.parse(localStorage.getItem(S.progKey)); } catch (e) { p = null; }
         S.prog = Object.assign(blankProg(), p && p.v === 2 ? p : { answered: (p && p.answered) || 0 });
     }
-    function saveProg() { try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
+    // Never write progress loaded for another owner (guest or account before the profile is known) over this owner's.
+    function saveProg() { if (key() !== S.progKey) return; try { localStorage.setItem(key(), JSON.stringify(S.prog)); } catch (e) { /* storage full or blocked */ } }
     function loadBand() {
         const b = (window.AgeLevel && AgeLevel.get && AgeLevel.get()) || null;
         if (b && DATA.BANDS.includes(b)) S.band = b;
@@ -586,6 +588,12 @@ const GiraEncajaGame = (() => {
         if (window.PlatformAuth && PlatformAuth.onAuthStateChanged) PlatformAuth.onAuthStateChanged(u => {
             const was = S.user && S.user.uid; S.user = u || null;
             if ((u && u.uid) === was) return;
+            loadProg(); loadBand(); renderChrome();
+            if (!S.answered && S.done === 0) { pickStart(); newSession(); renderChrome(); startRound(); }
+        });
+        // The child's profile id arrives after the first auth state: reload the progress stored for it (UC-GH-660).
+        document.addEventListener('platformProfileReady', () => {
+            if (key() === S.progKey) return;
             loadProg(); loadBand(); renderChrome();
             if (!S.answered && S.done === 0) { pickStart(); newSession(); renderChrome(); startRound(); }
         });
