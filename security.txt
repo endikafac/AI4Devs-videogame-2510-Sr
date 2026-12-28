@@ -1,0 +1,5 @@
+Contact: mailto:endika.fernandezcuesta@gmail.com
+Contact: https://github.com/endikafac/AI4Devs-videogame-2510-Sr/security/advisories/new
+Expires: 2027-12-20T00:00:00.000Z
+Preferred-Languages: es, en, eu
+Policy: https://github.com/endikafac/AI4Devs-videogame-2510-Sr/blob/main/SECURITY.md

@@ -1,0 +1,19 @@
+{
+  "_comment": "Performance budgets for the static hosting. Enforced by tests/load/load.mjs (npm run load). Numbers are ms for p95 on a local static server and gzip-less JS bytes per page.",
+  "load": {
+    "connections": 10,
+    "durationSeconds": 5,
+    "endpoints": [
+      { "path": "/index.html", "p95Ms": 150 },
+      { "path": "/sw.js", "p95Ms": 100 },
+      { "path": "/platform/platform-header.js", "p95Ms": 100 },
+      { "path": "/platform/progress-panel.js", "p95Ms": 100 },
+      { "path": "/sudokuKids-EFC/index.html", "p95Ms": 150 }
+    ]
+  },
+  "jsBytes": [
+    { "page": "/index.html", "maxBytes": 600000 },
+    { "page": "/sudokuKids-EFC/index.html", "maxBytes": 450000 },
+    { "page": "/tableMaster-EFC/index.html", "maxBytes": 600000 }
+  ]
+}

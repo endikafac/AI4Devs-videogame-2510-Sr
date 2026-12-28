@@ -1,0 +1,4 @@
+{
+  "_comment": "Serious/critical axe rules already present when the suite was created (see docs/use-cases/11-games.md). The a11y test fails on any serious or critical rule NOT listed here for that page. Remove an entry when its defect is fixed.",
+  "pages": {}
+}

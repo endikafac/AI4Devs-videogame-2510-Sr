@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>Visitas - Games Hub</title>
+    <link rel="stylesheet" href="platform.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script src="i18n-platform.js"></script>
+    <script src="auth.js"></script>
+    <script src="firestore.js"></script>
+    <script src="kit/dom.js"></script>
+    <script src="identity.js"></script>
+    <script src="platform-header.js"></script>
+    <style>
+        body { background: var(--bg-page, #0f172a); color: var(--text-primary, #f8fafc); }
+        .ad { max-width: 960px; margin: 0 auto; padding: 80px 16px 40px; }
+        .ad h1 { font-family: var(--font-display, sans-serif); margin: 0 0 4px; }
+        .ad .sub { color: var(--text-secondary, #94a3b8); margin: 0 0 20px; }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+        .kpi { background: var(--bg-surface, #1e293b); border: 1px solid var(--border-color, #334155); border-radius: 16px; padding: 14px; }
+        .kpi b { display: block; font-size: 1.8rem; font-family: var(--font-display, sans-serif); }
+        .kpi span { color: var(--text-secondary, #94a3b8); font-size: .8rem; }
+        .panel { background: var(--bg-surface, #1e293b); border: 1px solid var(--border-color, #334155); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
+        .panel h2 { margin: 0 0 10px; font-size: 1rem; }
+        .bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; }
+        .bars i { flex: 1; background: linear-gradient(#a5b4fc, #6366f1); border-radius: 4px 4px 0 0; min-height: 2px; position: relative; }
+        .bars-x { display: flex; gap: 3px; font-size: .62rem; color: var(--text-secondary, #94a3b8); }
+        .bars-x span { flex: 1; text-align: center; overflow: hidden; }
+        .row { display: grid; grid-template-columns: 110px 1fr 44px; gap: 8px; align-items: center; padding: 3px 0; font-size: .88rem; }
+        .row u { display: block; height: 10px; border-radius: 6px; background: #ec4899; text-decoration: none; }
+        .msg { padding: 24px; text-align: center; color: var(--text-secondary, #94a3b8); }
+    </style>
+</head>
+<body>
+<main id="main-content" class="ad">
+    <h1>Visitas</h1>
+    <p class="sub">Últimos 30 días. Datos anónimos: sin cookies, sin identificadores, sin IP.</p>
+    <div id="ad-body" class="msg">Cargando...</div>
+</main>
+<script src="admin-stats.init.js"></script>
+</body>
+</html>

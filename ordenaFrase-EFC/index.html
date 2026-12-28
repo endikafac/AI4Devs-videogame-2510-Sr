@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" id="html-root">
+<head>
+    <script src="../platform/nav.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="manifest" href="../manifest.json">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Ordena la frase">
+    <link rel="apple-touch-icon" href="../icons/icon-192.png">
+    <meta name="description" content="Ordena la frase: pon las palabras en orden en español, inglés y euskera, sin fin y con la idea primero.">
+    <title>Ordena la frase | Games Hub</title>
+    <link rel="stylesheet" href="../platform/platform.css">
+    <link rel="stylesheet" href="styles.css">
+    <link href="../fonts/fonts.css" rel="stylesheet">
+</head>
+<body>
+<main id="main-content" class="of-main">
+
+    <section id="of-home" class="of-screen" aria-labelledby="of-h1">
+        <h1 class="of-title" id="of-h1">Ordena la frase</h1>
+        <p class="of-sub" id="of-sub"></p>
+        <div class="of-row" id="of-langs" role="group"></div>
+        <div class="of-row" id="of-levels" role="group"></div>
+        <div class="of-row" id="of-modes" role="group"></div>
+        <h2 class="of-h2" id="of-topics-h"></h2>
+        <div class="of-topics" id="of-topics"></div>
+        <p class="of-note" id="of-note"></p>
+        <p class="of-note" id="of-basque" hidden></p>
+    </section>
+
+    <section id="of-lesson" class="of-screen" hidden aria-labelledby="of-lesson-h">
+        <button class="of-quit" id="of-lesson-back" type="button"></button>
+        <h2 class="of-h2" id="of-lesson-h" tabindex="-1"></h2>
+        <p class="of-rule" id="of-lesson-body"></p>
+        <h3 class="of-h3" id="of-lesson-ex-h"></h3>
+        <ul class="of-examples" id="of-lesson-ex"></ul>
+        <div class="of-endbtns">
+            <button class="of-btn" id="of-lesson-go" type="button"></button>
+        </div>
+    </section>
+
+    <section id="of-play" class="of-screen" hidden aria-label="Ordena la frase">
+        <div class="of-top">
+            <button class="of-quit" id="of-quit" type="button"></button>
+            <div class="of-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso"><i id="of-barfill"></i></div>
+            <span class="of-count" id="of-count"></span>
+        </div>
+        <div class="of-tools" id="of-tools">
+            <span class="of-streak" id="of-streak" aria-live="polite"></span>
+            <button class="of-tool" id="of-hint" type="button"></button>
+            <button class="of-tool" id="of-rule" type="button"></button>
+            <button class="of-tool" id="of-finish" type="button" hidden></button>
+        </div>
+        <p class="of-helpbox" id="of-helpbox" role="status" hidden></p>
+        <div class="of-card" id="of-card"></div>
+        <p class="sr-only" id="of-live" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="of-end" class="of-screen" hidden aria-labelledby="of-endtitle">
+        <div class="of-endbox">
+            <div class="of-trophy" id="of-trophy" aria-hidden="true"></div>
+            <div class="of-stars" id="of-stars" aria-hidden="true"></div>
+            <h2 id="of-endtitle" tabindex="-1"></h2>
+            <p id="of-endtext"></p>
+            <p class="of-note" id="of-endnote" hidden></p>
+            <ul class="of-endlist" id="of-endlist"></ul>
+            <div class="of-endbtns">
+                <button class="of-btn" id="of-again" type="button"></button>
+                <button class="of-btn ghost" id="of-home-btn" type="button"></button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/11.9.1/firebase-firestore-compat.js"></script>
+<script src="../platform/firebase-config.js"></script>
+<script src="../platform/i18n-platform.js"></script>
+<script src="../platform/auth.js"></script>
+<script src="../platform/firestore.js"></script>
+<script src="../platform/kit/dom.js"></script>
+<script src="../platform/identity.js"></script>
+<script src="../platform/platform-header.js"></script>
+<script src="../platform/juice.js"></script>
+<script src="../platform/kit/random.js"></script>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="i18n.js"></script>
+<script src="game.js"></script>
+<script src="index.init.js"></script>
+<script src="../platform/register-sw.js"></script>
+</body>
+</html>

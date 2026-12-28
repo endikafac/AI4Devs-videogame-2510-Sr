@@ -1,0 +1,94 @@
+{
+ "faces": [
+  {
+   "t": "L",
+   "cell": 0,
+   "pts": [
+    [
+     -1,
+     0.5
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -1,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "t": "R",
+   "cell": 0,
+   "pts": [
+    [
+     1,
+     0.5
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     -0.5
+    ]
+   ]
+  },
+  {
+   "t": "T",
+   "cell": 0,
+   "pts": [
+    [
+     0,
+     -1
+    ],
+    [
+     1,
+     -0.5
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     -1,
+     -0.5
+    ]
+   ]
+  }
+ ],
+ "iso1": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 42 42\" width=\"42\" height=\"42\" class=\"iso-fig\" role=\"img\" aria-label=\"x\"><polygon points=\"3,30 21,39 21,21 3,12\" fill=\"#387cea\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polygon points=\"39,30 21,39 21,21 39,12\" fill=\"#295bac\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><polygon points=\"21,3 39,12 21,21 3,12\" fill=\"#4699ff\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/></svg>",
+ "iso2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 36 31\" width=\"36\" height=\"31\" class=\"c\" aria-hidden=\"true\" focusable=\"false\"><polygon points=\"3,23 13,28 13,18 3,13\" fill=\"#e9960a\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"8\" cy=\"20.5\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"23,23 13,28 13,18 23,13\" fill=\"#ac6f08\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"20.5\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"13,8 23,13 13,18 3,13\" fill=\"#ffba0d\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"13\" cy=\"13\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"13,18 23,23 23,13 13,8\" fill=\"#e9960a\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"18\" cy=\"15.5\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"13,18 23,23 23,13 13,8\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><polygon points=\"33,18 23,23 23,13 33,8\" fill=\"#ac6f08\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"28\" cy=\"15.5\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"33,18 23,23 23,13 33,8\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/><polygon points=\"23,3 33,8 23,13 13,8\" fill=\"#ffba0d\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><circle cx=\"23\" cy=\"8\" r=\"1.6\" fill=\"#1f2937\"/><polygon points=\"23,3 33,8 23,13 13,8\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.2\" stroke-linejoin=\"round\"/></svg>",
+ "iso3": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 42 42\" width=\"42\" height=\"42\" class=\"iso-fig\" aria-hidden=\"true\" focusable=\"false\"><polygon points=\"3,30 21,39 21,21 3,12\" fill=\"#0fb07b\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><line x1=\"8.04\" y1=\"27.66\" x2=\"15.96\" y2=\"23.34\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\"/><polygon points=\"39,30 21,39 21,21 39,12\" fill=\"#0b825a\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><line x1=\"26.04\" y1=\"27.66\" x2=\"33.96\" y2=\"23.34\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\"/><polygon points=\"21,3 39,12 21,21 3,12\" fill=\"#13da98\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><line x1=\"17.04\" y1=\"14.16\" x2=\"24.96\" y2=\"9.84\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\"/></svg>",
+ "iso4": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 42 42\" width=\"42\" height=\"42\" class=\"iso-fig\" aria-hidden=\"true\" focusable=\"false\"><polygon points=\"3,30 21,39 21,21 3,12\" fill=\"#e04491\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M8.4 25.5H15.6M12 21.9V29.1\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\" fill=\"none\"/><polygon points=\"39,30 21,39 21,21 39,12\" fill=\"#a5326b\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M26.4 25.5H33.6M30 21.9V29.1\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\" fill=\"none\"/><polygon points=\"21,3 39,12 21,21 3,12\" fill=\"#ff55b5\" stroke=\"#1f2937\" stroke-width=\"1.4\" stroke-linejoin=\"round\"/><path d=\"M17.4 12H24.6M21 8.4V15.6\" stroke=\"#1f2937\" stroke-width=\"1.62\" stroke-linecap=\"round\" fill=\"none\"/></svg>",
+ "flat": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 60 33\" width=\"60\" height=\"33\" class=\"iso-fig\" role=\"img\" aria-label=\"f\"><rect x=\"3\" y=\"3\" width=\"27\" height=\"27\" fill=\"#3b82f6\" stroke=\"#1f2937\" stroke-width=\"1.4\"/><path d=\"M11.1 16.5H21.9M16.5 11.1V21.9\" stroke=\"#1f2937\" stroke-width=\"2.43\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"30\" y=\"3\" width=\"27\" height=\"27\" fill=\"#3b82f6\" stroke=\"#1f2937\" stroke-width=\"1.4\"/><path d=\"M38.1 16.5H48.9M43.5 11.1V21.9\" stroke=\"#1f2937\" stroke-width=\"2.43\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"31.6\" y=\"4.6\" width=\"23.8\" height=\"23.8\" fill=\"none\" stroke=\"#dc2626\" stroke-width=\"3.2\"/></svg>",
+ "flat2": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 21 21\" width=\"21\" height=\"21\" class=\"iso-fig\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"15\" height=\"15\" fill=\"#10b981\" stroke=\"#1f2937\" stroke-width=\"1.4\"/><circle cx=\"10.5\" cy=\"10.5\" r=\"2.4\" fill=\"#1f2937\"/></svg>",
+ "flat3": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 33 33\" width=\"33\" height=\"33\" class=\"iso-fig\" aria-hidden=\"true\" focusable=\"false\"><rect x=\"3\" y=\"3\" width=\"27\" height=\"27\" fill=\"#10b981\" stroke=\"#1f2937\" stroke-width=\"1.4\"/><line x1=\"10.56\" y1=\"19.74\" x2=\"22.44\" y2=\"13.26\" stroke=\"#1f2937\" stroke-width=\"2.43\" stroke-linecap=\"round\"/></svg>",
+ "sig1": [
+  521,
+  "c8ad6009550b"
+ ],
+ "sig2": [
+  856,
+  "91d78f31ffdf"
+ ],
+ "sig3": [
+  840,
+  "d8ccd5fb28c6"
+ ],
+ "sh": [
+  "#4699ff",
+  "#387cea",
+  "#295bac"
+ ]
+}
